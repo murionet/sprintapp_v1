@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Meu Painel</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais do dashboard gamificado */
+    .spr-dashboard__hero {
+      position: relative;
+      min-height: 22rem;
+      border-radius: var(--spr-radius-xl);
+      overflow: hidden;
+      margin-bottom: var(--spr-space-8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spr-space-6);
+    }
+
+    .spr-dashboard__hero-fundo {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        var(--spr-color-carbon-l1) 0%,
+        var(--spr-color-carbon-base) 100%
+      );
+      z-index: 0;
+    }
+
+    .spr-dashboard__hero-conteudo {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    .spr-dashboard__hero-saudacao {
+      font-size: var(--spr-text-lg);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-papaya);
+      margin: 0 0 var(--spr-space-2) 0;
+      text-transform: uppercase;
+      letter-spacing: var(--spr-tracking-wide);
+    }
+
+    .spr-dashboard__hero-nome {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-4) 0;
+      line-height: var(--spr-leading-tight);
+    }
+
+    .spr-dashboard__hero-progresso {
+      width: 10rem;
+      height: 10rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .spr-dashboard__hero-anel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid var(--spr-color-carbon-l3);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spr-dashboard__hero-anel::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 4px solid var(--spr-color-papaya);
+      border-right-color: transparent;
+      transform: rotate(45deg);
+      transition: transform var(--spr-duration-normal) var(--spr-ease-smooth);
+    }
+
+    .spr-dashboard__hero-texto {
+      text-align: center;
+    }
+
+    .spr-dashboard__hero-valor {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      color: var(--spr-color-papaya);
+      line-height: 1;
+    }
+
+    .spr-dashboard__hero-label {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+    }
+
+    .spr-dashboard__botoes-principais {
+      display: flex;
+      gap: var(--spr-space-3);
+      margin-bottom: var(--spr-space-8);
+      flex-wrap: wrap;
+    }
+
+    .spr-dashboard__btn-principal {
+      flex: 1;
+      min-width: 14rem;
+      padding: var(--spr-space-6);
+      font-size: var(--spr-text-lg);
+      font-weight: var(--spr-font-weight-body-semibold);
+      background-color: var(--spr-color-papaya);
+      color: var(--spr-color-text-on-papaya);
+      border: none;
+      border-radius: var(--spr-radius-lg);
+      cursor: pointer;
+      transition: all var(--spr-duration-fast) var(--spr-ease-fast);
+      box-shadow: var(--spr-shadow-papaya);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spr-space-2);
+    }
+
+    .spr-dashboard__btn-principal:hover {
+      background-color: var(--spr-color-papaya-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px var(--spr-color-papaya-glow);
+    }
+
+    .spr-dashboard__btn-principal:active {
+      transform: translateY(0);
+    }
+
+    .spr-dashboard__btn-icone {
+      font-size: var(--spr-text-3xl);
+      line-height: 1;
+    }
+
+    .spr-dashboard__btn-titulo {
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+    }
+
+    .spr-dashboard__btn-secundario {
+      flex: 1;
+      min-width: 14rem;
+      padding: var(--spr-space-6);
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      background-color: transparent;
+      color: var(--spr-color-text-primary);
+      border: 2px solid var(--spr-color-border-active);
+      border-radius: var(--spr-radius-lg);
+      cursor: pointer;
+      transition: all var(--spr-duration-fast) var(--spr-ease-fast);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spr-space-2);
+    }
+
+    .spr-dashboard__btn-secundario:hover {
+      background-color: var(--spr-color-carbon-l3);
+      border-color: var(--spr-color-papaya);
+      transform: translateY(-2px);
+    }
+
+    .spr-dashboard__secao {
+      margin-bottom: var(--spr-space-8);
+    }
+
+    .spr-dashboard__secao-titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-2xl);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-4) 0;
+      letter-spacing: var(--spr-tracking-display);
+      display: flex;
+      align-items: center;
+      gap: var(--spr-space-2);
+    }
+
+    .spr-dashboard__secao-icone {
+      font-size: var(--spr-text-xl);
+    }
+
+    .spr-dashboard__cards {
+      display: flex;
+      gap: var(--spr-space-4);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: var(--spr-space-2);
+      scrollbar-width: none;
+    }
+
+    .spr-dashboard__cards::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spr-dashboard__card {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 16rem;
+      scroll-snap-align: start;
+    }
+
+    .spr-dashboard__card-face {
+      position: relative;
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      overflow: hidden;
+      height: 14rem;
+      cursor: pointer;
+      transition: all var(--spr-duration-normal) var(--spr-ease-smooth);
+    }
+
+    .spr-dashboard__card-face:hover {
+      border-color: var(--spr-color-papaya);
+      transform: translateY(-4px);
+      box-shadow: var(--spr-shadow-lg);
+    }
+
+    .spr-dashboard__card-imagem {
+      width: 100%;
+      height: 8rem;
+      object-fit: cover;
+      background-color: var(--spr-color-carbon-l3);
+    }
+
+    .spr-dashboard__card-conteudo {
+      padding: var(--spr-space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-2);
+    }
+
+    .spr-dashboard__card-titulo {
+      font-size: var(--spr-text-lg);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+      line-height: var(--spr-leading-tight);
+    }
+
+    .spr-dashboard__card-meta {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      margin: 0;
+    }
+
+    .spr-dashboard__card-progresso {
+      width: 100%;
+      height: 6px;
+      background-color: var(--spr-color-carbon-l3);
+      border-radius: var(--spr-radius-full);
+      overflow: hidden;
+      margin-top: var(--spr-space-3);
+    }
+
+    .spr-dashboard__card-progresso-enchimento {
+      height: 100%;
+      background-color: var(--spr-color-papaya);
+      border-radius: var(--spr-radius-full);
+      width: 0%;
+      transition: width var(--spr-duration-normal) var(--spr-ease-smooth);
+    }
+
+    .spr-topbar__sair-texto {
+      font-size: var(--spr-text-sm);
+      font-weight: var(--spr-font-weight-body-semibold);
+      margin-left: var(--spr-space-2);
+      white-space: nowrap;
+    }
+
+    /* Calendário do dashboard */
+    .spr-dashboard__calendario {
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      padding: var(--spr-space-6);
+    }
+
+    .spr-dashboard__calendario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spr-space-4);
+      flex-wrap: wrap;
+      gap: var(--spr-space-3);
+    }
+
+    .spr-dashboard__calendario-mes {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-xl);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+
+    .spr-dashboard__dia-atual {
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-papaya);
+      font-weight: var(--spr-font-weight-body-semibold);
+      background-color: var(--spr-color-papaya-tint);
+      padding: var(--spr-space-1) var(--spr-space-3);
+      border-radius: var(--spr-radius-full);
+      white-space: nowrap;
+    }
+
+    .spr-dashboard__calendario-grade {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: var(--spr-space-1);
+    }
+
+    .spr-dashboard__calendario-dia-nome {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      text-align: center;
+      padding: var(--spr-space-1);
+      font-weight: var(--spr-font-weight-body-medium);
+    }
+
+    .spr-dashboard__calendario-dia {
+      aspect-ratio: 1;
+      border-radius: var(--spr-radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-secondary);
+      background-color: var(--spr-color-carbon-l3);
+      cursor: pointer;
+      position: relative;
+      transition: all var(--spr-duration-fast) var(--spr-ease-fast);
+    }
+
+    .spr-dashboard__calendario-dia:hover {
+      background-color: var(--spr-color-carbon-l4);
+    }
+
+    .spr-dashboard__calendario-dia--hoje {
+      background-color: var(--spr-color-papaya);
+      color: var(--spr-color-text-on-papaya);
+      font-weight: var(--spr-font-weight-body-bold);
+    }
+
+    .spr-dashboard__calendario-dia--aula {
+      background-color: var(--spr-color-info);
+      color: white;
+      font-weight: var(--spr-font-weight-body-bold);
+    }
+
+    .spr-dashboard__calendario-dia--vazio {
+      background-color: transparent;
+      border: 1px solid transparent;
+      cursor: default;
+    }
+
+    /* Indicadores rápidos */
+    .spr-dashboard__indicadores {
+      display: flex;
+      gap: var(--spr-space-4);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: var(--spr-space-2);
+      scrollbar-width: none;
+    }
+
+    .spr-dashboard__indicadores::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spr-dashboard__indicador {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 16rem;
+      scroll-snap-align: start;
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      padding: var(--spr-space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-2);
+    }
+
+    .spr-dashboard__indicador-valor {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      line-height: 1;
+      margin: 0;
+    }
+
+    .spr-dashboard__indicador-valor--atrasado {
+      color: var(--spr-color-error);
+    }
+
+    .spr-dashboard__indicador-label {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      margin: 0;
+    }
+
+    @media (min-width: 640px) {
+      .spr-dashboard__card {
+        width: calc(50% - var(--spr-space-2));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .spr-dashboard__card {
+        width: calc(25% - var(--spr-space-3));
+      }
+    }
+
+    .spr-estado-vazio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+
+    .spr-estado-vazio__icone {
+      font-size: 4rem;
+      margin-bottom: var(--spr-space-6);
+      opacity: 0.5;
+    }
+
+    .spr-estado-vazio__titulo {
+      font-size: var(--spr-text-2xl);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-2) 0;
+    }
+
+    .spr-estado-vazio__descricao {
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+      max-width: 320px;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-dashboard" class="spr-skip-link">Pular para o conteúdo do painel</a>
+
+  <header class="spr-topbar spr-topbar--glass">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="#" class="spr-topbar__logo" aria-label="Sprint — Meu Painel">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <button class="spr-btn spr-btn--icon" id="btn-perfil" aria-label="Meu perfil">👤</button>
+        <button class="spr-btn spr-btn--perigo" id="btn-sair-dashboard" aria-label="Sair da conta">
+          <span style="font-size: var(--spr-text-xl);">🚪</span>
+          <span class="spr-topbar__sair-texto">Sair</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-dashboard" class="spr-container" role="main" aria-label="Painel principal">
+
+    <!-- Hero com progresso -->
+    <section class="spr-dashboard__hero" aria-label="Seu progresso">
+      <div class="spr-dashboard__hero-fundo"></div>
+      <div class="spr-dashboard__hero-conteudo">
+        <p class="spr-dashboard__hero-saudacao">Olá, <span id="dashboard-nome">Usuário</span></p>
+        <h2 class="spr-dashboard__hero-nome" id="dashboard-usuario">—</h2>
+        <p class="spr-dashboard__hero-meta" style="font-size: var(--spr-text-sm); color: var(--spr-color-text-secondary); margin: 0 0 var(--spr-space-4) 0;">
+          <span id="dashboard-perfil">Aluno</span> • <span id="dashboard-modalidade">Inglês</span>
+        </p>
+        <div class="spr-dashboard__hero-progresso-texto" style="text-align: center; margin-top: var(--spr-space-4);">
+          <span class="spr-dashboard__hero-valor" id="dashboard-progresso-valor">0%</span>
+          <span class="spr-dashboard__hero-label">Concluído</span>
+        </div>
+      </div>
+      <div class="spr-dashboard__hero-progresso">
+        <div class="spr-dashboard__hero-anel" id="dashboard-anel">
+          <div class="spr-dashboard__hero-texto">
+            <span class="spr-dashboard__hero-valor" id="dashboard-anel-valor">0%</span>
+            <span class="spr-dashboard__hero-label">Streak</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção: Calendário de Aulas (mês e dia atual, vinculado ao plano de aula) -->
+    <section class="spr-dashboard__secao" aria-label="Calendário de aulas">
+      <div class="spr-dashboard__secao-titulo">
+        <span class="spr-dashboard__secao-icone">📅</span>
+        Calendário de Aulas
+      </div>
+      <div class="spr-dashboard__calendario" id="calendario-dashboard">
+        <div class="spr-dashboard__calendario-header">
+          <h3 class="spr-dashboard__calendario-mes" id="calendario-mes-dash">Agosto 2026</h3>
+          <span id="dia-atual-dash" class="spr-dashboard__dia-atual">Hoje: 17 de agosto</span>
+        </div>
+        <div class="spr-dashboard__calendario-grade" id="calendario-grade-dash">
+          <!-- Dias preenchidos por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção: Indicadores rápidos (Alunos matriculados / Mensalidades atrasadas) -->
+    <section class="spr-dashboard__secao" aria-label="Indicadores rápidos">
+      <div class="spr-dashboard__secao-titulo">
+        <span class="spr-dashboard__secao-icone">📊</span>
+        Meus Indicadores
+      </div>
+      <div class="spr-dashboard__indicadores" id="indicadores-dash">
+        <!-- Cards preenchidos por JS -->
+      </div>
+    </section>
+
+    <!-- Seção: Minhas trilhas -->
+    <section class="spr-dashboard__secao" aria-label="Minhas trilhas">
+      <div class="spr-dashboard__secao-titulo">
+        <span class="spr-dashboard__secao-icone">📚</span>
+        Minhas Trilhas
+      </div>
+      <div class="spr-dashboard__cards" id="cards-trilhas">
+        <!-- Cards preenchidos por JS -->
+      </div>
+    </section>
+
+    <!-- Estado vazio -->
+    <section class="spr-estado-vazio spr-hidden" id="estado-vazio-dashboard">
+      <span class="spr-estado-vazio__icone" aria-hidden="true">📭</span>
+      <h2 class="spr-estado-vazio__titulo">Sem trilhas disponíveis</h2>
+      <p class="spr-estado-vazio__descricao">
+        Você ainda não está vinculado a nenhuma trilha. Peça um código de convite ao seu professor.
+      </p>
+      <a href="resgatar-codigo.html" class="spr-btn spr-btn--primario">Usar Código de Convite</a>
+    </section>
+
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Painel Principal</p>
+  </footer>
+
+  <!-- Guard de rota: exige qualquer usuário logado -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('aluno');
+  </script>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

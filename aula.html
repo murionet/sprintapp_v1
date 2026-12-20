@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Aula</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página aula */
+    .spr-aula__container {
+      width: 100%;
+      max-width: var(--spr-layout-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spr-space-4);
+    }
+    .spr-aula__reprodutor {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--spr-color-carbon-l1);
+      border-radius: var(--spr-radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--spr-color-border-subtle);
+    }
+    #spr-youtube-player {
+      width: 100%;
+      height: 100%;
+    }
+    .spr-aula__info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-3);
+      margin-top: var(--spr-space-4);
+    }
+    @media (min-width: 768px) {
+      .spr-aula__info {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+    .spr-aula__titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-2xl);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+      line-height: var(--spr-leading-tight);
+    }
+    .spr-aula__meta {
+      display: flex;
+      align-items: center;
+      gap: var(--spr-space-3);
+      font-size: var(--spr-text-sm);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      flex-wrap: wrap;
+    }
+    .spr-aula__progresso-container {
+      margin-top: var(--spr-space-4);
+    }
+    .spr-aula__progresso-barra {
+      width: 100%;
+      height: 8px;
+      background-color: var(--spr-color-carbon-l3);
+      border-radius: var(--spr-radius-full);
+      overflow: hidden;
+      margin-bottom: var(--spr-space-2);
+    }
+    .spr-aula__progresso-enchimento {
+      height: 100%;
+      background-color: var(--spr-color-papaya);
+      border-radius: var(--spr-radius-full);
+      width: 0%;
+      transition: width var(--spr-duration-normal) var(--spr-ease-smooth);
+    }
+    .spr-aula__progresso-texto {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-secondary);
+    }
+    .spr-aula__acoes {
+      display: flex;
+      gap: var(--spr-space-3);
+      flex-wrap: wrap;
+      margin-top: var(--spr-space-4);
+    }
+    .spr-aula__anotacoes {
+      margin-top: var(--spr-space-8);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      overflow: hidden;
+      background-color: var(--spr-color-carbon-l2);
+    }
+    .spr-aula__anotacoes__cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spr-space-4) var(--spr-space-6);
+      background-color: var(--spr-color-carbon-l3);
+      border-bottom: 1px solid var(--spr-color-border-subtle);
+    }
+    .spr-aula__anotacoes__titulo {
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+    .spr-aula__anotacoes__conteudo {
+      padding: var(--spr-space-6);
+    }
+    .spr-aula__textarea {
+      width: 100%;
+      min-height: 10rem;
+      background-color: var(--spr-color-carbon-l1);
+      border: none;
+      color: var(--spr-color-text-primary);
+      font-family: var(--spr-font-body);
+      font-size: var(--spr-text-base);
+      padding: var(--spr-space-4);
+      resize: vertical;
+      outline: none;
+    }
+    .spr-aula__textarea::placeholder {
+      color: var(--spr-color-text-tertiary);
+    }
+    .spr-aula__contador {
+      text-align: right;
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      padding: 0 var(--spr-space-6) var(--spr-space-4) var(--spr-space-6);
+    }
+    .spr-aula__vazio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+    .spr-aula__vazio__icone {
+      font-size: 4rem;
+      margin-bottom: var(--spr-space-6);
+      opacity: 0.5;
+    }
+    .spr-aula__vazio__titulo {
+      font-size: var(--spr-text-2xl);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-2) 0;
+    }
+    .spr-aula__vazio__descricao {
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+      max-width: 320px;
+    }
+    .spr-aula__loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-aula" class="spr-skip-link">Pular para o conteúdo da aula</a>
+
+  <header class="spr-topbar spr-topbar--glass">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="trilha.html" class="spr-topbar__logo" aria-label="Voltar às trilhas">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <button class="spr-btn spr-btn--icon" id="btn-sair-aula" aria-label="Sair da conta">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-aula" role="main" aria-label="Reprodutor de aula">
+    <div class="spr-aula__container">
+
+      <!-- Estado loading -->
+      <section class="spr-aula__loading spr-hidden" id="estado-loading">
+        <div class="spr-spinner" aria-label="Carregando"></div>
+        <p style="margin-top: var(--spr-space-4); color: var(--spr-color-text-secondary);">Carregando aula...</p>
+      </section>
+
+      <!-- Estado vazio / erro -->
+      <section class="spr-aula__vazio spr-hidden" id="estado-vazio">
+        <span class="spr-aula__vazio__icone" aria-hidden="true">📹</span>
+        <h2 class="spr-aula__vazio__titulo" id="vazio-titulo">Aula não encontrada</h2>
+        <p class="spr-aula__vazio__descricao" id="vazio-descricao">
+          Não foi possível carregar esta aula.
+        </p>
+        <a href="aluno-home.html" class="spr-btn spr-btn--primario">Voltar ao início</a>
+      </section>
+
+      <!-- Conteúdo principal (exibido após carregamento) -->
+      <section class="spr-hidden" id="conteudo-principal-aula" aria-label="Reprodutor e anotações">
+
+        <!-- Reprodutor YouTube -->
+        <div class="spr-aula__reprodutor" aria-label="Vídeo da aula">
+          <div id="spr-youtube-player"></div>
+        </div>
+
+        <!-- Informações da aula -->
+        <div class="spr-aula__info">
+          <div>
+            <h2 class="spr-aula__titulo" id="aula-titulo">Título da aula</h2>
+            <div class="spr-aula__meta" id="aula-meta">
+              <!-- Meta preenchido por JS -->
+            </div>
+          </div>
+          <div class="spr-aula__acoes">
+            <button class="spr-btn spr-btn--outline" id="btn-marcar-concluida" aria-pressed="false">
+              Marcar como concluída
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de progresso da aula -->
+        <div class="spr-aula__progresso-container">
+          <div class="spr-aula__progresso-barra">
+            <div class="spr-aula__progresso-enchimento" id="progresso-enchimento"></div>
+          </div>
+          <div class="spr-aula__progresso-texto" id="progresso-texto">
+            <span id="progresso-atual">0:00</span> / <span id="progresso-total">0:00</span>
+            <span id="progresso-restante" style="margin-left: var(--spr-space-3); opacity: 0.8;">restante <span id="progresso-restante-valor">0:00</span></span>
+          </div>
+        </div>
+
+        <!-- Anotações -->
+        <section class="spr-aula__anotacoes" aria-label="Anotações da aula">
+          <div class="spr-aula__anotacoes__cabecalho">
+            <h3 class="spr-aula__anotacoes__titulo">Anotações</h3>
+            <span class="spr-badge spr-badge--info" id="anotacao-contador">0 caracteres</span>
+          </div>
+          <div class="spr-aula__anotacoes__conteudo">
+            <textarea
+              id="textarea-anotacoes"
+              class="spr-aula__textarea"
+              placeholder="Anote pontos importantes da aula aqui..."
+              aria-label="Anotações da aula"
+            ></textarea>
+          </div>
+          <div class="spr-aula__contador" id="contador-anotacoes">0 / 2000</div>
+        </section>
+
+      </section>
+
+    </div>
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Aula · Aluno</p>
+  </footer>
+
+  <!-- Guard: exige role aluno -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('aluno');
+  </script>
+
+  <!-- YouTube IFrame Player API (carregado assíncrono) -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script type="module" src="js/aula.js"></script>
+</body>
+</html>

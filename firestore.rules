@@ -1,0 +1,248 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================================================
+    // HELPERS
+    // ==========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUid() {
+      return request.auth.uid;
+    }
+
+    function isAluno() {
+      return isAuthenticated()
+        && get(/databases/$(database)/documents/users/$(getUid())).data.role == 'aluno';
+    }
+
+    function isProfessor() {
+      return isAuthenticated()
+        && get(/databases/$(database)/documents/users/$(getUid())).data.role == 'professor';
+    }
+
+    // Verifica se o usuário é o dono do documento (por campo uid ou alunoId/professorId)
+    function isDocOwner(docData, uidField) {
+      return isAuthenticated() && request.auth.uid == docData[uidField];
+    }
+
+    // ==========================================================================
+    // users
+    // ==========================================================================
+    // - Cadastro público só cria próprio documento com role 'aluno'.
+    // - Autoelevação para 'professor' é bloqueada.
+    // - Usuário só lê/edita próprio documento.
+    match /users/{userId} {
+      allow create: if isAuthenticated()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'aluno'
+        && request.resource.data.email != null
+        && request.resource.data.nome != null
+        && request.resource.data.criadoEm != null;
+
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+
+      allow update: if isAuthenticated()
+        && request.auth.uid == userId
+        // role é imutável após criação (defesa contra autoelevação)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email;
+
+      allow delete: if false; // soft delete apenas
+    }
+
+    // ==========================================================================
+    // codigosConvite
+    // ==========================================================================
+    // - Somente professores podem criar códigos próprios.
+    // - Somente o professor dono pode ler/atualizar seus códigos.
+    // - Alunos NÃO podem ler códigos diretamente (impede enumeration attack).
+    //   Validação de código acontece ao tentar criar vínculo (falha se inválido).
+    match /codigosConvite/{codigoId} {
+      allow create: if isAuthenticated()
+        && isProfessor()
+        && request.auth.uid == request.resource.data.professorId
+        && request.resource.data.codigo != null
+        && request.resource.data.modalidade != null
+        && request.resource.data.ativo == true
+        && request.resource.data.criadoEm != null;
+
+      allow read: if isAuthenticated()
+        && isProfessor()
+        && request.auth.uid == resource.data.professorId;
+
+      allow update: if isAuthenticated()
+        && isProfessor()
+        && request.auth.uid == resource.data.professorId
+        && request.resource.data.codigo == resource.data.codigo // código não muda
+        && request.resource.data.professorId == resource.data.professorId;
+
+      allow delete: if false; // soft delete apenas (ativo = false)
+    }
+
+    // ==========================================================================
+    // vinculos
+    // ==========================================================================
+    // - Aluno cria vínculo para si mesmo (seu próprio uid).
+    // - Professor lê vínculos onde é o professor.
+    // - Aluno lê seus próprios vínculos.
+    match /vinculos/{vinculoId} {
+      allow create: if isAuthenticated()
+        && request.auth.uid == request.resource.data.alunoId
+        && request.resource.data.professorId != null
+        && request.resource.data.modalidade != null
+        && request.resource.data.ativo == true
+        && request.resource.data.criadoEm != null;
+
+      allow read: if isAuthenticated()
+        && (request.auth.uid == resource.data.alunoId
+            || request.auth.uid == resource.data.professorId);
+
+      allow update: if isAuthenticated()
+        && request.auth.uid == resource.data.alunoId
+        // apenas desativar (soft delete)
+        && request.resource.data.ativo == false
+        && resource.data.ativo == true
+        && request.resource.data.professorId == resource.data.professorId
+        && request.resource.data.modalidade == resource.data.modalidade;
+
+      allow delete: if false;
+    }
+
+    // ==========================================================================
+    // trilhas
+    // ==========================================================================
+    // - Leitura para qualquer autenticado.
+    // - Criação/edição apenas por professores.
+    match /trilhas/{trilhaId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+        && isProfessor()
+        && request.resource.data.nome != null
+        && request.resource.data.modalidade != null
+        && request.resource.data.nivel != null
+        && request.resource.data.ativo == true
+        && request.resource.data.criadoEm != null;
+
+      allow update: if isAuthenticated()
+        && isProfessor()
+        && request.resource.data.nome == resource.data.nome;
+
+      allow delete: if false;
+    }
+
+    // ==========================================================================
+    // aulas
+    // ==========================================================================
+    match /aulas/{aulaId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+        && isProfessor()
+        && request.resource.data.titulo != null
+        && request.resource.data.trilhaId != null
+        && request.resource.data.youtubeVideoId != null
+        && request.resource.data.duracaoSegundos != null
+        && request.resource.data.ordem != null
+        && request.resource.data.ativo == true
+        && request.resource.data.criadoEm != null;
+
+      allow update: if isAuthenticated()
+        && isProfessor()
+        && request.resource.data.titulo == resource.data.titulo;
+
+      allow delete: if false;
+    }
+
+    // ==========================================================================
+    // progresso
+    // ==========================================================================
+    // - Aluno só lê/escreve seu próprio progresso.
+    match /progresso/{progressoId} {
+      allow create: if isAuthenticated()
+        && request.auth.uid == request.resource.data.alunoId
+        && request.resource.data.aulaId != null
+        && request.resource.data.trilhaId != null;
+
+      allow read: if isAuthenticated()
+        && request.auth.uid == resource.data.alunoId;
+
+      allow update: if isAuthenticated()
+        && request.auth.uid == resource.data.alunoId;
+
+      allow delete: if false;
+    }
+
+    // ==========================================================================
+    // anotacoes
+    // ==========================================================================
+    match /anotacoes/{anotacaoId} {
+      allow create: if isAuthenticated()
+        && request.auth.uid == request.resource.data.alunoId
+        && request.resource.data.aulaId != null
+        && request.resource.data.texto != null;
+
+      allow read: if isAuthenticated()
+        && request.auth.uid == resource.data.alunoId;
+
+      allow update: if isAuthenticated()
+        && request.auth.uid == resource.data.alunoId;
+
+      allow delete: if false;
+    }
+
+    // ==========================================================================
+    // questoes / respostas
+    // ==========================================================================
+    match /questoes/{questaoId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && isProfessor()
+        && request.resource.data.titulo != null
+        && request.resource.data.trilhaId != null;
+    }
+
+    match /respostas/{respostaId} {
+      allow create: if isAuthenticated()
+        && request.auth.uid == request.resource.data.alunoId
+        && request.resource.data.questaoId != null;
+
+      allow read: if isAuthenticated()
+        && request.auth.uid == resource.data.alunoId;
+    }
+
+    // ==========================================================================
+    // notificacoes
+    // ==========================================================================
+    match /notificacoes/{notificacaoId} {
+      allow create: if isAuthenticated()
+        && request.resource.data.usuarioId != null
+        && request.resource.data.titulo != null;
+
+      allow read: if isAuthenticated()
+        && request.auth.uid == resource.data.usuarioId;
+
+      allow update: if isAuthenticated()
+        && request.auth.uid == resource.data.usuarioId
+        && request.resource.data.usuarioId == resource.data.usuarioId;
+
+      allow delete: if false;
+    }
+
+    // ==========================================================================
+    // youtubeCache
+    // ==========================================================================
+    // - Cache compartilhado (somente leitura para usuários autenticados).
+    // - Escrita futura via Cloud Function / Admin SDK.
+    match /youtubeCache/{cacheId} {
+      allow read: if isAuthenticated();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

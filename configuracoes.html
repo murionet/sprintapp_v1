@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Configurações</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página configuracoes */
+    .spr-configuracoes__container {
+      width: 100%;
+      max-width: var(--spr-layout-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spr-space-4);
+    }
+    .spr-configuracoes__secao {
+      margin-bottom: var(--spr-space-8);
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      padding: var(--spr-space-6);
+      overflow: hidden;
+    }
+    .spr-configuracoes__secao-titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-xl);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-4) 0;
+      letter-spacing: var(--spr-tracking-display);
+    }
+    .spr-configuracoes__secao-descricao {
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+    }
+    .spr-configuracoes__grupo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-4);
+      border-bottom: 1px solid var(--spr-color-border-subtle);
+      padding-bottom: var(--spr-space-4);
+    }
+    .spr-configuracoes__grupo:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .spr-configuracoes__linha {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-2);
+    }
+    @media (min-width: 640px) {
+      .spr-configuracoes__linha {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .spr-configuracoes__label {
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+    .spr-configuracoes__descricao {
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-tertiary);
+      margin: 0;
+    }
+    .spr-configuracoes__controles {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-2);
+      align-items: flex-start;
+    }
+    @media (min-width: 640px) {
+      .spr-configuracoes__controles {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+    .spr-configuracoes__opcao {
+      display: flex;
+      align-items: center;
+      gap: var(--spr-space-3);
+      cursor: pointer;
+    }
+    .spr-configuracoes__opcao input {
+      appearance: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      background-color: var(--spr-color-carbon-l3);
+      border: 2px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-md);
+      cursor: pointer;
+      position: relative;
+    }
+    .spr-configuracoes__opcao input:checked {
+      background-color: var(--spr-color-papaya);
+      border-color: var(--spr-color-papaya);
+    }
+    .spr-configuracoes__opcao input:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--spr-color-text-on-papaya);
+      font-weight: bold;
+      font-size: var(--spr-text-xs);
+    }
+    .spr-configuracoes__opcao input:focus-visible {
+      outline: 3px solid var(--spr-color-papaya);
+      outline-offset: 2px;
+      border-radius: var(--spr-radius-md);
+    }
+    .spr-configuracoes__opcao-texto {
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-secondary);
+    }
+    .spr-configuracoes__opcao-texto--ativo {
+      color: var(--spr-color-text-primary);
+      font-weight: var(--spr-font-weight-body-semibold);
+    }
+    .spr-configuracoes__btn-salvar {
+      width: 100%;
+      max-width: 24rem;
+    }
+    .spr-estado-vazio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+    .spr-estado-vazio__icone {
+      font-size: 4rem;
+      margin-bottom: var(--spr-space-6);
+      opacity: 0.5;
+    }
+    .spr-estado-vazio__titulo {
+      font-size: var(--spr-text-2xl);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-2) 0;
+    }
+    .spr-estado-vazio__descricao {
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+      max-width: 320px;
+    }
+    .spr-configuracoes__mensagem {
+      padding: var(--spr-space-3) var(--spr-space-4);
+      border-radius: var(--spr-radius-md);
+      font-size: var(--spr-text-sm);
+      margin-bottom: var(--spr-space-4);
+      display: none;
+    }
+    .spr-configuracoes__mensagem--sucesso {
+      display: block;
+      background-color: var(--spr-color-success-tint);
+      color: var(--spr-color-success);
+      border: 1px solid var(--spr-color-success);
+    }
+    .spr-configuracoes__mensagem--erro {
+      display: block;
+      background-color: var(--spr-color-error-tint);
+      color: var(--spr-color-error);
+      border: 1px solid var(--spr-color-error);
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-configuracoes" class="spr-skip-link">Pular para as configurações</a>
+
+  <header class="spr-topbar spr-topbar--glass">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="aluno-home.html" class="spr-topbar__logo" aria-label="Voltar ao início">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <button class="spr-btn spr-btn--icon" id="btn-sair-config" aria-label="Sair da conta">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-configuracoes" role="main" aria-label="Configurações do usuário">
+    <div class="spr-configuracoes__container">
+
+      <!-- Mensagem de feedback -->
+      <div id="config-mensagem" class="spr-configuracoes__mensagem" role="alert" aria-live="polite"></div>
+
+      <!-- Seção: Aparência e tema -->
+      <section class="spr-configuracoes__secao" aria-label="Aparência e tema">
+        <h2 class="spr-configuracoes__secao-titulo">Aparência e tema</h2>
+        <p class="spr-configuracoes__secao-descricao">
+          Personalize a aparência do Sprint conforme suas necessidades de acessibilidade.
+        </p>
+
+        <div class="spr-configuracoes__grupo">
+          <div class="spr-configuracoes__linha">
+            <div>
+              <h3 class="spr-configuracoes__label">Alto contraste</h3>
+              <p class="spr-configuracoes__descricao">
+                Reforça bordas e textos para melhor legibilidade (WCAG AAA).
+              </p>
+            </div>
+            <div class="spr-configuracoes__controles">
+              <label class="spr-configuracoes__opcao" id="opcao-alto-contraste">
+                <input type="checkbox" id="chk-alto-contraste" role="switch" aria-checked="false" />
+                <span class="spr-configuracoes__opcao-texto">Ativar alto contraste</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="spr-configuracoes__grupo">
+          <div class="spr-configuracoes__linha">
+            <div>
+              <h3 class="spr-configuracoes__label">Escala de fonte</h3>
+              <p class="spr-configuracoes__descricao">
+                Aumenta o tamanho dos textos para leitura mais confortável.
+              </p>
+            </div>
+            <div class="spr-configuracoes__controles">
+              <label class="spr-configuracoes__opcao" id="opcao-fonte-grande">
+                <input type="checkbox" id="chk-fonte-grande" role="switch" aria-checked="false" />
+                <span class="spr-configuracoes__opcao-texto">Fonte grande</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="spr-configuracoes__grupo">
+          <div class="spr-configuracoes__linha">
+            <div>
+              <h3 class="spr-configuracoes__label">Densidade compacta</h3>
+              <p class="spr-configuracoes__descricao">
+                Reduz espaçamentos para exibir mais conteúdo por tela.
+              </p>
+            </div>
+            <div class="spr-configuracoes__controles">
+              <label class="spr-configuracoes__opcao" id="opcao-densidade-compacta">
+                <input type="checkbox" id="chk-densidade-compacta" role="switch" aria-checked="false" />
+                <span class="spr-configuracoes__opcao-texto">Densidade compacta</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="spr-configuracoes__grupo">
+          <div class="spr-configuracoes__linha">
+            <div>
+              <h3 class="spr-configuracoes__label">Movimento reduzido</h3>
+              <p class="spr-configuracoes__descricao">
+                Desativa animações e microinterações (respeita preferência do sistema).
+              </p>
+            </div>
+            <div class="spr-configuracoes__controles">
+              <label class="spr-configuracoes__opcao" id="opcao-movimento-reduzido">
+                <input type="checkbox" id="chk-movimento-reduzido" role="switch" aria-checked="false" />
+                <span class="spr-configuracoes__opcao-texto">Reduzir animações</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção: Notificações -->
+      <section class="spr-configuracoes__secao" aria-label="Notificações">
+        <h2 class="spr-configuracoes__secao-titulo">Notificações</h2>
+        <p class="spr-configuracoes__secao-descricao">
+          Escolha quais avisos deseja receber sobre suas aulas e progresso.
+        </p>
+
+        <div class="spr-configuracoes__grupo">
+          <div class="spr-configuracoes__linha">
+            <div>
+              <h3 class="spr-configuracoes__label">Notificações push</h3>
+              <p class="spr-configuracoes__descricao">
+                Receba alertas de novas aulas e lembretes de sequência.
+              </p>
+            </div>
+            <div class="spr-configuracoes__controles">
+              <label class="spr-configuracoes__opcao" id="opcao-push">
+                <input type="checkbox" id="chk-push" role="switch" aria-checked="true" />
+                <span class="spr-configuracoes__opcao-texto">Ativar notificações</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="spr-configuracoes__grupo">
+          <div class="spr-configuracoes__linha">
+            <div>
+              <h3 class="spr-configuracoes__label">Lembrete de streak</h3>
+              <p class="spr-configuracoes__descricao">
+                Avise quando estiver perto de perder a sequência diária.
+              </p>
+            </div>
+            <div class="spr-configuracoes__controles">
+              <label class="spr-configuracoes__opcao" id="opcao-streak">
+                <input type="checkbox" id="chk-streak" role="switch" aria-checked="true" />
+                <span class="spr-configuracoes__opcao-texto">Lembrete de streak</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Botão salvar -->
+      <div class="spr-configuracoes__acoes" style="margin-top: var(--spr-space-8);">
+        <button type="button" class="spr-btn spr-btn--primario spr-configuracoes__btn-salvar" id="btn-salvar-config">
+          Salvar configurações
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Configurações · Acessibilidade</p>
+  </footer>
+
+  <!-- Guard: exige qualquer usuário logado -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('ambos');
+  </script>
+
+  <script type="module" src="js/configuracoes.js"></script>
+</body>
+</html>

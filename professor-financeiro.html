@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Financeiro do Professor</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/professor-dashboard.css" />
+  <link rel="stylesheet" href="css/professor-financeiro.css" />
+</head>
+<body class="spr-bg-base spr-prof-dashboard spr-prof-dashboard--v2 spr-fin-page">
+
+  <div class="spr-prof-dashboard__layout spr-prof-dashboard__layout--v2">
+
+    <!-- Sidebar fixa: marca, perfil e navegação -->
+    <aside class="spr-prof-dashboard__sidebar" id="sidebar-prof" aria-label="Menu do professor">
+      <div class="spr-prof-dashboard__marca">
+        <a href="professor-dashboard.html" class="spr-prof-dashboard__logo" aria-label="Sprint — Dashboard do professor">
+          Sprint
+        </a>
+        <button type="button" class="spr-prof-dashboard__menu-fechar" id="btn-fechar-menu" aria-label="Fechar menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="spr-prof-dashboard__menu-header">
+        <div class="spr-prof-dashboard__menu-avatar" id="avatar-professor" aria-hidden="true">JE</div>
+        <div class="spr-prof-dashboard__menu-info">
+          <h3 class="spr-prof-dashboard__menu-nome" id="sidebar-nome">Julia Eduarda</h3>
+          <p class="spr-prof-dashboard__menu-role" id="sidebar-role">Docente de Inglês</p>
+        </div>
+      </div>
+
+      <nav class="spr-prof-dashboard__menu-lista" aria-label="Menu principal do professor">
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-dashboard"
+          data-tela="dashboard"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <span>Dashboard</span>
+        </button>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-playlists"
+          data-tela="playlists"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="8" y2="14"></line><line x1="16" y1="21" x2="16" y2="14"></line><line x1="12" y1="17" x2="12" y2="17"></line></svg>
+          <span>Playlists</span>
+        </button>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-planos"
+          data-tela="planos"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <span>Planos de Aula</span>
+        </button>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item spr-prof-dashboard__menu-item--ativo"
+          id="menu-financeiro"
+          data-tela="financeiro"
+          aria-current="page"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>
+          <span>Financeiro</span>
+        </button>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-perfil"
+          data-tela="perfil"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Meu Perfil</span>
+        </button>
+      </nav>
+
+      <p class="spr-prof-dashboard__menu-nota">Sprint · Plataforma de aulas</p>
+    </aside>
+
+    <div class="spr-prof-dashboard__overlay" id="overlay-menu"></div>
+
+    <!-- Área principal -->
+    <div class="spr-prof-dashboard__principal">
+
+      <header class="spr-prof-dashboard__topbar">
+        <div class="spr-prof-dashboard__topbar-info">
+          <button
+            type="button"
+            class="spr-prof-dashboard__btn-menu"
+            id="btn-abrir-menu"
+            aria-label="Abrir menu"
+            aria-controls="sidebar-prof"
+            aria-expanded="false"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="spr-prof-dashboard__topbar-texto">
+            <h1 class="spr-prof-dashboard__titulo">Financeiro</h1>
+            <p class="spr-prof-dashboard__subtitulo">
+              Vencimentos, pagamentos e comprovantes dos seus alunos
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="spr-prof-dashboard__btn-sair" id="btn-sair-top" aria-label="Sair da conta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sair</span>
+        </button>
+      </header>
+
+      <main class="spr-prof-dashboard__conteudo" id="conteudo-financeiro">
+        <div class="spr-prof-dashboard__container spr-fin-container">
+
+          <!-- Grade superior: formulário de pagamento + alunos/vencimentos -->
+          <div class="spr-fin-grade">
+
+            <section class="spr-fin-card" aria-labelledby="fin-form-titulo">
+              <div class="spr-fin-card-header">
+                <div class="spr-fin-card-header-info">
+                  <span class="spr-fin-icon-box" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                      <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                      <path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2 class="spr-fin-card-titulo" id="fin-form-titulo">Registrar Pagamento</h2>
+                    <p class="spr-fin-card-desc" id="fin-form-desc">Selecione o aluno e informe os dados do pagamento.</p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="form-financeiro" novalidate>
+                <div class="spr-fin-form-grid">
+                  <div class="spr-fin-grupo spr-fin-grupo--full">
+                    <label class="spr-fin-label" for="fin-aluno">Aluno *</label>
+                    <select id="fin-aluno" class="spr-prof-dashboard__modal-select" required>
+                      <option value="">Selecione o aluno</option>
+                    </select>
+                    <p class="spr-fin-ajuda" id="fin-aluno-info" aria-live="polite">
+                      Selecione um aluno para ver o vencimento cadastrado.
+                    </p>
+                  </div>
+
+                  <div class="spr-fin-grupo">
+                    <label class="spr-fin-label" for="fin-competencia">Mês de referência *</label>
+                    <input type="month" id="fin-competencia" class="spr-prof-dashboard__modal-input" required />
+                  </div>
+
+                  <div class="spr-fin-grupo">
+                    <label class="spr-fin-label" for="fin-valor">Valor (R$) *</label>
+                    <input
+                      type="number"
+                      id="fin-valor"
+                      class="spr-prof-dashboard__modal-input"
+                      min="0.01"
+                      step="0.01"
+                      placeholder="Ex: 250,00"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+
+                  <div class="spr-fin-grupo">
+                    <label class="spr-fin-label" for="fin-data-pagamento">Data do pagamento *</label>
+                    <input type="date" id="fin-data-pagamento" class="spr-prof-dashboard__modal-input" required />
+                  </div>
+
+                  <div class="spr-fin-grupo">
+                    <label class="spr-fin-label" for="fin-forma">Forma de pagamento *</label>
+                    <select id="fin-forma" class="spr-prof-dashboard__modal-select" required>
+                      <option value="">Selecione</option>
+                      <option value="pix">Pix</option>
+                      <option value="dinheiro">Dinheiro</option>
+                      <option value="cartao_credito">Cartão de crédito</option>
+                      <option value="cartao_debito">Cartão de débito</option>
+                      <option value="transferencia">Transferência</option>
+                      <option value="outro">Outro</option>
+                    </select>
+                  </div>
+
+                  <div class="spr-fin-grupo spr-fin-grupo--full">
+                    <label class="spr-fin-label" for="fin-comprovante">Comprovante (opcional)</label>
+                    <div class="spr-fin-upload">
+                      <input
+                        type="file"
+                        id="fin-comprovante"
+                        class="spr-fin-upload-input"
+                        accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                        aria-describedby="fin-comprovante-ajuda"
+                      />
+                      <div class="spr-fin-upload-face" aria-hidden="true">
+                        <span class="spr-fin-upload-icone">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                          </svg>
+                        </span>
+                        <span class="spr-fin-upload-texto">
+                          <span class="spr-fin-upload-titulo">Anexar comprovante</span>
+                          <span class="spr-fin-upload-sub">PDF, PNG ou JPG · até 5 MB</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="spr-fin-arquivo spr-hidden" id="fin-arquivo-info" aria-live="polite">
+                      <span id="fin-arquivo-nome"></span>
+                      <button type="button" class="spr-fin-link-btn" id="fin-arquivo-limpar">Remover</button>
+                    </div>
+
+                    <p class="spr-fin-ajuda" id="fin-comprovante-ajuda">
+                      Opcional — o pagamento pode ser salvo sem comprovante.
+                    </p>
+
+                    <div class="spr-fin-comprovante-atual spr-hidden" id="fin-comprovante-atual">
+                      <span id="fin-comprovante-atual-texto"></span>
+                      <label class="spr-fin-check" for="fin-remover-comprovante">
+                        <input type="checkbox" id="fin-remover-comprovante" />
+                        <span>Remover comprovante atual ao salvar</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="spr-fin-form-erro spr-hidden" id="fin-form-erro" role="alert"></p>
+                <p class="spr-fin-form-sucesso spr-hidden" id="fin-form-sucesso" role="status"></p>
+
+                <div class="spr-fin-form-acoes">
+                  <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-fin-cancelar">Cancelar</button>
+                  <button type="submit" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-fin-salvar">Salvar Pagamento</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="spr-fin-card" aria-labelledby="fin-alunos-titulo">
+              <div class="spr-fin-card-header">
+                <div class="spr-fin-card-header-info">
+                  <span class="spr-fin-icon-box" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <div class="spr-fin-titulo-linha">
+                      <h2 class="spr-fin-card-titulo" id="fin-alunos-titulo">Alunos e Vencimentos</h2>
+                      <span class="spr-fin-contagem" id="fin-alunos-contagem" aria-label="0 alunos">0</span>
+                    </div>
+                    <p class="spr-fin-card-desc">Dia de pagamento puxado do cadastro de cada aluno.</p>
+                  </div>
+                </div>
+              </div>
+
+              <ul class="spr-fin-lista" id="fin-alunos-lista"></ul>
+
+              <div class="spr-fin-vazio spr-hidden" id="fin-alunos-vazio">
+                <span class="spr-fin-vazio-icone" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </span>
+                <h3 class="spr-fin-vazio-titulo">Nenhum aluno vinculado</h3>
+                <p class="spr-fin-vazio-desc">
+                  Cadastre alunos no Dashboard para acompanhar os vencimentos aqui.
+                </p>
+                <a class="spr-fin-link" href="professor-dashboard.html">Ir para o Dashboard</a>
+              </div>
+            </section>
+          </div>
+
+          <!-- Histórico de pagamentos -->
+          <section class="spr-fin-secao" aria-labelledby="fin-historico-titulo">
+            <div class="spr-fin-secao-header">
+              <div class="spr-fin-secao-titulo-grupo">
+                <h2 class="spr-fin-secao-titulo" id="fin-historico-titulo">Histórico de Pagamentos</h2>
+                <span class="spr-fin-contagem" id="fin-historico-contagem" aria-label="0 pagamentos">0</span>
+              </div>
+            </div>
+
+            <div class="spr-fin-historico" id="fin-historico"></div>
+
+            <div class="spr-fin-vazio spr-fin-vazio--historico spr-hidden" id="fin-historico-vazio">
+              <span class="spr-fin-vazio-icone" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                  <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+              </span>
+              <h3 class="spr-fin-vazio-titulo">Nenhum pagamento registrado ainda</h3>
+              <p class="spr-fin-vazio-desc">
+                Use o formulário acima para registrar o primeiro pagamento. O comprovante é opcional.
+              </p>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: visualizar comprovante -->
+  <div class="spr-prof-dashboard__modal-backdrop spr-hidden" id="modal-comprovante" role="dialog" aria-modal="true" aria-labelledby="modal-comprovante-titulo">
+    <div class="spr-prof-dashboard__modal spr-fin-modal-comprovante">
+      <div class="spr-prof-dashboard__modal-cabecalho">
+        <div>
+          <h2 class="spr-prof-dashboard__modal-titulo" id="modal-comprovante-titulo">Comprovante de Pagamento</h2>
+          <p class="spr-fin-modal-sub" id="comprovante-meta"></p>
+        </div>
+        <button type="button" class="spr-prof-dashboard__modal-fechar" id="btn-fechar-comprovante" aria-label="Fechar comprovante">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="spr-prof-dashboard__modal-conteudo">
+        <div class="spr-fin-preview" id="comprovante-preview"></div>
+        <div class="spr-prof-dashboard__modal-acoes">
+          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-modal-comprovante-fechar">Fechar</button>
+          <a class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-baixar-comprovante" href="#" download>Baixar comprovante</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guard: exige role professor -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('professor');
+  </script>
+
+  <script type="module" src="js/professor-financeiro.js"></script>
+</body>
+</html>

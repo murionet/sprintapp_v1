@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Resgatar Código de Convite</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    .spr-resgatar__card {
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-resgatar" class="spr-skip-link">Pular para o resgate de código</a>
+
+  <main class="spr-auth" role="region" aria-label="Resgatar código de convite">
+    <section class="spr-auth__card spr-resgatar__card" aria-labelledby="titulo-resgatar">
+
+      <!-- Marca -->
+      <div class="spr-auth__marca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
+        </svg>
+        <h1 class="spr-auth__titulo-marca" id="titulo-resgatar">Sprint</h1>
+      </div>
+
+      <p class="spr-auth__subtitulo">
+        Insira o código de convite do seu professor para se vincular a uma turma ou modalidade.
+      </p>
+
+      <!-- Mensagem de erro/sucesso -->
+      <div id="mensagem-resgatar" class="spr-auth__erro" role="alert" aria-live="polite" style="display: none;">
+        <h3 class="spr-auth__erro-titulo" id="erro-titulo-resg">Erro</h3>
+        <ul class="spr-auth__erro-lista" id="erro-lista-resg"></ul>
+      </div>
+
+      <div id="sucesso-resgatar" style="display: none; gap: var(--spr-space-2); padding: var(--spr-space-3) var(--spr-space-4); background-color: var(--spr-color-success-tint); border: 1px solid var(--spr-color-success); border-left: 4px solid var(--spr-color-success); border-radius: var(--spr-radius-md); color: var(--spr-color-text-primary); margin-bottom: var(--spr-space-4);">
+        <h3 class="spr-auth__erro-titulo" style="color: var(--spr-color-success); margin: 0;">Vínculo criado!</h3>
+        <p style="margin: 0; font-size: var(--spr-text-sm); color: var(--spr-color-text-secondary);">Você está vinculado ao professor nesta modalidade.</p>
+      </div>
+
+      <form id="form-resgatar" class="spr-auth__form spr-auth__form--ativo" novalidate>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="codigo-resgatar">Código de convite</label>
+          <input
+            type="text"
+            id="codigo-resgatar"
+            name="codigoConvite"
+            class="spr-auth__input"
+            placeholder="ABC-1234"
+            required
+            autocomplete="off"
+            maxlength="12"
+          />
+          <span class="spr-auth__helper" id="helper-codigo"></span>
+        </div>
+        <button type="submit" class="spr-auth__acao" id="btn-resgatar">Resgatar código</button>
+      </form>
+
+      <p class="spr-auth__link">
+        <span>Não tem um código?</span>
+        <a href="auth.html">Peça ao seu professor</a>
+      </p>
+      <p class="spr-auth__link">
+        <span>Voltar ao início</span>
+        <a href="aluno-home.html">Ir para o painel</a>
+      </p>
+
+    </section>
+  </main>
+
+  <script type="module" src="js/resgatar-codigo.js"></script>
+</body>
+</html>

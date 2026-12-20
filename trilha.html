@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Trilha</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página trilha */
+    .spr-trilha__container {
+      width: 100%;
+      max-width: var(--spr-layout-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spr-space-4);
+    }
+    .spr-trilha__header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-4);
+      align-items: flex-start;
+    }
+    @media (min-width: 768px) {
+      .spr-trilha__header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .spr-trilha__capa {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: var(--spr-radius-lg);
+    }
+    .spr-trilha__titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+      line-height: var(--spr-leading-tight);
+    }
+    .spr-trilha__meta {
+      display: flex;
+      align-items: center;
+      gap: var(--spr-space-3);
+      font-size: var(--spr-text-sm);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      flex-wrap: wrap;
+    }
+    .spr-trilha__acoes {
+      display: flex;
+      gap: var(--spr-space-3);
+      flex-wrap: wrap;
+    }
+    .spr-trilha__lista-aulas {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-3);
+    }
+    .spr-trilha__item-aula {
+      display: flex;
+      align-items: center;
+      gap: var(--spr-space-4);
+      padding: var(--spr-space-4);
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      transition:
+        transform var(--spr-duration-fast) var(--spr-ease-fast),
+        border-color var(--spr-duration-fast) var(--spr-ease-fast);
+    }
+    .spr-trilha__item-aula:hover {
+      border-color: var(--spr-color-border-active);
+      transform: translateX(4px);
+    }
+    .spr-trilha__item-aula__thumb {
+      width: 5rem;
+      height: 3rem;
+      border-radius: var(--spr-radius-md);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .spr-trilha__item-aula__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .spr-trilha__item-aula__info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-1);
+    }
+    .spr-trilha__item-aula__titulo {
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+    .spr-trilha__item-aula__meta {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      margin: 0;
+    }
+    .spr-trilha__item-aula__progresso {
+      width: 6rem;
+      height: 8px;
+      background-color: var(--spr-color-carbon-l3);
+      border-radius: var(--spr-radius-full);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .spr-trilha__item-aula__progresso__enchimento {
+      height: 100%;
+      background-color: var(--spr-color-papaya);
+      border-radius: var(--spr-radius-full);
+      width: 0%;
+      transition: width var(--spr-duration-normal) var(--spr-ease-smooth);
+    }
+    .spr-trilha__item-aula__btn {
+      flex-shrink: 0;
+    }
+    .spr-estado-vazio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+    .spr-estado-vazio__icone {
+      font-size: 4rem;
+      margin-bottom: var(--spr-space-6);
+      opacity: 0.5;
+    }
+    .spr-estado-vazio__titulo {
+      font-size: var(--spr-text-2xl);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-2) 0;
+    }
+    .spr-estado-vazio__descricao {
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+      max-width: 320px;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-trilha" class="spr-skip-link">Pular para o conteúdo da trilha</a>
+
+  <header class="spr-topbar spr-topbar--glass">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="aluno-home.html" class="spr-topbar__logo" aria-label="Voltar ao início">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <button class="spr-btn spr-btn--icon" id="btn-sair-trilha" aria-label="Sair da conta">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-trilha" role="main" aria-label="Detalhes da trilha">
+    <div class="spr-trilha__container">
+
+      <!-- Cabeçalho da trilha -->
+      <header class="spr-trilha__header" id="trilha-header">
+        <!-- Conteúdo preenchido por JS -->
+      </header>
+
+      <!-- Lista de aulas -->
+      <section aria-label="Aulas da trilha">
+        <h2 class="spr-home__secao-titulo" style="margin-bottom: var(--spr-space-4);">Aulas</h2>
+        <div class="spr-trilha__lista-aulas" id="lista-aulas">
+          <!-- Itens preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- Estado vazio -->
+      <section class="spr-estado-vazio spr-hidden" id="estado-vazio-trilha">
+        <span class="spr-estado-vazio__icone" aria-hidden="true">📭</span>
+        <h2 class="spr-estado-vazio__titulo">Nenhuma aula encontrada</h2>
+        <p class="spr-estado-vazio__descricao">
+          Esta trilha ainda não tem aulas disponíveis.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Trilha · Aluno</p>
+  </footer>
+
+  <!-- Guard: exige role aluno -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('aluno');
+  </script>
+
+  <script type="module" src="js/trilha.js"></script>
+</body>
+</html>

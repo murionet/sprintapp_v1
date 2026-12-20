@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Meu Perfil</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página perfil */
+    .spr-perfil__container {
+      width: 100%;
+      max-width: var(--spr-layout-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spr-space-4);
+    }
+    .spr-perfil__cabecalho {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spr-space-4);
+      margin-bottom: var(--spr-space-8);
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .spr-perfil__cabecalho {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+    .spr-perfil__avatar {
+      width: 7rem;
+      height: 7rem;
+      border-radius: var(--spr-radius-full);
+      background-color: var(--spr-color-carbon-l3);
+      border: 4px solid var(--spr-color-border-subtle);
+      object-fit: cover;
+    }
+    .spr-perfil__avatar-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .spr-perfil__avatar-input {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background-color: var(--spr-color-papaya);
+      color: var(--spr-color-text-on-papaya);
+      border: none;
+      border-radius: 50%;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--spr-shadow-md);
+    }
+    .spr-perfil__nome {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-2xl);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+    .spr-perfil__email {
+      font-size: var(--spr-text-base);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-secondary);
+      margin: 0;
+    }
+    .spr-perfil__role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spr-space-2);
+      font-size: var(--spr-text-xs);
+      font-weight: var(--spr-font-weight-body-semibold);
+      padding: var(--spr-space-1) var(--spr-space-3);
+      border-radius: var(--spr-radius-full);
+      border: 1px solid transparent;
+    }
+    .spr-perfil__role-badge--aluno {
+      background-color: var(--spr-color-info-tint);
+      color: var(--spr-color-info);
+      border-color: var(--spr-color-info);
+    }
+    .spr-perfil__role-badge--professor {
+      background-color: var(--spr-color-papaya-tint);
+      color: var(--spr-color-text-on-papaya);
+      border-color: var(--spr-color-papaya);
+    }
+    .spr-perfil__secao {
+      margin-bottom: var(--spr-space-8);
+    }
+    .spr-perfil__secao-titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-xl);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-4) 0;
+      letter-spacing: var(--spr-tracking-display);
+    }
+    .spr-perfil__form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-4);
+      max-width: 360px;
+    }
+    .spr-perfil__vinculos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-3);
+    }
+    .spr-perfil__vinculo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spr-space-3);
+      padding: var(--spr-space-4);
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+    }
+    .spr-perfil__vinculo-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-1);
+    }
+    .spr-perfil__vinculo-professor {
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+    .spr-perfil__vinculo-modalidade {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      margin: 0;
+    }
+    .spr-perfil__vinculo-ativo {
+      font-size: var(--spr-text-xs);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-success);
+    }
+    .spr-estado-vazio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+    .spr-estado-vazio__icone {
+      font-size: 4rem;
+      margin-bottom: var(--spr-space-6);
+      opacity: 0.5;
+    }
+    .spr-estado-vazio__titulo {
+      font-size: var(--spr-text-2xl);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-2) 0;
+    }
+    .spr-estado-vazio__descricao {
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+      max-width: 320px;
+    }
+    .spr-perfil__mensagem {
+      padding: var(--spr-space-3) var(--spr-space-4);
+      border-radius: var(--spr-radius-md);
+      font-size: var(--spr-text-sm);
+      margin-bottom: var(--spr-space-4);
+      display: none;
+    }
+    .spr-perfil__mensagem--sucesso {
+      display: block;
+      background-color: var(--spr-color-success-tint);
+      color: var(--spr-color-success);
+      border: 1px solid var(--spr-color-success);
+    }
+    .spr-perfil__mensagem--erro {
+      display: block;
+      background-color: var(--spr-color-error-tint);
+      color: var(--spr-color-error);
+      border: 1px solid var(--spr-color-error);
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-perfil" class="spr-skip-link">Pular para o conteúdo do perfil</a>
+
+  <header class="spr-topbar spr-topbar--glass">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="aluno-home.html" class="spr-topbar__logo" aria-label="Voltar ao início">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <button class="spr-btn spr-btn--icon" id="btn-sair-perfil" aria-label="Sair da conta">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-perfil" role="main" aria-label="Meu perfil">
+    <div class="spr-perfil__container">
+
+      <!-- Mensagem de feedback -->
+      <div id="perfil-mensagem" class="spr-perfil__mensagem" role="alert" aria-live="polite"></div>
+
+      <!-- Cabeçalho com avatar e dados -->
+      <header class="spr-perfil__cabecalho" id="perfil-cabecalho">
+        <!-- Conteúdo preenchido por JS -->
+      </header>
+
+      <!-- Edição de nome -->
+      <section class="spr-perfil__secao" aria-label="Editar perfil">
+        <h2 class="spr-perfil__secao-titulo">Editar perfil</h2>
+        <form id="form-editar-perfil" class="spr-perfil__form" novalidate>
+          <div class="spr-input-campo">
+            <label class="spr-input-label" for="input-nome">Nome completo</label>
+            <input
+              type="text"
+              id="input-nome"
+              class="spr-input"
+              placeholder="Seu nome"
+              maxlength="100"
+            />
+            <span class="spr-input-helper" id="helper-nome"></span>
+          </div>
+          <div class="spr-input-campo">
+            <label class="spr-input-label" for="input-avatar">URL do avatar (opcional)</label>
+            <input
+              type="url"
+              id="input-avatar"
+              class="spr-input"
+              placeholder="https://exemplo.com/avatar.jpg"
+            />
+            <span class="spr-input-helper">Aceita apenas URLs seguras (https)</span>
+          </div>
+          <button type="submit" class="spr-btn spr-btn--primario" id="btn-salvar-perfil">Salvar alterações</button>
+        </form>
+      </section>
+
+      <!-- Vínculos (aluno) ou alunos (professor) -->
+      <section class="spr-perfil__secao" id="secao-vinculos" aria-label="Vínculos">
+        <h2 class="spr-perfil__secao-titulo" id="vinculos-titulo">Seus vínculos</h2>
+        <div class="spr-perfil__vinculos-lista" id="lista-vinculos">
+          <!-- Itens preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- Estado vazio de vínculos -->
+      <section class="spr-estado-vazio spr-hidden" id="estado-vazio-vinculos">
+        <span class="spr-estado-vazio__icone" aria-hidden="true">🤝</span>
+        <h2 class="spr-estado-vazio__titulo">Nenhum vínculo encontrado</h2>
+        <p class="spr-estado-vazio__descricao">
+          Você ainda não está vinculado a nenhum professor ou modalidade.
+          Peça um código de convite ao seu professor.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Perfil · Aluno</p>
+  </footer>
+
+  <!-- Guard: exige qualquer usuário logado -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('ambos');
+  </script>
+
+  <script type="module" src="js/perfil.js"></script>
+</body>
+</html>

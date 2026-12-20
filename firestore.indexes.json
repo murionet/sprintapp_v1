@@ -1,0 +1,63 @@
+{
+  "indexes": [
+    // vinculos: listar vínculos ativos de um aluno
+    {
+      "collectionGroup": "vinculos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "field": "alunoId", "order": "ASCENDING" },
+        { "field": "ativo", "order": "ASCENDING" }
+      ]
+    },
+    // progresso: listar progresso do aluno ordenado por atualização
+    {
+      "collectionGroup": "progresso",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "field": "alunoId", "order": "ASCENDING" },
+        { "field": "ativo", "order": "ASCENDING" },
+        { "field": "atualizadoEm", "order": "DESCENDING" }
+      ]
+    },
+    // progresso: estatísticas rápidas (concluídas)
+    {
+      "collectionGroup": "progresso",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "field": "alunoId", "order": "ASCENDING" },
+        { "field": "concluida", "order": "ASCENDING" },
+        { "field": "concluidoEm", "order": "DESCENDING" }
+      ]
+    },
+    // trilhas: listar por modalidade ativas
+    {
+      "collectionGroup": "trilhas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "field": "modalidade", "order": "ASCENDING" },
+        { "field": "ativo", "order": "ASCENDING" },
+        { "field": "criadoEm", "order": "DESCENDING" }
+      ]
+    },
+    // aulas: listar aulas de uma trilha ordenadas por ordem
+    {
+      "collectionGroup": "aulas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "field": "trilhaId", "order": "ASCENDING" },
+        { "field": "ativo", "order": "ASCENDING" },
+        { "field": "ordem", "order": "ASCENDING" }
+      ]
+    },
+    // notificacoes: listar notificações do usuário
+    {
+      "collectionGroup": "notificacoes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "field": "usuarioId", "order": "ASCENDING" },
+        { "field": "criadoEm", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

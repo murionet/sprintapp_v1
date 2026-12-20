@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Carregando</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Tela de loading inicial */
+    .spr-loading {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--spr-color-carbon-base);
+      color: var(--spr-color-text-primary);
+    }
+
+    .spr-loading__marca {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spr-space-3);
+      margin-bottom: var(--spr-space-8);
+    }
+
+    .spr-loading__logo {
+      width: 3rem;
+      height: 3rem;
+    }
+
+    .spr-loading__titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+      letter-spacing: var(--spr-tracking-display);
+    }
+
+    .spr-loading__subtitulo {
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-secondary);
+      margin: 0;
+    }
+
+    .spr-loading__spinner {
+      width: 3rem;
+      height: 3rem;
+      border: 4px solid var(--spr-color-carbon-l3);
+      border-top-color: var(--spr-color-papaya);
+      border-radius: 50%;
+      animation: spr-spinner-girar 0.8s linear infinite;
+    }
+
+    .spr-loading__texto {
+      margin-top: var(--spr-space-6);
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      font-family: var(--spr-font-mono);
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+  <main class="spr-loading" role="main" aria-label="Carregando Sprint">
+    <div class="spr-loading__marca">
+      <svg class="spr-loading__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+        <path d="M2 17l10 5 10-5" />
+        <path d="M2 12l10 5 10-5" />
+      </svg>
+      <h1 class="spr-loading__titulo">Sprint</h1>
+      <p class="spr-loading__subtitulo">Conectando professores e alunos</p>
+    </div>
+
+    <div class="spr-loading__spinner" aria-label="Carregando"></div>
+    <p class="spr-loading__texto" id="loading-texto">Carregando plataforma…</p>
+  </main>
+
+  <script type="module">
+    // Pequeno delay para o usuário ver a tela de loading, depois redireciona para o login
+    setTimeout(() => {
+      window.location.replace('auth.html');
+    }, 800);
+  </script>
+</body>
+</html>

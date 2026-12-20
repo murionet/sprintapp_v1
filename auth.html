@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Entrar</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da tela de login unificada */
+    .spr-auth__perfil-seletor {
+      display: flex;
+      gap: var(--spr-space-2);
+      margin-bottom: var(--spr-space-6);
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      padding: var(--spr-space-2);
+    }
+
+    .spr-perfil-btn {
+      flex: 1;
+      padding: var(--spr-space-3);
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: var(--spr-radius-md);
+      cursor: pointer;
+      transition: all var(--spr-duration-fast) var(--spr-ease-fast);
+      text-align: center;
+    }
+
+    .spr-perfil-btn.ativo {
+      background-color: var(--spr-color-papaya);
+      color: var(--spr-color-text-on-papaya);
+      box-shadow: var(--spr-shadow-papaya);
+    }
+
+    .spr-perfil-btn:hover:not(.ativo) {
+      background-color: var(--spr-color-carbon-l3);
+      color: var(--spr-color-text-primary);
+    }
+
+    .spr-perfil-icone {
+      font-size: var(--spr-text-xl);
+      display: block;
+      margin-bottom: var(--spr-space-1);
+    }
+
+    .spr-perfil-rotulo {
+      font-size: var(--spr-text-sm);
+      display: block;
+    }
+
+    /* Esconde formulário do perfil não selecionado */
+    .spr-formulario-perfil {
+      display: none;
+    }
+
+    .spr-formulario-perfil.ativo {
+      display: block;
+      animation: spr-entrada-card var(--spr-duration-normal) var(--spr-ease-fast);
+    }
+
+    .spr-auth__acao {
+      width: 100%;
+      padding: var(--spr-space-4);
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      background-color: var(--spr-color-papaya);
+      color: var(--spr-color-text-on-papaya);
+      border: none;
+      border-radius: var(--spr-radius-md);
+      cursor: pointer;
+      transition: all var(--spr-duration-fast) var(--spr-ease-fast);
+      box-shadow: var(--spr-shadow-papaya);
+    }
+
+    .spr-auth__acao:hover:not(:disabled) {
+      background-color: var(--spr-color-papaya-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px var(--spr-color-papaya-glow);
+    }
+
+    .spr-auth__acao:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .spr-auth__acao:disabled {
+      background-color: var(--spr-color-carbon-l3);
+      color: var(--spr-color-text-tertiary);
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.6;
+    }
+
+    .spr-auth__link {
+      text-align: center;
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-secondary);
+      margin: var(--spr-space-4) 0 0 0;
+    }
+
+    .spr-auth__link a {
+      color: var(--spr-color-papaya);
+      text-decoration: none;
+      font-weight: var(--spr-font-weight-body-semibold);
+    }
+
+    .spr-auth__link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-auth" class="spr-skip-link">Pular para o conteúdo de login</a>
+
+  <main id="conteudo-auth" class="spr-auth" role="region" aria-label="Entrar na plataforma Sprint">
+    <section class="spr-auth__card" aria-labelledby="titulo-auth">
+
+      <!-- Marca -->
+      <div class="spr-auth__marca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
+        </svg>
+        <h1 class="spr-auth__titulo-marca" id="titulo-auth">Sprint</h1>
+      </div>
+
+      <p class="spr-auth__subtitulo">
+        Escolha seu perfil para entrar na plataforma.
+      </p>
+
+      <!-- ==========================================================================
+           SELETOR DE PERFIL TIPO CHAVE
+           ========================================================================== -->
+      <div class="spr-auth__perfil-seletor" role="radiogroup" aria-label="Tipo de perfil">
+        <button
+          type="button"
+          class="spr-perfil-btn ativo"
+          id="btn-perfil-aluno"
+          role="radio"
+          aria-checked="true"
+          data-perfil="aluno"
+        >
+          <span class="spr-perfil-icone">🎓</span>
+          <span class="spr-perfil-rotulo">Aluno</span>
+        </button>
+        <button
+          type="button"
+          class="spr-perfil-btn"
+          id="btn-perfil-professor"
+          role="radio"
+          aria-checked="false"
+          data-perfil="professor"
+        >
+          <span class="spr-perfil-icone">👨‍🏫</span>
+          <span class="spr-perfil-rotulo">Professor</span>
+        </button>
+      </div>
+
+      <!-- ==========================================================================
+           FORMULÁRIO ALUNO
+           ========================================================================== -->
+      <form id="form-aluno" class="spr-auth__form spr-formulario-perfil ativo" novalidate data-perfil="aluno">
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="email-aluno">E-mail</label>
+          <input
+            type="email"
+            id="email-aluno"
+            name="email"
+            class="spr-auth__input"
+            placeholder="seu@email.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="senha-aluno">Senha</label>
+          <input
+            type="password"
+            id="senha-aluno"
+            name="senha"
+            class="spr-auth__input"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+      </form>
+
+      <!-- ==========================================================================
+           FORMULÁRIO PROFESSOR (escondido por padrão)
+           ========================================================================== -->
+      <form id="form-professor" class="spr-auth__form spr-formulario-perfil" novalidate data-perfil="professor">
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="email-professor">E-mail</label>
+          <input
+            type="email"
+            id="email-professor"
+            name="email"
+            class="spr-auth__input"
+            placeholder="seu@email.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="senha-professor">Senha</label>
+          <input
+            type="password"
+            id="senha-professor"
+            name="senha"
+            class="spr-auth__input"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+      </form>
+
+      <!-- Botão de ação principal -->
+      <button
+        type="button"
+        class="spr-auth__acao"
+        id="btn-entrar"
+        aria-label="Entrar na plataforma"
+      >
+        <span class="spr-btn-texto">Entrar</span>
+        <span class="spr-btn-spinner spr-hidden" id="spinner-entrar"></span>
+      </button>
+      <div id="msg-sucesso-entrar" class="spr-auth__msg-sucesso spr-hidden" role="alert" aria-live="polite">
+        <span class="spr-auth__msg-icone" aria-hidden="true">✓</span>
+        <span>Entrando...</span>
+      </div>
+
+      <p class="spr-auth__link">
+        Não tem conta? <a href="cadastro.html">Criar conta</a>
+      </p>
+
+    </section>
+  </main>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

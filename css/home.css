@@ -1,0 +1,548 @@
+/* ==========================================================================
+   SPRINT — HOME ALUNO (aluno-home.html)
+   Bloco BEM: .spr-home
+   Hero banner Netflix-like, faixa de progresso Duolingo-like,
+   carrosséis horizontais com scroll-snap. Mobile-first.
+   Não reescreve o CSS global (variables.css, base.css, components.css carregam antes).
+   ========================================================================== */
+
+/* ------------------------------------------------------------------
+   Layout principal da home
+   ------------------------------------------------------------------ */
+.spr-home {
+  min-height: 100vh;
+  background-color: var(--spr-color-carbon-base);
+  color: var(--spr-color-text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------------
+   Navegação de baixo (mobile) e topbar (desktop)
+   ------------------------------------------------------------------ */
+.spr-home__nav {
+  display: none; /* oculto em desktop, exibido apenas mobile se necessário */
+  position: fixed;
+  bottom: var(--spr-safe-area-inset-bottom);
+  left: 0;
+  right: 0;
+  height: var(--spr-layout-bottom-nav-h-mobile);
+  background-color: var(--spr-color-carbon-l1);
+  border-top: 1px solid var(--spr-color-border-subtle);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: var(--spr-z-fixed);
+  padding-bottom: var(--spr-space-2);
+}
+
+.spr-home__nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spr-space-1);
+  font-size: var(--spr-text-xs);
+  color: var(--spr-color-text-tertiary);
+  text-decoration: none;
+  padding: var(--spr-space-2);
+  border-radius: var(--spr-radius-md);
+  transition:
+    color var(--spr-duration-fast) var(--spr-ease-fast),
+    background-color var(--spr-duration-fast) var(--spr-ease-fast);
+}
+
+.spr-home__nav-item:hover,
+.spr-home__nav-item--ativo {
+  color: var(--spr-color-papaya);
+  background-color: var(--spr-color-papaya-tint);
+}
+
+.spr-home__nav-item svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .spr-home__nav {
+    display: none; /* mantém apenas bottom-nav em mobile */
+  }
+}
+
+/* ------------------------------------------------------------------
+   Hero banner (Netflix-like)
+   ------------------------------------------------------------------ */
+.spr-home__hero {
+  position: relative;
+  width: 100%;
+  min-height: 24rem;
+  background-color: var(--spr-color-carbon-l1);
+  overflow: hidden;
+  margin-bottom: var(--spr-space-8);
+}
+
+/* Fundo da hero (imagem ou gradiente) */
+.spr-home__hero-fundo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--spr-color-carbon-base) 0%,
+    var(--spr-color-carbon-l1) 40%,
+    var(--spr-color-carbon-base) 100%
+  );
+}
+
+.spr-home__hero-imagem {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  opacity: 0.35;
+  filter: grayscale(40%);
+}
+
+.spr-home__hero-conteudo {
+  position: relative;
+  z-index: 1;
+  padding: var(--spr-space-6) var(--spr-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-4);
+  max-width: var(--spr-layout-max-width);
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .spr-home__hero-conteudo {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spr-space-8) var(--spr-space-4);
+  }
+}
+
+.spr-home__hero-info {
+  flex: 1;
+}
+
+.spr-home__hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spr-space-2);
+  font-size: var(--spr-text-xs);
+  font-weight: var(--spr-font-weight-body-semibold);
+  padding: var(--spr-space-1) var(--spr-space-3);
+  background-color: var(--spr-color-carbon-l3);
+  border: 1px solid var(--spr-color-border-subtle);
+  border-radius: var(--spr-radius-full);
+  color: var(--spr-color-text-secondary);
+}
+
+.spr-home__hero-chip--proxima {
+  background-color: var(--spr-color-papaya);
+  border-color: var(--spr-color-papaya);
+  color: var(--spr-color-text-on-papaya);
+}
+
+.spr-home__hero-titulo {
+  font-family: var(--spr-font-display);
+  font-weight: var(--spr-font-weight-display);
+  font-size: var(--spr-text-3xl);
+  color: var(--spr-color-text-primary);
+  margin: 0;
+  line-height: var(--spr-leading-tight);
+  letter-spacing: var(--spr-tracking-display);
+}
+
+.spr-home__hero-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spr-space-3);
+  font-size: var(--spr-text-sm);
+  font-family: var(--spr-font-mono);
+  color: var(--spr-color-text-tertiary);
+}
+
+.spr-home__hero-progresso {
+  width: 100%;
+  max-width: 32rem;
+  margin-top: var(--spr-space-2);
+}
+
+.spr-home__hero-barra {
+  width: 100%;
+  height: 8px;
+  background-color: var(--spr-color-carbon-l3);
+  border-radius: var(--spr-radius-full);
+  overflow: hidden;
+}
+
+.spr-home__hero-barra__enchimento {
+  height: 100%;
+  background-color: var(--spr-color-papaya);
+  border-radius: var(--spr-radius-full);
+  width: 35%;
+  transition: width var(--spr-duration-normal) var(--spr-ease-smooth);
+}
+
+.spr-home__hero-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spr-space-2);
+  padding: var(--spr-space-4) var(--spr-space-8);
+  font-size: var(--spr-text-base);
+  font-weight: var(--spr-font-weight-body-semibold);
+  background-color: var(--spr-color-papaya);
+  color: var(--spr-color-text-on-papaya);
+  border: none;
+  border-radius: var(--spr-radius-lg);
+  cursor: pointer;
+  box-shadow: var(--spr-shadow-papaya);
+  transition:
+    background-color var(--spr-duration-fast) var(--spr-ease-fast),
+    transform var(--spr-duration-fast) var(--spr-ease-fast);
+}
+
+.spr-home__hero-botao:hover {
+  background-color: var(--spr-color-papaya-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px var(--spr-color-papaya-glow);
+}
+
+.spr-home__hero-botao:active {
+  transform: translateY(0);
+}
+
+@media (min-width: 768px) {
+  .spr-home__hero-botao {
+    padding: var(--spr-space-5) var(--spr-space-10);
+    font-size: var(--spr-text-lg);
+  }
+}
+
+/* Estado vazio da hero (primeiro acesso) */
+.spr-home__hero-vazio {
+  position: relative;
+  z-index: 1;
+  padding: var(--spr-space-8) var(--spr-space-4);
+  text-align: center;
+  max-width: var(--spr-layout-max-width);
+  margin: 0 auto;
+}
+
+.spr-home__hero-vazio__icone {
+  font-size: 5rem;
+  opacity: 0.3;
+  margin-bottom: var(--spr-space-6);
+}
+
+.spr-home__hero-vazio__titulo {
+  font-size: var(--spr-text-2xl);
+  font-weight: var(--spr-font-weight-body-semibold);
+  color: var(--spr-color-text-primary);
+  margin: 0 0 var(--spr-space-2) 0;
+}
+
+/* ------------------------------------------------------------------
+   Faixa de progresso rápido (Duolingo-like)
+   ------------------------------------------------------------------ */
+.spr-home__progresso-rapido {
+  background-color: var(--spr-color-carbon-l2);
+  border: 1px solid var(--spr-color-border-subtle);
+  border-radius: var(--spr-radius-xl);
+  padding: var(--spr-space-6) var(--spr-space-4);
+  margin-bottom: var(--spr-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-4);
+  box-shadow: var(--spr-shadow-md);
+}
+
+.spr-home__progresso-titulo {
+  font-size: var(--spr-text-lg);
+  font-weight: var(--spr-font-weight-body-semibold);
+  color: var(--spr-color-text-primary);
+  margin: 0;
+}
+
+.spr-home__progresso-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spr-space-4);
+}
+
+@media (min-width: 640px) {
+  .spr-home__progresso-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.spr-home__progresso-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-2);
+}
+
+.spr-home__progresso-valor {
+  font-family: var(--spr-font-display);
+  font-weight: var(--spr-font-weight-display);
+  font-size: var(--spr-text-2xl);
+  color: var(--spr-color-papaya);
+  line-height: 1;
+}
+
+.spr-home__progresso-label {
+  font-size: var(--spr-text-xs);
+  color: var(--spr-color-text-secondary);
+}
+
+.spr-home__progresso-sub {
+  font-size: var(--spr-text-xs);
+  font-family: var(--spr-font-mono);
+  color: var(--spr-color-text-tertiary);
+  margin-top: var(--spr-space-1);
+}
+
+/* ------------------------------------------------------------------
+   Carrosséis horizontais (Netflix)
+   ------------------------------------------------------------------ */
+.spr-home__secao {
+  margin-bottom: var(--spr-space-8);
+}
+
+.spr-home__secao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spr-space-4);
+}
+
+.spr-home__secao-titulo {
+  font-family: var(--spr-font-display);
+  font-weight: var(--spr-font-weight-display);
+  font-size: var(--spr-text-xl);
+  color: var(--spr-color-text-primary);
+  margin: 0;
+  letter-spacing: var(--spr-tracking-display);
+}
+
+.spr-home__secao-ver-tudo {
+  font-size: var(--spr-text-sm);
+  font-weight: var(--spr-font-weight-body-medium);
+  color: var(--spr-color-papaya);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.spr-home__secao-ver-tudo:hover {
+  text-decoration: underline;
+}
+
+/* Container do carrossel com scroll-snap */
+.spr-home__carrossel {
+  display: flex;
+  gap: var(--spr-space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: var(--spr-space-2);
+  margin-bottom: calc(-1 * var(--spr-space-2));
+}
+
+.spr-home__carrossel::-webkit-scrollbar {
+  display: none;
+}
+
+.spr-home__carrossel-item {
+  flex: 0 0 auto;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+@media (min-width: 640px) {
+  .spr-home__carrossel-item {
+    width: calc(50% - var(--spr-space-2));
+  }
+}
+
+@media (min-width: 1024px) {
+  .spr-home__carrossel-item {
+    width: calc(25% - var(--spr-space-3));
+  }
+}
+
+/* Botões de navegação do carrossel (opcional, escondidos em mobile) */
+.spr-home__carrossel-nav {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  justify-content: space-between;
+  padding: 0 var(--spr-space-4);
+  transform: translateY(-50%);
+  z-index: var(--spr-z-dropdown);
+  pointer-events: none;
+}
+
+.spr-home__carrossel-btn {
+  pointer-events: auto;
+  background: var(--spr-color-carbon-overlay);
+  border: none;
+  color: var(--spr-color-text-primary);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--spr-radius-full);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--spr-text-lg);
+  box-shadow: var(--spr-shadow-md);
+}
+
+.spr-home__carrossel-btn:hover {
+  background: var(--spr-color-carbon-l3);
+}
+
+/* ------------------------------------------------------------------
+   Card de aula / trilha (reutilizado na home)
+   ------------------------------------------------------------------ */
+.spr-home__card {
+  position: relative;
+  background-color: var(--spr-color-carbon-l2);
+  border: 1px solid var(--spr-color-border-subtle);
+  border-radius: var(--spr-radius-lg);
+  overflow: hidden;
+  transition:
+    transform var(--spr-duration-normal) var(--spr-ease-smooth),
+    border-color var(--spr-duration-normal) var(--spr-ease-smooth);
+}
+
+.spr-home__card:hover {
+  border-color: var(--spr-color-border-active);
+}
+
+.spr-home__card__imagem {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.spr-home__card__imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--spr-duration-slow) var(--spr-ease-smooth);
+}
+
+.spr-home__card:hover .spr-home__card__imagem img {
+  transform: scale(1.05);
+}
+
+.spr-home__card__progresso {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background-color: var(--spr-color-papaya);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--spr-duration-normal) var(--spr-ease-smooth);
+}
+
+.spr-home__card__conteudo {
+  padding: var(--spr-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-2);
+}
+
+.spr-home__card__titulo {
+  font-size: var(--spr-text-base);
+  font-weight: var(--spr-font-weight-body-semibold);
+  color: var(--spr-color-text-primary);
+  margin: 0;
+  line-height: var(--spr-leading-snug);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.spr-home__card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spr-space-2);
+  font-size: var(--spr-text-xs);
+  font-family: var(--spr-font-mono);
+  color: var(--spr-color-text-tertiary);
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------
+   Estado vazio geral
+   ------------------------------------------------------------------ */
+.spr-home__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spr-space-16) var(--spr-space-4);
+  text-align: center;
+}
+
+.spr-home__vazio__icone {
+  font-size: 4rem;
+  margin-bottom: var(--spr-space-6);
+  opacity: 0.5;
+}
+
+.spr-home__vazio__titulo {
+  font-size: var(--spr-text-2xl);
+  font-weight: var(--spr-font-weight-body-semibold);
+  color: var(--spr-color-text-primary);
+  margin: 0 0 var(--spr-space-2) 0;
+}
+
+.spr-home__vazio__descricao {
+  font-size: var(--spr-text-base);
+  color: var(--spr-color-text-secondary);
+  margin: 0 0 var(--spr-space-6) 0;
+  line-height: var(--spr-leading-relaxed);
+  max-width: 320px;
+}
+
+/* ------------------------------------------------------------------
+   Utilitário de loading skeletons na home
+   ------------------------------------------------------------------ */
+.spr-home__skeleton-card {
+  width: 100%;
+  border-radius: var(--spr-radius-lg);
+  overflow: hidden;
+  background-color: var(--spr-color-carbon-l2);
+}
+
+.spr-home__skeleton-imagem {
+  width: 100%;
+  height: 14rem;
+  background-color: var(--spr-color-carbon-l3);
+}
+
+.spr-home__skeleton-texto {
+  height: 1.25rem;
+  background-color: var(--spr-color-carbon-l3);
+  border-radius: var(--spr-radius-md);
+  margin: var(--spr-space-3) 0;
+  width: 70%;
+}
+
+.spr-home__skeleton-meta {
+  height: 1rem;
+  width: 40%;
+  background-color: var(--spr-color-carbon-l3);
+  border-radius: var(--spr-radius-md);
+}

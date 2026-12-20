@@ -1,0 +1,371 @@
+/* ==========================================================================
+   SPRINT — AUTH CSS (Tela de Login / Cadastro)
+   Bloco BEM: .spr-auth
+   Visual dark McLaren + Lando Norris. Mobile-first.
+   Não reescreve o CSS global (variables.css, base.css carregam antes).
+   ========================================================================== */
+
+/* ------------------------------------------------------------------
+   Container principal da tela de auth
+   ------------------------------------------------------------------ */
+.spr-auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--spr-color-carbon-base);
+  padding: var(--spr-space-4);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decoração geométrica sutil (canal de telemetria) no canto superior direito */
+.spr-auth::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(
+    circle at top right,
+    var(--spr-color-papaya-tint),
+    transparent 70%
+  );
+  clip-path: var(--spr-clip-diagonal-inverse);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ------------------------------------------------------------------
+   Cartão de auth (centralizado)
+   ------------------------------------------------------------------ */
+.spr-auth__card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--spr-color-carbon-l2);
+  border: 1px solid var(--spr-color-border-subtle);
+  border-radius: var(--spr-radius-xl);
+  padding: var(--spr-space-8) var(--spr-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-6);
+  animation: spr-entrada-card var(--spr-duration-normal)
+    var(--spr-ease-fast);
+  box-shadow: var(--spr-shadow-lg);
+}
+
+@media (min-width: 640px) {
+  .spr-auth__card {
+    padding: var(--spr-space-10) var(--spr-space-10);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Marca / logo
+   ------------------------------------------------------------------ */
+.spr-auth__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--spr-space-3);
+}
+
+.spr-auth__marca svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--spr-color-papaya);
+}
+
+.spr-auth__titulo-marca {
+  font-family: var(--spr-font-display);
+  font-weight: var(--spr-font-weight-display);
+  font-size: var(--spr-text-2xl);
+  color: var(--spr-color-text-primary);
+  margin: 0;
+  letter-spacing: var(--spr-tracking-display);
+}
+
+.spr-auth__subtitulo {
+  font-size: var(--spr-text-sm);
+  color: var(--spr-color-text-secondary);
+  margin: 0;
+  line-height: var(--spr-leading-relaxed);
+}
+
+/* ------------------------------------------------------------------
+   Abas: Entrar / Criar conta
+   ------------------------------------------------------------------ */
+.spr-auth__abas {
+  display: flex;
+  gap: var(--spr-space-1);
+  background-color: var(--spr-color-carbon-l1);
+  border: 1px solid var(--spr-color-border-subtle);
+  border-radius: var(--spr-radius-lg);
+  padding: var(--spr-space-1);
+}
+
+.spr-auth__aba {
+  flex: 1;
+  padding: var(--spr-space-3);
+  font-size: var(--spr-text-sm);
+  font-weight: var(--spr-font-weight-body-semibold);
+  color: var(--spr-color-text-tertiary);
+  background: transparent;
+  border: none;
+  border-radius: var(--spr-radius-md);
+  cursor: pointer;
+  transition:
+    color var(--spr-duration-fast) var(--spr-ease-fast),
+    background-color var(--spr-duration-fast) var(--spr-ease-fast);
+  text-align: center;
+}
+
+.spr-auth__aba:focus-visible {
+  outline: 3px solid var(--spr-color-papaya);
+  outline-offset: 2px;
+}
+
+.spr-auth__aba--ativo {
+  color: var(--spr-color-text-on-papaya);
+  background-color: var(--spr-color-papaya);
+}
+
+/* ------------------------------------------------------------------
+   Formulário (comum a login e cadastro)
+   ------------------------------------------------------------------ */
+.spr-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-4);
+  display: none; /* oculto por padrão, exibido via JS na aba ativa */
+}
+
+.spr-auth__form--ativo {
+  display: flex;
+}
+
+.spr-auth__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-2);
+}
+
+.spr-auth__label {
+  font-size: var(--spr-text-sm);
+  font-weight: var(--spr-font-weight-body-medium);
+  color: var(--spr-color-text-secondary);
+}
+
+.spr-auth__input {
+  background-color: var(--spr-color-carbon-l3);
+  border: 1px solid var(--spr-color-border-subtle);
+  border-radius: var(--spr-radius-md);
+  color: var(--spr-color-text-primary);
+  font-family: inherit;
+  font-size: var(--spr-text-base);
+  padding: var(--spr-space-3) var(--spr-space-4);
+  width: 100%;
+  transition:
+    border-color var(--spr-duration-fast) var(--spr-ease-fast),
+    box-shadow var(--spr-duration-fast) var(--spr-ease-fast);
+}
+
+.spr-auth__input:focus {
+  border-color: var(--spr-color-papaya);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 128, 0, 0.15);
+}
+
+.spr-auth__input::placeholder {
+  color: var(--spr-color-text-tertiary);
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------
+   Campo opcional: Código de convite do professor
+   ------------------------------------------------------------------ */
+.spr-auth__codigo-convite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-2);
+}
+
+.spr-auth__codigo-roupa {
+  display: flex;
+  gap: var(--spr-space-2);
+}
+
+.spr-auth__input-codigo {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------
+   Botão primário da ação
+   ------------------------------------------------------------------ */
+.spr-auth__acao {
+  width: 100%;
+  padding: var(--spr-space-4);
+  font-size: var(--spr-text-base);
+  font-weight: var(--spr-font-weight-body-semibold);
+  background-color: var(--spr-color-papaya);
+  color: var(--spr-color-text-on-papaya);
+  border: none;
+  border-radius: var(--spr-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--spr-duration-fast) var(--spr-ease-fast),
+    transform var(--spr-duration-fast) var(--spr-ease-fast),
+    box-shadow var(--spr-duration-fast) var(--spr-ease-fast);
+  box-shadow: var(--spr-shadow-papaya);
+}
+
+.spr-auth__acao:hover:not(:disabled) {
+  background-color: var(--spr-color-papaya-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px var(--spr-color-papaya-glow);
+}
+
+.spr-auth__acao:active:not(:disabled) {
+  background-color: var(--spr-color-papaya-pressed);
+  transform: translateY(0);
+}
+
+.spr-auth__acao:disabled {
+  background-color: var(--spr-color-carbon-l3);
+  color: var(--spr-color-text-tertiary);
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------
+   Link de alternância (já tem conta? / não tem conta?)
+   ------------------------------------------------------------------ */
+.spr-auth__link {
+  text-align: center;
+  font-size: var(--spr-text-sm);
+  color: var(--spr-color-text-secondary);
+  margin: 0;
+}
+
+.spr-auth__link a {
+  color: var(--spr-color-papaya);
+  text-decoration: none;
+  font-weight: var(--spr-font-weight-body-semibold);
+}
+
+.spr-auth__link a:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------
+   Recuperação de senha
+   ------------------------------------------------------------------ */
+.spr-auth__recuperacao {
+  text-align: center;
+  font-size: var(--spr-text-xs);
+  color: var(--spr-color-text-tertiary);
+  margin-top: var(--spr-space-2);
+}
+
+.spr-auth__recuperacao a {
+  color: var(--spr-color-papaya);
+  text-decoration: none;
+  font-weight: var(--spr-font-weight-body-medium);
+}
+
+.spr-auth__recuperacao a:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------
+   Mensagem de erro global
+   ------------------------------------------------------------------ */
+.spr-auth__erro {
+  display: none;
+  gap: var(--spr-space-2);
+  padding: var(--spr-space-3) var(--spr-space-4);
+  background-color: var(--spr-color-error-tint);
+  border: 1px solid var(--spr-color-error);
+  border-left: 4px solid var(--spr-color-error);
+  border-radius: var(--spr-radius-md);
+  color: var(--spr-color-text-primary);
+}
+
+.spr-auth__erro--visivel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spr-space-2);
+}
+
+.spr-auth__erro-titulo {
+  font-size: var(--spr-text-sm);
+  font-weight: var(--spr-font-weight-body-semibold);
+  color: var(--spr-color-error);
+  margin: 0;
+}
+
+.spr-auth__erro-lista {
+  margin: 0;
+  padding-left: var(--spr-space-4);
+  font-size: var(--spr-text-xs);
+  color: var(--spr-color-text-secondary);
+  list-style: disc;
+}
+
+/* ------------------------------------------------------------------
+   Texto de rodapé / dica
+   ------------------------------------------------------------------ */
+.spr-auth__dica {
+  font-size: var(--spr-text-xs);
+  color: var(--spr-color-text-tertiary);
+  text-align: center;
+  margin-top: var(--spr-space-4);
+}
+
+/* ------------------------------------------------------------------
+   Spinner de loading dentro do botão
+   ------------------------------------------------------------------ */
+.spr-btn-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--spr-color-text-on-papaya);
+  border-radius: 50%;
+  animation: spr-spinner-girar 0.8s linear infinite;
+  vertical-align: middle;
+  margin-left: var(--spr-space-2);
+}
+
+.spr-btn-spinner.spr-hidden {
+  display: none;
+}
+
+.spr-btn-texto {
+  vertical-align: middle;
+}
+
+/* ------------------------------------------------------------------
+   Mensagem de sucesso (toast inline)
+   ------------------------------------------------------------------ */
+.spr-auth__msg-sucesso {
+  display: none;
+  gap: var(--spr-space-2);
+  padding: var(--spr-space-3) var(--spr-space-4);
+  background-color: var(--spr-color-success-tint);
+  border: 1px solid var(--spr-color-success);
+  border-left: 4px solid var(--spr-color-success);
+  border-radius: var(--spr-radius-md);
+  color: var(--spr-color-text-primary);
+  font-size: var(--spr-text-sm);
+  font-weight: var(--spr-font-weight-body-medium);
+  align-items: center;
+}
+
+.spr-auth__msg-sucesso .spr-auth__msg-icone {
+  font-size: var(--spr-text-lg);
+  font-weight: var(--spr-font-weight-body-bold);
+}

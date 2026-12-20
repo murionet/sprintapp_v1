@@ -1,0 +1,791 @@
+/* ==========================================================================
+   SPRINT — FINANCEIRO DO PROFESSOR
+   Página nova no visual do Dashboard (tokens --pd-* definidos em
+   professor-dashboard.css). Apenas estilos específicos da tela.
+   ========================================================================== */
+
+.spr-fin-container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ------------------------------------------------------------------
+   1. Grade superior: formulário + alunos/vencimentos
+   ------------------------------------------------------------------ */
+
+.spr-fin-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.spr-fin-card {
+  min-width: 0;
+  padding: 24px;
+  background-color: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+}
+
+.spr-fin-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.spr-fin-card-header-info {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spr-fin-icon-box {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  color: var(--pd-text-2);
+}
+
+.spr-fin-card-titulo {
+  margin: 0;
+  color: var(--pd-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.spr-fin-card-desc {
+  margin: 4px 0 0;
+  color: var(--pd-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.spr-fin-titulo-linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------------
+   2. Formulário de pagamento
+   ------------------------------------------------------------------ */
+
+.spr-fin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.spr-fin-grupo {
+  min-width: 0;
+}
+
+.spr-fin-grupo--full {
+  grid-column: 1 / -1;
+}
+
+.spr-fin-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--pd-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.spr-fin-ajuda {
+  margin: 8px 0 0;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Campo de anexo (input real cobre a área visível para clique/teclado) */
+.spr-fin-upload {
+  position: relative;
+  border-radius: 10px;
+}
+
+.spr-fin-upload-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.spr-fin-upload-face {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--pd-bg);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  color: var(--pd-text-2);
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast);
+}
+
+.spr-fin-upload:hover .spr-fin-upload-face,
+.spr-fin-upload-input:focus:hover + .spr-fin-upload-face {
+  background-color: #0F1216;
+  border-color: var(--pd-border-strong);
+}
+
+.spr-fin-upload-input:focus-visible + .spr-fin-upload-face {
+  outline: 2px solid var(--pd-orange);
+  outline-offset: 2px;
+}
+
+.spr-fin-upload-icone {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  color: var(--pd-text-2);
+}
+
+.spr-fin-upload-texto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spr-fin-upload-titulo {
+  color: var(--pd-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.spr-fin-upload-sub {
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.spr-fin-arquivo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.spr-fin-link-btn {
+  flex-shrink: 0;
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--pd-text-2);
+  font-family: var(--spr-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 150ms var(--spr-ease-fast);
+}
+
+.spr-fin-link-btn:hover {
+  color: var(--pd-text);
+}
+
+.spr-fin-comprovante-atual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.spr-fin-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.spr-fin-check input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--pd-red);
+  cursor: pointer;
+}
+
+.spr-fin-form-erro,
+.spr-fin-form-sucesso {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.spr-fin-form-erro {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.28);
+  color: #FCA5A5;
+}
+
+.spr-fin-form-sucesso {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.25);
+  color: #86EFAC;
+}
+
+.spr-fin-form-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.spr-fin-form-acoes .spr-prof-dashboard__modal-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------------------
+   3. Lista de alunos e vencimentos
+   ------------------------------------------------------------------ */
+
+.spr-fin-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spr-fin-aluno {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: var(--pd-bg);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+
+.spr-fin-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  color: var(--pd-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.spr-fin-aluno-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.spr-fin-aluno-nome {
+  margin: 0;
+  overflow: hidden;
+  color: var(--pd-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spr-fin-aluno-meta {
+  margin: 2px 0 0;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.spr-fin-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.spr-fin-status--pago {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.22);
+  color: #4ADE80;
+}
+
+.spr-fin-status--aberto {
+  background-color: var(--pd-surface-2);
+  border-color: var(--pd-border);
+  color: var(--pd-text-2);
+}
+
+.spr-fin-status--atrasado {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.24);
+  color: #F87171;
+}
+
+/* Contagem (badge) */
+.spr-fin-contagem {
+  min-width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------
+   4. Estado vazio e link
+   ------------------------------------------------------------------ */
+
+.spr-fin-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  background-color: var(--pd-bg);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+}
+
+.spr-fin-vazio--historico {
+  padding: 40px 24px;
+  background-color: var(--pd-surface);
+  border-radius: 16px;
+}
+
+.spr-fin-vazio-icone {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  color: var(--pd-text-2);
+}
+
+.spr-fin-vazio-titulo {
+  margin: 0 0 4px;
+  color: var(--pd-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.spr-fin-vazio-desc {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--pd-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.spr-fin-link {
+  display: inline-block;
+  margin-top: 12px;
+  border-radius: 6px;
+  color: var(--pd-orange);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.spr-fin-link:hover {
+  color: var(--pd-orange-hover);
+}
+
+/* ------------------------------------------------------------------
+   5. Histórico de pagamentos
+   ------------------------------------------------------------------ */
+
+.spr-fin-secao-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.spr-fin-secao-titulo-grupo {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spr-fin-secao-titulo {
+  margin: 0;
+  color: var(--pd-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.spr-fin-historico {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.spr-fin-pagamento {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background-color: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast);
+}
+
+.spr-fin-pagamento:hover {
+  background-color: #171B21;
+  border-color: var(--pd-border-strong);
+}
+
+.spr-fin-pagamento-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.spr-fin-pagamento-aluno {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spr-fin-pagamento-identidade {
+  min-width: 0;
+}
+
+.spr-fin-pagamento-nome {
+  margin: 0;
+  overflow: hidden;
+  color: var(--pd-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spr-fin-pagamento-comp {
+  margin: 2px 0 0;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.spr-fin-pagamento-valor {
+  margin: 0;
+  color: var(--pd-text);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.spr-fin-pagamento-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--pd-border);
+}
+
+.spr-fin-pagamento-dado {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.spr-fin-pagamento-dado dt {
+  flex-shrink: 0;
+  color: var(--pd-text-2);
+  font-weight: 500;
+}
+
+.spr-fin-pagamento-dado dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--pd-text);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.spr-fin-pagamento-dado dd.spr-fin-sem-anexo {
+  color: var(--pd-text-2);
+  font-weight: 500;
+}
+
+.spr-fin-pagamento-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.spr-fin-pagamento-acoes .spr-prof-dashboard__aluno-btn {
+  flex: 1 1 100px;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.spr-fin-pagamento-acoes .spr-fin-btn--full {
+  flex-basis: 100%;
+}
+
+.spr-fin-pagamento-acoes .spr-fin-btn--perigo:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.38);
+  color: var(--pd-red);
+}
+
+/* ------------------------------------------------------------------
+   6. Modal de comprovante
+   ------------------------------------------------------------------ */
+
+.spr-fin-modal-comprovante {
+  max-width: 720px;
+}
+
+.spr-fin-modal-comprovante .spr-prof-dashboard__modal-cabecalho {
+  align-items: flex-start;
+}
+
+.spr-fin-modal-sub {
+  margin: 4px 0 0;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.spr-fin-preview {
+  min-height: 200px;
+  max-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 8px;
+  background-color: var(--pd-bg);
+  border: 1px solid var(--pd-border);
+  border-radius: 10px;
+}
+
+.spr-fin-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 56vh;
+  height: auto;
+  border-radius: 6px;
+}
+
+.spr-fin-preview iframe {
+  width: 100%;
+  height: 56vh;
+  border: 0;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+}
+
+.spr-fin-preview-fallback {
+  margin: 0;
+  padding: 24px;
+  color: var(--pd-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+a.spr-prof-dashboard__modal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.spr-fin-modal-comprovante .spr-prof-dashboard__modal-acoes {
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------
+   7. Responsivo
+   ------------------------------------------------------------------ */
+
+@media (max-width: 1023px) {
+  .spr-fin-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .spr-fin-container {
+    gap: 24px;
+  }
+
+  .spr-fin-card,
+  .spr-fin-pagamento {
+    padding: 20px;
+  }
+
+  .spr-fin-card-header {
+    margin-bottom: 16px;
+  }
+
+  .spr-fin-card-titulo,
+  .spr-fin-secao-titulo {
+    font-size: 18px;
+  }
+
+  .spr-fin-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .spr-fin-historico {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spr-fin-pagamento-valor {
+    font-size: 26px;
+  }
+
+  .spr-fin-upload-face {
+    padding: 12px;
+  }
+
+  .spr-fin-vazio--historico {
+    padding: 32px 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .spr-fin-pagamento {
+    padding: 16px;
+  }
+
+  .spr-fin-aluno {
+    gap: 8px;
+    padding: 10px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   8. Movimento reduzido
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .spr-fin-upload-face,
+  .spr-fin-pagamento,
+  .spr-fin-link-btn {
+    transition-duration: 0.01ms;
+  }
+}

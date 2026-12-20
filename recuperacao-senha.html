@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Recuperação de Senha</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página de recuperação */
+    .spr-recuperacao__card {
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-recuperacao" class="spr-skip-link">Pular para o formulário de recuperação</a>
+
+  <main class="spr-auth" role="region" aria-label="Recuperação de senha">
+    <section class="spr-auth__card spr-recuperacao__card" aria-labelledby="titulo-recuperacao">
+
+      <!-- Marca -->
+      <div class="spr-auth__marca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
+        </svg>
+        <h1 class="spr-auth__titulo-marca" id="titulo-recuperacao">Sprint</h1>
+      </div>
+
+      <p class="spr-auth__subtitulo">
+        Recupere o acesso à sua conta. Insira seu e-mail e enviaremos instruções para redefinir sua senha.
+      </p>
+
+      <!-- Mensagem de erro/sucesso -->
+      <div id="mensagem-recuperacao" class="spr-auth__erro" role="alert" aria-live="polite" style="display: none;">
+        <h3 class="spr-auth__erro-titulo" id="erro-titulo-rec">Erro</h3>
+        <ul class="spr-auth__erro-lista" id="erro-lista-rec"></ul>
+      </div>
+
+      <div id="sucesso-recuperacao" style="display: none; gap: var(--spr-space-2); padding: var(--spr-space-3) var(--spr-space-4); background-color: var(--spr-color-success-tint); border: 1px solid var(--spr-color-success); border-left: 4px solid var(--spr-color-success); border-radius: var(--spr-radius-md); color: var(--spr-color-text-primary); margin-bottom: var(--spr-space-4);">
+        <h3 class="spr-auth__erro-titulo" style="color: var(--spr-color-success); margin: 0;">E-mail enviado</h3>
+        <p style="margin: 0; font-size: var(--spr-text-sm); color: var(--spr-color-text-secondary);">Verifique sua caixa de entrada e siga as instruções para redefinir sua senha.</p>
+      </div>
+
+      <!-- Formulário de recuperação -->
+      <form id="form-recuperacao" class="spr-auth__form spr-auth__form--ativo" novalidate>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="email-recuperacao">E-mail cadastrado</label>
+          <input
+            type="email"
+            id="email-recuperacao"
+            name="email"
+            class="spr-auth__input"
+            placeholder="seu@email.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+        <button type="submit" class="spr-auth__acao" id="btn-enviar-recuperacao">Enviar instruções</button>
+      </form>
+
+      <!-- Link de volta -->
+      <p class="spr-auth__link">
+        <span>Lembrou a senha?</span>
+        <a href="auth.html">Entrar</a>
+      </p>
+
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth } from './js/config/firebase.js';
+    import { sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+    const form = document.getElementById('form-recuperacao');
+    const btnEnviar = document.getElementById('btn-enviar-recuperacao');
+    const mensagemErro = document.getElementById('mensagem-recuperacao');
+    const erroTitulo = document.getElementById('erro-titulo-rec');
+    const erroLista = document.getElementById('erro-lista-rec');
+    const sucesso = document.getElementById('sucesso-recuperacao');
+
+    function mostrarErros(mensagens) {
+      erroTitulo.textContent = mensagens.length === 1 ? 'Erro' : 'Erros';
+      erroLista.innerHTML = '';
+      mensagens.forEach((msg) => {
+        const li = document.createElement('li');
+        li.textContent = msg;
+        erroLista.appendChild(li);
+      });
+      mensagemErro.style.display = 'flex';
+      sucesso.style.display = 'none';
+    }
+
+    function mostrarSucesso() {
+      mensagemErro.style.display = 'none';
+      sucesso.style.display = 'flex';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensagemErro.style.display = 'none';
+
+      const email = document.getElementById('email-recuperacao').value.trim();
+
+      if (!email) {
+        mostrarErros(['Informe seu e-mail.']);
+        return;
+      }
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = 'Enviando...';
+
+      try {
+        // Fallback se Firebase não configurado
+        const cfg = JSON.stringify(firebaseConfig || {});
+        if (cfg.includes('COLE_SUA') || cfg.includes('COLE_SEU')) {
+          // Simula envio
+          await new Promise((r) => setTimeout(r, 1000));
+          mostrarSucesso();
+          return;
+        }
+
+        await sendPasswordResetEmail(auth, email);
+        mostrarSucesso();
+      } catch (erro) {
+        const mapa = {
+          'auth/user-not-found': 'Não encontramos uma conta com este e-mail.',
+          'auth/invalid-email': 'O e-mail informado é inválido.',
+        };
+        mostrarErros([mapa[erro.code] || 'Erro ao enviar instruções. Tente novamente.']);
+      } finally {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = 'Enviar instruções';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+/**
+ * @fileoverview js/professor-dashboard.js
+ * Lógica do dashboard do professor (professor-dashboard.html).
+ *
+ * Responsabilidades:
+ * - Carregar dados do professor logado (localStorage ou Firestore).
+ * - Exibir métricas: alunos matriculados e mensalidades atrasadas.
+ * - Calendário mensal com data real e marcação de aulas pelos planos.
+ * - Modal de cadastro de aluno (nome, telefone, sexo, nome social, aulas/semana, vencimento, valor da mensalidade).
+ * - Lista de alunos vinculados com iniciais, telefone mascarado, status e progresso.
+ *
+ * ARQUITETURA:
+ * - Usa localStorage como banco simulado para funcionar totalmente offline.
+ * - Quando o Firebase estiver configurado, basta substituir pela chamada real.
+ *
+ * CONTRATO: dados externos são escapados antes de entrar em templates HTML.
+ */
+
+// -------------------------------------------------------------------------
+// Seletores DOM
+// -------------------------------------------------------------------------
+
+const btnSairTop = document.getElementById('btn-sair-top');
+const btnAbrirMenu = document.getElementById('btn-abrir-menu');
+const btnFecharMenu = document.getElementById('btn-fechar-menu');
+const sidebar = document.getElementById('sidebar-prof');
+const overlayMenu = document.getElementById('overlay-menu');
+
+// Cabeçalho e sidebar
+const avatarProfessor = document.getElementById('avatar-professor');
+const sidebarNome = document.getElementById('sidebar-nome');
+const sidebarRole = document.getElementById('sidebar-role');
+const dashboardSaudacao = document.getElementById('dashboard-saudacao');
+const dashboardNomeSaudacao = document.getElementById('dashboard-nome-saudacao');
+const dashboardPerfil = document.getElementById('dashboard-perfil');
+
+// KPIs
+const metricaAlunos = document.getElementById('metrica-alunos');
+const metricaAlunosLabel = document.getElementById('metrica-alunos-label');
+const metricaMensalidades = document.getElementById('metrica-mensalidades');
+const metricaMensalidadesLabel = document.getElementById('metrica-mensalidades-label');
+const kpiMensalidades = document.getElementById('kpi-mensalidades');
+
+// Calendário
+const calendarioMes = document.getElementById('calendario-mes');
+const calendarioGrade = document.getElementById('calendario-grade');
+const calendarioBtnAntes = document.getElementById('calendario-btn-antes');
+const calendarioBtnDepois = document.getElementById('calendario-btn-depois');
+const diaAtual = document.getElementById('dia-atual');
+
+// Seção de alunos
+const cardsAlunos = document.getElementById('cards-alunos');
+const estadoVazio = document.getElementById('estado-vazio-prof');
+const badgeAlunos = document.getElementById('badge-alunos');
+const btnCadastrarAlunoRapido = document.getElementById('btn-cadastrar-aluno-rapido');
+
+// Modal cadastro aluno
+const modalBackdrop = document.getElementById('modal-cadastro-aluno');
+const btnFecharModal = document.getElementById('btn-fechar-cad-aluno');
+const btnModalCancelar = document.getElementById('btn-modal-cancelar');
+
+// Menu itens
+const menuItens = document.querySelectorAll('.spr-prof-dashboard__menu-item');
+
+// -------------------------------------------------------------------------
+// localStorage
+// -------------------------------------------------------------------------
+
+const USERS_KEY = 'sprint_usuarios';
+const VINCULOS_KEY = 'sprint_vinculos';
+const PROGRESSO_KEY = 'sprint_progresso';
+const ALUNOS_KEY = 'sprint_alunos';
+const PLANOS_KEY = 'sprint_planos_aula';
+const PAGAMENTOS_KEY = 'sprint_pagamentos';
+
+function carregarUsuarios() {
+  try {
+    const bruto = localStorage.getItem(USERS_KEY);
+    return bruto ? JSON.parse(bruto) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function salvarUsuarios(usuarios) {
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(usuarios));
+  } catch (_) { }
+}
+
+function carregarVinculos() {
+  try {
+    const bruto = localStorage.getItem(VINCULOS_KEY);
+    return bruto ? JSON.parse(bruto) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function salvarVinculos(vinculos) {
+  try {
+    localStorage.setItem(VINCULOS_KEY, JSON.stringify(vinculos));
+  } catch (_) { }
+}
+
+function carregarProgresso() {
+  try {
+    const bruto = localStorage.getItem(PROGRESSO_KEY);
+    return bruto ? JSON.parse(bruto) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function carregarAlunos() {
+  try {
+    const bruto = localStorage.getItem(ALUNOS_KEY);
+    return bruto ? JSON.parse(bruto) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function salvarAlunos(alunos) {
+  try {
+    localStorage.setItem(ALUNOS_KEY, JSON.stringify(alunos));
+  } catch (_) { }
+}
+
+function carregarPlanos() {
+  try {
+    const bruto = localStorage.getItem(PLANOS_KEY);
+    return bruto ? JSON.parse(bruto) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function carregarPagamentos() {
+  try {
+    const bruto = localStorage.getItem(PAGAMENTOS_KEY);
+    const dados = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(dados) ? dados : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function competenciaAtual() {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/**
+ * Aluno está pago no mês atual quando o flag sincronizado está ativo ou
+ * existe pagamento registrado no Financeiro para a competência corrente.
+ */
+function alunoPagoNoMesAtual(aluno, usuario) {
+  if (!aluno) return false;
+  if (aluno.pagoMesAtual === true) return true;
+  if (!usuario || !usuario.uid || !aluno.id) return false;
+  const competencia = competenciaAtual();
+  return carregarPagamentos().some((p) =>
+    p &&
+    p.professorId === usuario.uid &&
+    p.alunoId === aluno.id &&
+    p.competencia === competencia
+  );
+}
+
+function obterUsuarioLogado() {
+  try {
+    const autenticado = localStorage.getItem('sprint_auth_dev');
+    if (autenticado !== 'true') return null;
+    return JSON.parse(localStorage.getItem('sprint_usuario_dev') || 'null');
+  } catch (_) {
+    return null;
+  }
+}
+
+// -------------------------------------------------------------------------
+// Estado
+// -------------------------------------------------------------------------
+
+let mesAtual = new Date().getMonth();
+let anoAtual = new Date().getFullYear();
+const nomesMeses = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
+
+// -------------------------------------------------------------------------
+// Utilitários de apresentação
+// -------------------------------------------------------------------------
+
+function capitalizar(valor) {
+  const texto = String(valor || '').trim();
+  if (!texto) return '';
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function obterIniciais(nome) {
+  const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return '?';
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
+}
+
+function escaparHtml(valor) {
+  return String(valor == null ? '' : valor).replace(/[&<>"']/g, (caractere) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[caractere]));
+}
+
+function formatarTelefone(valor) {
+  const original = String(valor || '').trim();
+  const digitos = original.replace(/\D/g, '');
+  if (!digitos) return 'Sem telefone';
+
+  let d = digitos;
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return original;
+}
+
+function alunoEstaPendente(aluno, usuario) {
+  const vencimento = Number(aluno && aluno.vencimento);
+  if (!vencimento) return false;
+  return vencimento < new Date().getDate() && !alunoPagoNoMesAtual(aluno, usuario);
+}
+
+function calcularProgressoAluno(alunoId, progresso) {
+  const registros = progresso.filter((p) => p.alunoId === alunoId);
+  if (!registros.length) return null;
+
+  const concluidas = registros.filter((p) => p.concluida).length;
+  return {
+    percentual: Math.round((concluidas / registros.length) * 100),
+    concluidas,
+    total: registros.length
+  };
+}
+
+function obterDiasComAula(mes, ano) {
+  const dias = new Set();
+  const usuario = obterUsuarioLogado();
+  if (!usuario) return dias;
+
+  carregarPlanos().forEach((plano) => {
+    if (!plano || plano.professorId !== usuario.uid || plano.ativo === false || !plano.data) return;
+
+    const partes = String(plano.data).split('-').map(Number);
+    if (partes.length !== 3) return;
+
+    const [anoPlano, mesPlano, diaPlano] = partes;
+    if (mesPlano === mes + 1 && anoPlano === ano && diaPlano) {
+      dias.add(diaPlano);
+    }
+  });
+
+  return dias;
+}
+
+// -------------------------------------------------------------------------
+// Renderizadores
+// -------------------------------------------------------------------------
+
+function renderCabecalho(usuario) {
+  const nome = usuario.nome || 'Docente';
+  const genero = String(usuario.genero || usuario.sexo || '').toLowerCase();
+  const feminino = genero === 'feminino' || genero === 'f';
+  const masculino = genero === 'masculino' || genero === 'm';
+
+  const saudacao = feminino
+    ? 'Bem-vinda de volta'
+    : masculino
+      ? 'Bem-vindo de volta'
+      : 'Que bom ter você de volta';
+
+  const cargo = feminino ? 'Prof.ª' : masculino ? 'Prof.' : 'Docente';
+  const modalidade = capitalizar(usuario.modalidade || 'Inglês');
+  const perfil = `${cargo} de ${modalidade}`;
+
+  if (avatarProfessor) avatarProfessor.textContent = obterIniciais(nome);
+  if (sidebarNome) sidebarNome.textContent = nome;
+  if (sidebarRole) sidebarRole.textContent = perfil;
+  if (dashboardSaudacao) dashboardSaudacao.textContent = saudacao;
+  if (dashboardNomeSaudacao) dashboardNomeSaudacao.textContent = nome;
+  if (dashboardPerfil) dashboardPerfil.textContent = perfil;
+}
+
+function calcularMetricas(usuario) {
+  const vinculos = carregarVinculos();
+  const progresso = carregarProgresso();
+  const alunosVinculados = vinculos.filter((v) => v.professorId === usuario.uid && v.ativo);
+  const alunosIds = new Set(alunosVinculados.map((v) => v.alunoId));
+
+  const progressoAlunos = progresso.filter((p) => alunosIds.has(p.alunoId));
+  const totalAulas = progressoAlunos.length;
+
+  const hoje = new Date();
+  const alunos = carregarAlunos();
+  const alunosMap = {};
+  alunos.forEach((a) => { if (a && a.id) alunosMap[a.id] = a; });
+
+  // Mensalidades atrasadas: apenas alunos vinculados, com vencimento já
+  // passado e sem pagamento registrado no Financeiro para o mês atual.
+  const hojeDia = hoje.getDate();
+  const mensalidadesAtrasadas = Array.from(alunosIds).filter((alunoId) => {
+    const aluno = alunosMap[alunoId];
+    if (!aluno) return false;
+    const vencimento = Number(aluno.vencimento) || 1;
+    return vencimento < hojeDia && !alunoPagoNoMesAtual(aluno, usuario);
+  }).length;
+
+  return {
+    totalAlunos: alunosVinculados.length,
+    mensalidadesAtrasadas,
+    aulasMes: totalAulas,
+    streak: calcularStreak(progressoAlunos)
+  };
+}
+
+function calcularStreak(progresso) {
+  // Streak simplificado: dias consecutivos com aula concluída
+  const datas = new Set();
+  progresso.filter((p) => p.concluida).forEach((p) => {
+    if (p.concluidoEm) {
+      const d = new Date(p.concluidoEm);
+      d.setHours(0, 0, 0, 0);
+      datas.add(d.toISOString().split('T')[0]);
+    }
+  });
+
+  let streak = 0;
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const d = new Date(hoje);
+  while (datas.has(d.toISOString().split('T')[0])) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderMetricas(usuario) {
+  const m = calcularMetricas(usuario);
+  const totalAlunos = m.totalAlunos;
+  const atrasadas = m.mensalidadesAtrasadas;
+
+  const labelAlunos = totalAlunos === 1 ? 'aluno matriculado' : 'alunos matriculados';
+  const labelMensalidades = atrasadas === 1 ? 'mensalidade atrasada' : 'mensalidades atrasadas';
+
+  if (metricaAlunos) metricaAlunos.textContent = String(totalAlunos);
+  if (metricaAlunosLabel) metricaAlunosLabel.textContent = labelAlunos;
+  if (metricaMensalidades) metricaMensalidades.textContent = String(atrasadas);
+  if (metricaMensalidadesLabel) metricaMensalidadesLabel.textContent = labelMensalidades;
+
+  if (kpiMensalidades) {
+    kpiMensalidades.classList.toggle('spr-prof-dashboard__kpi--alerta', atrasadas > 0);
+    kpiMensalidades.setAttribute('aria-label', `${atrasadas} ${labelMensalidades}`);
+  }
+}
+
+function renderCalendario() {
+  if (!calendarioMes || !calendarioGrade) return;
+
+  calendarioMes.textContent = `${nomesMeses[mesAtual]} ${anoAtual}`;
+  calendarioGrade.innerHTML = '';
+
+  const hoje = new Date();
+  if (diaAtual) {
+    diaAtual.textContent = `${hoje.getDate()} de ${nomesMeses[hoje.getMonth()].toLowerCase()}`;
+  }
+
+  const primeiroDia = new Date(anoAtual, mesAtual, 1).getDay();
+  const diasNoMes = new Date(anoAtual, mesAtual + 1, 0).getDate();
+  const isMesAtual = mesAtual === hoje.getMonth() && anoAtual === hoje.getFullYear();
+  const diasComAula = obterDiasComAula(mesAtual, anoAtual);
+
+  // Dias vazios antes do primeiro dia do mês
+  for (let i = 0; i < primeiroDia; i++) {
+    const diaVazio = document.createElement('div');
+    diaVazio.className = 'spr-prof-dashboard__calendario-dia spr-prof-dashboard__calendario-dia--vazio';
+    diaVazio.setAttribute('aria-hidden', 'true');
+    calendarioGrade.appendChild(diaVazio);
+  }
+
+  // Dias do mês
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    const elDia = document.createElement('div');
+    elDia.className = 'spr-prof-dashboard__calendario-dia';
+    elDia.textContent = dia;
+    elDia.setAttribute('role', 'gridcell');
+
+    const temAula = diasComAula.has(dia);
+    const ehHoje = isMesAtual && dia === hoje.getDate();
+
+    if (temAula) {
+      elDia.classList.add('spr-prof-dashboard__calendario-dia--aula');
+      elDia.title = 'Aula agendada';
+    }
+
+    if (ehHoje) {
+      elDia.classList.add('spr-prof-dashboard__calendario-dia--hoje');
+    }
+
+    const rotulo = [
+      `${dia} de ${nomesMeses[mesAtual].toLowerCase()}`,
+      ehHoje ? 'hoje' : '',
+      temAula ? 'aula agendada' : ''
+    ].filter(Boolean).join(', ');
+
+    elDia.setAttribute('aria-label', rotulo);
+    calendarioGrade.appendChild(elDia);
+  }
+}
+
+function renderAlunos(usuario) {
+  if (!cardsAlunos) return;
+  cardsAlunos.innerHTML = '';
+
+  const vinculos = carregarVinculos();
+  const alunosVinculados = vinculos.filter((v) => v.professorId === usuario.uid && v.ativo);
+
+  if (badgeAlunos) {
+    badgeAlunos.textContent = String(alunosVinculados.length);
+    badgeAlunos.setAttribute(
+      'aria-label',
+      alunosVinculados.length === 1
+        ? '1 aluno vinculado'
+        : `${alunosVinculados.length} alunos vinculados`
+    );
+  }
+
+  if (alunosVinculados.length === 0) {
+    if (estadoVazio) estadoVazio.classList.remove('spr-hidden');
+    return;
+  }
+
+  if (estadoVazio) estadoVazio.classList.add('spr-hidden');
+
+  const alunos = carregarAlunos();
+  const progresso = carregarProgresso();
+  const alunosMap = {};
+  alunos.forEach((a) => { alunosMap[a.id] = a; });
+
+  alunosVinculados.forEach((v) => {
+    const aluno = alunosMap[v.alunoId] || {
+      id: v.alunoId,
+      nome: 'Aluno',
+      telefone: '',
+      sexo: '',
+      nomeSocial: '',
+      aulasSemana: 1,
+      vencimento: 1
+    };
+
+    const alunoId = aluno.id || v.alunoId;
+    const nomeExibicao = aluno.nomeSocial || aluno.nome || 'Aluno';
+    const iniciais = obterIniciais(nomeExibicao);
+    const telefone = formatarTelefone(aluno.telefone);
+    const pendente = alunoEstaPendente(aluno, usuario);
+    const status = pendente ? 'Pendente' : 'Em dia';
+    const statusModificador = pendente ? 'pendente' : 'emdia';
+    const progressoAluno = calcularProgressoAluno(alunoId, progresso);
+    const percentual = progressoAluno ? progressoAluno.percentual : 0;
+    const progressoTexto = progressoAluno ? `${percentual}%` : '—';
+    const detalhe = progressoAluno
+      ? `${progressoAluno.concluidas} de ${progressoAluno.total} aulas concluídas`
+      : 'Nenhum registro de progresso ainda.';
+
+    const card = document.createElement('article');
+    card.className = 'spr-prof-dashboard__aluno-card';
+    card.dataset.alunoId = alunoId;
+
+    card.innerHTML = `
+      <div class="spr-prof-dashboard__aluno-topo">
+        <span class="spr-prof-dashboard__aluno-avatar" aria-hidden="true">${escaparHtml(iniciais)}</span>
+        <div class="spr-prof-dashboard__aluno-identidade">
+          <h3 class="spr-prof-dashboard__aluno-nome">${escaparHtml(nomeExibicao)}</h3>
+          <span class="spr-prof-dashboard__aluno-status spr-prof-dashboard__aluno-status--${statusModificador}">${status}</span>
+        </div>
+      </div>
+      <p class="spr-prof-dashboard__aluno-telefone">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>${escaparHtml(telefone)}</span>
+      </p>
+      <div class="spr-prof-dashboard__aluno-progresso">
+        <div class="spr-prof-dashboard__aluno-progresso-topo">
+          <span>Progresso</span>
+          <span>${progressoTexto}</span>
+        </div>
+        <div
+          class="spr-prof-dashboard__aluno-progresso-barra"
+          role="progressbar"
+          aria-label="Progresso de ${escaparHtml(nomeExibicao)}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="${percentual}"
+        >
+          <div class="spr-prof-dashboard__aluno-progresso-enchimento" style="width: ${percentual}%"></div>
+        </div>
+      </div>
+      <div class="spr-prof-dashboard__aluno-acoes">
+        <button type="button" class="spr-prof-dashboard__aluno-btn spr-prof-dashboard__aluno-btn--primario" data-acao="aulas">Aulas</button>
+        <button type="button" class="spr-prof-dashboard__aluno-btn spr-prof-dashboard__aluno-btn--secundario" data-acao="progresso" aria-expanded="false">Progresso</button>
+      </div>
+      <p class="spr-prof-dashboard__aluno-detalhe spr-hidden">${escaparHtml(detalhe)}</p>
+    `;
+
+    const destinoAula = `aula.html?video=dQw4w9WgXcQ&aluno=${encodeURIComponent(alunoId)}`;
+    const btnAulas = card.querySelector('[data-acao="aulas"]');
+    const btnProgresso = card.querySelector('[data-acao="progresso"]');
+    const detalheProgresso = card.querySelector('.spr-prof-dashboard__aluno-detalhe');
+
+    if (btnAulas) {
+      btnAulas.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.location.href = destinoAula;
+      });
+    }
+
+    if (btnProgresso && detalheProgresso) {
+      btnProgresso.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const oculto = detalheProgresso.classList.toggle('spr-hidden');
+        btnProgresso.setAttribute('aria-expanded', String(!oculto));
+      });
+    }
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      window.location.href = destinoAula;
+    });
+
+    cardsAlunos.appendChild(card);
+  });
+}
+
+// -------------------------------------------------------------------------
+// Menu lateral (mobile)
+// -------------------------------------------------------------------------
+
+function abrirMenu() {
+  if (sidebar) sidebar.classList.add('spr-prof-dashboard__sidebar--aberto');
+  if (overlayMenu) overlayMenu.classList.add('spr-prof-dashboard__overlay--aberto');
+  if (btnAbrirMenu) btnAbrirMenu.setAttribute('aria-expanded', 'true');
+  document.body.classList.add('spr-menu-aberto');
+}
+
+function fecharMenu() {
+  if (sidebar) sidebar.classList.remove('spr-prof-dashboard__sidebar--aberto');
+  if (overlayMenu) overlayMenu.classList.remove('spr-prof-dashboard__overlay--aberto');
+  if (btnAbrirMenu) btnAbrirMenu.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('spr-menu-aberto');
+}
+
+// -------------------------------------------------------------------------
+// Modal cadastro aluno
+// -------------------------------------------------------------------------
+
+function abrirModalCadastro() {
+  if (!modalBackdrop) return;
+  modalBackdrop.classList.remove('spr-hidden');
+  const campoNome = document.getElementById('modal-aluno-nome');
+  if (campoNome) campoNome.focus();
+}
+
+function fecharModalCadastro() {
+  if (!modalBackdrop) return;
+  modalBackdrop.classList.add('spr-hidden');
+  const form = document.getElementById('form-cadastro-aluno-modal');
+  if (form) form.reset();
+}
+
+// -------------------------------------------------------------------------
+// Inicialização
+// -------------------------------------------------------------------------
+
+document.addEventListener('DOMContentLoaded', () => {
+  // --- Botão sair (único) ---
+  if (btnSairTop) {
+    btnSairTop.addEventListener('click', () => {
+      localStorage.removeItem('sprint_auth_dev');
+      localStorage.removeItem('sprint_usuario_dev');
+      window.location.href = 'auth.html';
+    });
+  }
+
+  // --- Menu lateral (mobile) ---
+  if (btnAbrirMenu && sidebar && overlayMenu) {
+    btnAbrirMenu.addEventListener('click', abrirMenu);
+    overlayMenu.addEventListener('click', fecharMenu);
+  }
+  if (btnFecharMenu) {
+    btnFecharMenu.addEventListener('click', fecharMenu);
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+
+    if (modalBackdrop && !modalBackdrop.classList.contains('spr-hidden')) {
+      fecharModalCadastro();
+    }
+    if (sidebar && sidebar.classList.contains('spr-prof-dashboard__sidebar--aberto')) {
+      fecharMenu();
+    }
+  });
+
+  // --- Menu itens (navegação entre telas) ---
+  menuItens.forEach((item) => {
+    item.addEventListener('click', () => {
+      menuItens.forEach((m) => {
+        m.classList.remove('spr-prof-dashboard__menu-item--ativo');
+        m.removeAttribute('aria-current');
+      });
+      item.classList.add('spr-prof-dashboard__menu-item--ativo');
+      item.setAttribute('aria-current', 'page');
+
+      const tela = item.getAttribute('data-tela');
+      if (tela === 'dashboard') {
+        fecharMenu();
+      } else if (tela === 'playlists') {
+        window.location.href = 'professor-playlists.html';
+      } else if (tela === 'planos') {
+        window.location.href = 'professor-planos.html';
+      } else if (tela === 'financeiro') {
+        window.location.href = 'professor-financeiro.html';
+      } else if (tela === 'perfil') {
+        window.location.href = 'professor-perfil.html';
+      }
+    });
+  });
+
+  // --- Botão único de cadastrar aluno ---
+  if (btnCadastrarAlunoRapido) {
+    btnCadastrarAlunoRapido.addEventListener('click', abrirModalCadastro);
+  }
+
+  // --- Modal: fechar ---
+  if (btnFecharModal) btnFecharModal.addEventListener('click', fecharModalCadastro);
+  if (btnModalCancelar) btnModalCancelar.addEventListener('click', fecharModalCadastro);
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) fecharModalCadastro();
+    });
+  }
+
+  // --- Modal: salvar aluno ---
+  const formCadastro = document.getElementById('form-cadastro-aluno-modal');
+  if (formCadastro) {
+    formCadastro.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const usuario = obterUsuarioLogado();
+      if (!usuario) {
+        alert('Usuário não autenticado.');
+        return;
+      }
+
+      const nome = document.getElementById('modal-aluno-nome').value.trim();
+      const email = document.getElementById('modal-aluno-email').value.trim();
+      const telefone = document.getElementById('modal-aluno-telefone').value.trim();
+      const sexo = document.getElementById('modal-aluno-sexo').value;
+      const nomeSocial = document.getElementById('modal-aluno-nome-social').value.trim();
+      const aulasSemana = parseInt(document.getElementById('modal-aluno-aulas-semana').value, 10);
+      const vencimento = parseInt(document.getElementById('modal-aluno-vencimento').value, 10);
+      const campoValor = document.getElementById('modal-aluno-valor');
+      const valorBruto = campoValor ? campoValor.value.trim().replace(',', '.') : '';
+      const valorMensalidade = valorBruto === '' ? null : Number(valorBruto);
+
+      if (!nome || !email || !telefone || !sexo || !aulasSemana || !vencimento) {
+        alert('Preencha todos os campos obrigatórios.');
+        return;
+      }
+
+      if (valorBruto !== '' && (!Number.isFinite(valorMensalidade) || valorMensalidade < 0)) {
+        alert('Informe um valor de mensalidade válido ou deixe o campo em branco.');
+        return;
+      }
+
+      const novoAluno = {
+        id: `aluno_${Date.now()}`,
+        nome,
+        email,
+        telefone,
+        sexo,
+        nomeSocial: nomeSocial || null,
+        aulasSemana,
+        vencimento,
+        valorMensalidade: valorMensalidade !== null && valorMensalidade > 0 ? Math.round(valorMensalidade * 100) / 100 : null,
+        professorId: usuario.uid,
+        criadoEm: new Date().toISOString(),
+        ativo: true
+      };
+
+      const alunos = carregarAlunos();
+      alunos.push(novoAluno);
+      salvarAlunos(alunos);
+
+      // Cria vínculo professor-aluno
+      const vinculos = carregarVinculos();
+      const vinculoId = `vinc_${Date.now()}`;
+      vinculos.push({
+        id: vinculoId,
+        alunoId: novoAluno.id,
+        professorId: usuario.uid,
+        modalidade: usuario.modalidade || 'ingles',
+        codigoConvite: null,
+        ativo: true,
+        criadoEm: new Date().toISOString()
+      });
+      salvarVinculos(vinculos);
+
+      fecharModalCadastro();
+      renderCabecalho(usuario);
+      renderMetricas(usuario);
+      renderAlunos(usuario);
+      renderCalendario();
+    });
+  }
+
+  // --- Calendário: navegação meses ---
+  if (calendarioBtnAntes) {
+    calendarioBtnAntes.addEventListener('click', () => {
+      mesAtual--;
+      if (mesAtual < 0) {
+        mesAtual = 11;
+        anoAtual--;
+      }
+      renderCalendario();
+    });
+  }
+
+  if (calendarioBtnDepois) {
+    calendarioBtnDepois.addEventListener('click', () => {
+      mesAtual++;
+      if (mesAtual > 11) {
+        mesAtual = 0;
+        anoAtual++;
+      }
+      renderCalendario();
+    });
+  }
+
+  // --- Inicializa ---
+  const usuario = obterUsuarioLogado();
+  if (!usuario) {
+    window.location.href = 'auth.html';
+    return;
+  }
+
+  renderCabecalho(usuario);
+  renderMetricas(usuario);
+  renderCalendario();
+  renderAlunos(usuario);
+});

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Dashboard Professor</title>
+  <meta http-equiv="refresh" content="0; url=dashboard.html" />
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página professor-home */
+    .spr-professor__container {
+      width: 100%;
+      max-width: var(--spr-layout-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spr-space-4);
+    }
+    .spr-professor__header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-4);
+      margin-bottom: var(--spr-space-8);
+    }
+    @media (min-width: 768px) {
+      .spr-professor__header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .spr-professor__titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+      letter-spacing: var(--spr-tracking-display);
+    }
+    .spr-professor__subtitulo {
+      font-size: var(--spr-text-sm);
+      color: var(--spr-color-text-secondary);
+      margin: 0;
+    }
+    .spr-professor__grid-estatisticas {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--spr-space-4);
+      margin-bottom: var(--spr-space-8);
+    }
+    @media (min-width: 640px) {
+      .spr-professor__grid-estatisticas {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .spr-professor__grid-estatisticas {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .spr-professor__card-estatistica {
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+      padding: var(--spr-space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-2);
+    }
+    .spr-professor__valor {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-3xl);
+      color: var(--spr-color-papaya);
+      line-height: 1;
+    }
+    .spr-professor__label {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+    }
+    .spr-professor__secao {
+      margin-bottom: var(--spr-space-8);
+    }
+    .spr-professor__secao-titulo {
+      font-family: var(--spr-font-display);
+      font-weight: var(--spr-font-weight-display);
+      font-size: var(--spr-text-xl);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-4) 0;
+      letter-spacing: var(--spr-tracking-display);
+    }
+    .spr-professor__secao-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--spr-space-4);
+    }
+    .spr-professor__secao-ver-tudo {
+      font-size: var(--spr-text-sm);
+      font-weight: var(--spr-font-weight-body-medium);
+      color: var(--spr-color-papaya);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .spr-professor__secao-ver-tudo:hover {
+      text-decoration: underline;
+    }
+    .spr-professor__alunos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-3);
+    }
+    .spr-professor__aluno-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spr-space-3);
+      padding: var(--spr-space-4);
+      background-color: var(--spr-color-carbon-l2);
+      border: 1px solid var(--spr-color-border-subtle);
+      border-radius: var(--spr-radius-lg);
+    }
+    .spr-professor__aluno-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spr-space-1);
+    }
+    .spr-professor__aluno-nome {
+      font-size: var(--spr-text-base);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0;
+    }
+    .spr-professor__aluno-email {
+      font-size: var(--spr-text-xs);
+      font-family: var(--spr-font-mono);
+      color: var(--spr-color-text-tertiary);
+      margin: 0;
+    }
+    .spr-professor__aluno-modalidade {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spr-space-2);
+      font-size: var(--spr-text-xs);
+      font-weight: var(--spr-font-weight-body-semibold);
+      padding: var(--spr-space-1) var(--spr-space-3);
+      border-radius: var(--spr-radius-full);
+      border: 1px solid var(--spr-color-border-subtle);
+      background-color: var(--spr-color-carbon-l3);
+      color: var(--spr-color-text-secondary);
+    }
+    .spr-professor__btn-acoes {
+      display: flex;
+      gap: var(--spr-space-2);
+    }
+    .spr-estado-vazio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spr-space-16) var(--spr-space-4);
+      text-align: center;
+    }
+    .spr-estado-vazio__icone {
+      font-size: 4rem;
+      margin-bottom: var(--spr-space-6);
+      opacity: 0.5;
+    }
+    .spr-estado-vazio__titulo {
+      font-size: var(--spr-text-2xl);
+      font-weight: var(--spr-font-weight-body-semibold);
+      color: var(--spr-color-text-primary);
+      margin: 0 0 var(--spr-space-2) 0;
+    }
+    .spr-estado-vazio__descricao {
+      font-size: var(--spr-text-base);
+      color: var(--spr-color-text-secondary);
+      margin: 0 0 var(--spr-space-6) 0;
+      line-height: var(--spr-leading-relaxed);
+      max-width: 320px;
+    }
+    .spr-professor__modalidade-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spr-space-2);
+      font-size: var(--spr-text-xs);
+      font-weight: var(--spr-font-weight-body-semibold);
+      padding: var(--spr-space-1) var(--spr-space-3);
+      border-radius: var(--spr-radius-full);
+      border: 1px solid var(--spr-color-border-subtle);
+      background-color: var(--spr-color-carbon-l3);
+      color: var(--spr-color-text-secondary);
+      margin-bottom: var(--spr-space-2);
+    }
+    .spr-professor__modalidade-chip--ingles {
+      border-color: var(--spr-color-info);
+      color: var(--spr-color-info);
+    }
+    .spr-professor__modalidade-chip--personal {
+      border-color: var(--spr-color-papaya);
+      color: var(--spr-color-papaya);
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-professor" class="spr-skip-link">Pular para o dashboard do professor</a>
+
+  <header class="spr-topbar spr-topbar--glass">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="#" class="spr-topbar__logo" aria-label="Sprint — Dashboard Professor">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <button class="spr-btn spr-btn--icon" id="btn-sair-professor" aria-label="Sair da conta">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-professor" role="main" aria-label="Dashboard do professor">
+    <div class="spr-professor__container">
+
+      <!-- Cabeçalho -->
+      <header class="spr-professor__header">
+        <div>
+          <h1 class="spr-professor__titulo">Bem-vindo, Professor</h1>
+          <p class="spr-professor__subtitulo" id="professor-email">email@exemplo.com</p>
+        </div>
+        <div class="spr-topbar__acoes spr-cluster">
+          <a href="criar-codigo.html" class="spr-btn spr-btn--primario" aria-label="Criar código de convite">+ Código de convite</a>
+        </div>
+      </header>
+
+      <!-- Estatísticas rápidas -->
+      <section class="spr-professor__grid-estatisticas" id="grid-estatisticas" aria-label="Estatísticas rápidas">
+        <!-- Cards preenchidos por JS -->
+      </section>
+
+      <!-- Seção: Meus alunos vinculados -->
+      <section class="spr-professor__secao" id="secao-alunos" aria-label="Meus alunos vinculados">
+        <div class="spr-professor__secao-header">
+          <h2 class="spr-professor__secao-titulo">Meus alunos vinculados</h2>
+          <a href="#" class="spr-professor__secao-ver-tudo" id="link-ver-tudo-alunos">Ver todos →</a>
+        </div>
+        <div class="spr-professor__alunos-lista" id="lista-alunos">
+          <!-- Itens preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- Estado vazio alunos -->
+      <section class="spr-estado-vazio spr-hidden" id="estado-vazio-alunos">
+        <span class="spr-estado-vazio__icone" aria-hidden="true">👥</span>
+        <h2 class="spr-estado-vazio__titulo">Nenhum aluno vinculado</h2>
+        <p class="spr-estado-vazio__descricao">
+          Compartilhe um código de convite com seus alunos para que eles se vinculem a você.
+        </p>
+        <a href="criar-codigo.html" class="spr-btn spr-btn--primario">Criar código de convite</a>
+      </section>
+
+      <!-- Seção: Códigos de convite ativos -->
+      <section class="spr-professor__secao" id="secao-codigos" aria-label="Códigos de convite ativos">
+        <div class="spr-professor__secao-header">
+          <h2 class="spr-professor__secao-titulo">Códigos de convite ativos</h2>
+          <a href="#" class="spr-professor__secao-ver-tudo" id="link-ver-tudo-codigos">Gerenciar →</a>
+        </div>
+        <div class="spr-professor__codigos-lista" id="lista-codigos">
+          <!-- Itens preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- Estado vazio códigos -->
+      <section class="spr-estado-vazio spr-hidden" id="estado-vazio-codigos">
+        <span class="spr-estado-vazio__icone" aria-hidden="true">🎫</span>
+        <h2 class="spr-estado-vazio__titulo">Nenhum código de convite</h2>
+        <p class="spr-estado-vazio__descricao">
+          Crie seu primeiro código de convite para convidar alunos.
+        </p>
+        <button class="spr-btn spr-btn--primario" id="btn-criar-codigo-vazio">Criar código</button>
+      </section>
+
+    </div>
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Dashboard · Professor</p>
+  </footer>
+
+  <!-- Guard: exige role professor -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('professor');
+  </script>
+
+  <script type="module" src="js/professor.js"></script>
+</body>
+</html>

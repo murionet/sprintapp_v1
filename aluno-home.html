@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Minha Página Inicial</title>
+  <meta http-equiv="refresh" content="0; url=dashboard.html" />
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página home (não reescreve CSS global) */
+    .spr-home__container {
+      width: 100%;
+      max-width: var(--spr-layout-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spr-space-4);
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <!-- Skip link -->
+  <a href="#conteudo-home" class="spr-skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Topbar desktop (oculta em mobile, pois usa bottom-nav) -->
+  <header class="spr-topbar spr-topbar--glass" id="topbar-home">
+    <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
+      <a href="#" class="spr-topbar__logo" aria-label="Sprint — Página Inicial">Sprint</a>
+      <div class="spr-topbar__acoes spr-cluster">
+        <a href="perfil.html" class="spr-btn spr-btn--icon" aria-label="Perfil">👤</a>
+        <a href="configuracoes.html" class="spr-btn spr-btn--icon" aria-label="Configurações">⚙️</a>
+        <button class="spr-btn spr-btn--icon spr-btn--perigo" id="btn-sair-home" aria-label="Sair da conta">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-home" class="spr-home" role="main" aria-label="Página inicial do aluno">
+
+    <!-- Navegação bottom (mobile) -->
+    <nav class="spr-home__nav" aria-label="Navegação principal">
+      <a href="#" class="spr-home__nav-item spr-home__nav-item--ativo" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 00-1-1h-3m-6 0l-2-2-2-2"></path></svg>
+        <span>Início</span>
+      </a>
+      <a href="perfil.html" class="spr-home__nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"></path></svg>
+        <span>Perfil</span>
+      </a>
+      <a href="configuracoes.html" class="spr-home__nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82-.33l-.06-.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00-.33-1.82 1.65 1.65 0 00-1-1.51V12a2 2 0 012-2 2 2 0 012 2h.09A1.65 1.65 0 0013 18.4a1.65 1.65 0 001.82.33l.06.06a2 2 0 012.83 0 2 2 0 010 2.83l.06.06a1.65 1.65 0 001.82-.33 1.65 1.65 0 001-1.51V12a2 2 0 012-2 2 2 0 012 2h.09a1.65 1.65 0 00-.15 1.02"></path></svg>
+        <span>Configurações</span>
+      </a>
+    </nav>
+
+    <div class="spr-home__container">
+
+      <!-- ===== HERO BANNER (NETFLIX) ===== -->
+      <section class="spr-home__hero" aria-label="Última aula">
+        <div class="spr-home__hero-fundo"></div>
+        <img
+          class="spr-home__hero-imagem"
+          src="https://images.unsplash.com/photo-1544717297-fa65b2679732?w=1200&h=675&fit=crop"
+          alt=""
+          aria-hidden="true"
+        />
+        <div class="spr-home__hero-conteudo" id="hero-conteudo">
+          <!-- Conteúdo preenchido por JS -->
+        </div>
+      </section>
+
+      <!-- ===== FAIXA DE PROGRESSO RÁPIDO (DUOLINGO) ===== -->
+      <section class="spr-home__progresso-rapido" aria-label="Progresso rápido">
+        <h2 class="spr-home__progresso-titulo" id="progresso-titulo">Seu progresso</h2>
+        <div class="spr-home__progresso-grid" id="progresso-grid">
+          <!-- Itens preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- ===== CARROSSEL 1: SUAS TRILHAS ===== -->
+      <section class="spr-home__secao" id="secao-trilhas" aria-label="Suas trilhas e playlists">
+        <div class="spr-home__secao-cabecalho">
+          <h2 class="spr-home__secao-titulo">Suas trilhas e playlists</h2>
+          <a href="#" class="spr-home__secao-ver-tudo" id="link-ver-tudo-trilhas">Ver tudo →</a>
+        </div>
+        <div class="spr-home__carrossel" id="carrossel-trilhas">
+          <!-- Cards preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- ===== CARROSSEL 2: PRÓXIMAS AULAS ===== -->
+      <section class="spr-home__secao" id="secao-proximas" aria-label="Próximas aulas recomendadas">
+        <div class="spr-home__secao-cabecalho">
+          <h2 class="spr-home__secao-titulo">Próximas aulas recomendadas pelo professor</h2>
+          <a href="#" class="spr-home__secao-ver-tudo" id="link-ver-tudo-proximas">Ver tudo →</a>
+        </div>
+        <div class="spr-home__carrossel" id="carrossel-proximas">
+          <!-- Cards preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- ===== CARROSSEL 3: CONCLUÍDAS ===== -->
+      <section class="spr-home__secao" id="secao-concluidas" aria-label="Concluídas recentemente">
+        <div class="spr-home__secao-cabecalho">
+          <h2 class="spr-home__secao-titulo">Concluídas recentemente</h2>
+          <a href="#" class="spr-home__secao-ver-tudo" id="link-ver-tudo-concluidas">Ver tudo →</a>
+        </div>
+        <div class="spr-home__carrossel" id="carrossel-concluidas">
+          <!-- Cards preenchidos por JS -->
+        </div>
+      </section>
+
+      <!-- Estado vazio geral (quando não há dados) -->
+      <section class="spr-home__vazio spr-hidden" id="estado-vazio-geral">
+        <span class="spr-home__vazio__icone" aria-hidden="true">📚</span>
+        <h2 class="spr-home__vazio__titulo">Nenhuma trilha encontrada</h2>
+        <p class="spr-home__vazio__descricao">
+          Peça ao seu professor um código de convite para começar a estudar.
+        </p>
+        <a href="resgatar-codigo.html" class="spr-btn spr-btn--primario">Solicitar código ao professor</a>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer style="padding: var(--spr-space-8) var(--spr-space-4); border-top: 1px solid var(--spr-color-border-subtle); text-align: center;">
+    <p style="margin: 0; font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); font-family: var(--spr-font-mono);">Sprint · Aluno · Página Inicial</p>
+  </footer>
+
+  <!-- Guard de rota: exige role "aluno" -->
+  <script type="module">
+    import { iniciarGuarda } from './js/guard.js';
+    iniciarGuarda('aluno');
+  </script>
+
+  <!-- Lógica da página -->
+  <script type="module" src="js/aluno-home.js"></script>
+</body>
+</html>

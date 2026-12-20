@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint — Criar Conta</title>
+  <link rel="preload" as="style" href="css/variables.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    /* Ajustes pontuais da página cadastro */
+    .spr-cadastro__card {
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body class="spr-bg-base">
+
+  <a href="#conteudo-cadastro" class="spr-skip-link">Pular para o formulário de cadastro</a>
+
+  <main class="spr-auth" role="region" aria-label="Criar conta Sprint">
+    <section class="spr-auth__card spr-cadastro__card" aria-labelledby="titulo-cadastro">
+
+      <!-- Marca -->
+      <div class="spr-auth__marca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
+        </svg>
+        <h1 class="spr-auth__titulo-marca" id="titulo-cadastro">Sprint</h1>
+      </div>
+
+      <p class="spr-auth__subtitulo">
+        Crie sua conta para acessar aulas, acompanhar seu progresso e manter a sequência diária.
+      </p>
+
+      <!-- Mensagem de erro -->
+      <div id="erro-cadastro" class="spr-auth__erro" role="alert" aria-live="polite" style="display: none;">
+        <h3 class="spr-auth__erro-titulo" id="erro-titulo-cad">Erro</h3>
+        <ul class="spr-auth__erro-lista" id="erro-lista-cad"></ul>
+      </div>
+
+      <!-- Mensagem de sucesso -->
+      <div id="sucesso-cadastro" style="display: none; gap: var(--spr-space-2); padding: var(--spr-space-3) var(--spr-space-4); background-color: var(--spr-color-success-tint); border: 1px solid var(--spr-color-success); border-left: 4px solid var(--spr-color-success); border-radius: var(--spr-radius-md); color: var(--spr-color-text-primary); margin-bottom: var(--spr-space-4);">
+        <h3 class="spr-auth__erro-titulo" style="color: var(--spr-color-success); margin: 0;">Conta criada!</h3>
+        <p style="margin: 0; font-size: var(--spr-text-sm); color: var(--spr-color-text-secondary);">Você já pode fazer login.</p>
+      </div>
+
+      <form id="form-cadastro" class="spr-auth__form spr-auth__form--ativo" novalidate>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="nome-cadastro">Nome completo</label>
+          <input
+            type="text"
+            id="nome-cadastro"
+            name="nome"
+            class="spr-auth__input"
+            placeholder="Seu nome completo"
+            required
+            maxlength="100"
+          />
+        </div>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="email-cadastro">E-mail</label>
+          <input
+            type="email"
+            id="email-cadastro"
+            name="email"
+            class="spr-auth__input"
+            placeholder="seu@email.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="senha-cadastro">Criar senha</label>
+          <input
+            type="password"
+            id="senha-cadastro"
+            name="senha"
+            class="spr-auth__input"
+            placeholder="Mínimo 6 caracteres"
+            required
+            autocomplete="new-password"
+            minlength="6"
+          />
+        </div>
+        <div class="spr-auth__grupo">
+          <label class="spr-auth__label" for="confirmar-senha-cadastro">Confirmar senha</label>
+          <input
+            type="password"
+            id="confirmar-senha-cadastro"
+            name="confirmarSenha"
+            class="spr-auth__input"
+            placeholder="Repita a senha"
+            required
+            autocomplete="new-password"
+            minlength="6"
+          />
+        </div>
+
+        <!-- Código de convite opcional -->
+        <fieldset class="spr-auth__codigo-convite">
+          <legend class="spr-auth__label">Código de convite do professor (opcional)</legend>
+          <div class="spr-auth__codigo-roupa">
+            <input
+              type="text"
+              id="codigo-convite-cadastro"
+              name="codigoConvite"
+              class="spr-auth__input spr-auth__input-codigo"
+              placeholder="ABC-1234"
+              autocomplete="off"
+              maxlength="12"
+            />
+            <button
+              type="button"
+              class="spr-btn spr-btn--outline spr-btn--sm"
+              id="btn-validar-codigo-cad"
+              title="Validar código de convite"
+            >
+              Validar
+            </button>
+          </div>
+          <p class="spr-auth__dica">
+            Peça o código ao seu professor. Se não tiver, pode criar a conta sem ele.
+          </p>
+        </fieldset>
+
+        <button type="submit" class="spr-auth__acao" id="btn-criar-conta">Criar conta</button>
+      </form>
+
+      <p class="spr-auth__link">
+        <span>Já tem conta?</span>
+        <a href="auth.html">Entrar</a>
+      </p>
+
+    </section>
+  </main>
+
+  <script type="module" src="js/cadastro.js"></script>
+</body>
+</html>
