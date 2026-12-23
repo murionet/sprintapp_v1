@@ -11,141 +11,205 @@
   <link rel="stylesheet" href="css/animations.css" />
   <link rel="stylesheet" href="css/professor-dashboard.css" />
 </head>
-<body class="spr-bg-base spr-prof-dashboard">
+<body class="spr-bg-base spr-prof-dashboard spr-prof-dashboard--v2">
 
-  <div class="spr-prof-dashboard__layout">
+  <div class="spr-prof-dashboard__layout spr-prof-dashboard__layout--v2">
 
-    <header class="spr-topbar spr-topbar--glass">
-      <div class="spr-container spr-flex spr-justify-between spr-items-center" style="height: var(--spr-layout-topbar-h);">
-        <button class="spr-prof-dashboard__btn-menu" id="btn-abrir-menu-perfil" aria-label="Abrir menu">
-          ☰ Menu
+    <!-- Sidebar fixa: marca, perfil e navegação -->
+    <aside class="spr-prof-dashboard__sidebar" id="sidebar-prof-perfil" aria-label="Menu do professor">
+      <div class="spr-prof-dashboard__marca">
+        <a href="professor-dashboard.html" class="spr-prof-dashboard__logo" aria-label="Sprint — Dashboard do professor">
+          Sprint
+        </a>
+        <button type="button" class="spr-prof-dashboard__menu-fechar" id="btn-fechar-menu-perfil" aria-label="Fechar menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
-        <a href="#" class="spr-topbar__logo" aria-label="Sprint — Professor">Sprint</a>
-        <div class="spr-topbar__acoes spr-cluster">
-          <button class="spr-btn spr-btn--icon" id="btn-sair-prof-perfil" aria-label="Sair da conta">🚪</button>
-        </div>
       </div>
-    </header>
 
-    <div class="spr-prof-dashboard__sidebar" id="sidebar-prof-perfil">
       <div class="spr-prof-dashboard__menu-header">
-        <img
-          class="spr-prof-dashboard__menu-avatar"
-          src="https://ui-avatars.com/api/?name=Professor&background=FF8000&color=0D0D0F"
-          alt="Avatar do professor"
-        />
+        <div class="spr-prof-dashboard__menu-avatar" id="avatar-professor-perfil" aria-hidden="true">P</div>
         <div class="spr-prof-dashboard__menu-info">
           <h3 class="spr-prof-dashboard__menu-nome" id="sidebar-nome-perfil">Professor</h3>
-          <p class="spr-prof-dashboard__menu-role">Professor</p>
+          <p class="spr-prof-dashboard__menu-role" id="sidebar-role-perfil">Professor</p>
         </div>
       </div>
 
       <nav class="spr-prof-dashboard__menu-lista" role="navigation" aria-label="Menu principal do professor">
-        <button type="button" class="spr-prof-dashboard__menu-item" id="menu-dashboard-perfil" data-tela="dashboard">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-dashboard-perfil"
+          data-tela="dashboard"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
           <span>Dashboard</span>
         </button>
-        <button type="button" class="spr-prof-dashboard__menu-item" id="menu-playlists-perfil" data-tela="playlists">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="8" y2="14"></line><line x1="16" y1="21" x2="16" y2="14"></line><line x1="12" y1="17" x2="12" y2="17"></line></svg>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-playlists-perfil"
+          data-tela="playlists"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="8" y2="14"></line><line x1="16" y1="21" x2="16" y2="14"></line><line x1="12" y1="17" x2="12" y2="17"></line></svg>
           <span>Playlists</span>
         </button>
-        <button type="button" class="spr-prof-dashboard__menu-item" id="menu-planos-perfil" data-tela="planos">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-planos-perfil"
+          data-tela="planos"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
           <span>Planos de Aula</span>
         </button>
-        <button type="button" class="spr-prof-dashboard__menu-item" id="menu-financeiro-perfil" data-tela="financeiro">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item"
+          id="menu-financeiro-perfil"
+          data-tela="financeiro"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>
           <span>Financeiro</span>
         </button>
-        <button type="button" class="spr-prof-dashboard__menu-item spr-prof-dashboard__menu-item--ativo" id="menu-perfil-perfil" data-tela="perfil">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"></path></svg>
+        <button
+          type="button"
+          class="spr-prof-dashboard__menu-item spr-prof-dashboard__menu-item--ativo"
+          id="menu-perfil-perfil"
+          data-tela="perfil"
+          aria-current="page"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           <span>Meu Perfil</span>
         </button>
       </nav>
 
       <div class="spr-prof-dashboard__menu-footer">
-        <button class="spr-btn spr-btn--outline spr-btn--sm" id="btn-menu-sair-perfil" style="width: 100%;">
+        <button class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-menu-sair-perfil" style="width: 100%;">
           Sair da conta
         </button>
       </div>
-    </div>
+    </aside>
 
     <div class="spr-prof-dashboard__overlay" id="overlay-menu-perfil"></div>
 
-    <main class="spr-prof-dashboard__conteudo" id="conteudo-prof-perfil">
-      <header style="margin-bottom: var(--spr-space-6);">
-        <h1 class="spr-dashboard__secao-titulo" style="font-size: var(--spr-text-2xl); margin: 0;">
-          <span class="spr-dashboard__secao-icone">👤</span>
-          Meu Perfil
-        </h1>
-        <p style="color: var(--spr-color-text-secondary); font-size: var(--spr-text-sm); margin: 0;">
-          Gerencie suas informações pessoais de professor.
-        </p>
+    <!-- Área principal -->
+    <div class="spr-prof-dashboard__principal">
+
+      <!-- Header superior: título e Sair -->
+      <header class="spr-prof-dashboard__topbar">
+        <div class="spr-prof-dashboard__topbar-info">
+          <button
+            type="button"
+            class="spr-prof-dashboard__btn-menu"
+            id="btn-abrir-menu-perfil"
+            aria-label="Abrir menu"
+            aria-controls="sidebar-prof-perfil"
+            aria-expanded="false"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="spr-prof-dashboard__topbar-texto">
+            <h1 class="spr-prof-dashboard__titulo">Meu Perfil</h1>
+            <p class="spr-prof-dashboard__subtitulo">
+              Gerencie suas informações pessoais de professor.
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="spr-prof-dashboard__btn-sair" id="btn-sair-prof-perfil" aria-label="Sair da conta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sair</span>
+        </button>
       </header>
 
-      <form id="form-perfil-professor" novalidate style="max-width: 48rem; margin: 0 auto;">
+      <main class="spr-prof-dashboard__conteudo" id="conteudo-prof-perfil">
+        <div class="spr-prof-dashboard__container">
 
-        <!-- Foto de perfil -->
-        <div class="spr-prof-dashboard__modal-grupo" style="text-align: center; margin-bottom: var(--spr-space-8);">
-          <div style="position: relative; display: inline-block;">
-            <img
-              id="perfil-foto-preview"
-              src="https://ui-avatars.com/api/?name=Professor&background=FF8000&color=0D0D0F"
-              alt="Foto do professor"
-              style="width: 8rem; height: 8rem; border-radius: var(--spr-radius-full); object-fit: cover; border: 4px solid var(--spr-color-border-subtle);"
-            />
-            <input type="file" id="perfil-foto-input" accept="image/*" class="spr-sr-only" />
-            <label for="perfil-foto-input" style="position: absolute; bottom: 0; right: 0; background: var(--spr-color-papaya); color: var(--spr-color-text-on-papaya); border-radius: var(--spr-radius-full); width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--spr-text-xs);">
-              📷
-            </label>
-          </div>
-          <p style="color: var(--spr-color-text-tertiary); font-size: var(--spr-text-xs); margin-top: var(--spr-space-2);">
-            Foto de perfil (opcional)
-          </p>
+          <header style="margin-bottom: var(--spr-space-6);">
+            <h1 class="spr-prof-dashboard__secao-titulo" style="font-size: var(--spr-text-2xl); margin: 0;">
+              <span class="spr-prof-dashboard__secao-icone">👤</span>
+              Meu Perfil
+            </h1>
+            <p style="color: var(--spr-color-text-secondary); font-size: var(--spr-text-sm); margin: 0;">
+              Gerencie suas informações pessoais de professor.
+            </p>
+          </header>
+
+          <form id="form-perfil-professor" novalidate style="max-width: 48rem; margin: 0 auto;">
+
+            <!-- Foto de perfil -->
+            <div class="spr-prof-dashboard__modal-grupo" style="text-align: center; margin-bottom: var(--spr-space-8);">
+              <div style="position: relative; display: inline-block;">
+                <img
+                  id="perfil-foto-preview"
+                  src="https://ui-avatars.com/api/?name=Professor&background=FF8000&color=0D0D0F"
+                  alt="Foto do professor"
+                  style="width: 8rem; height: 8rem; border-radius: var(--spr-radius-full); object-fit: cover; border: 4px solid var(--spr-color-border-subtle);"
+                />
+                <input type="file" id="perfil-foto-input" accept="image/*" class="spr-sr-only" />
+                <label for="perfil-foto-input" style="position: absolute; bottom: 0; right: 0; background: var(--spr-color-papaya); color: var(--spr-color-text-on-papaya); border-radius: var(--spr-radius-full); width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--spr-text-xs);">
+                  📷
+                </label>
+              </div>
+              <p style="color: var(--spr-color-text-tertiary); font-size: var(--spr-text-xs); margin-top: var(--spr-space-2);">
+                Foto de perfil (opcional)
+              </p>
+            </div>
+
+            <!-- Nome (bloqueado) -->
+            <div class="spr-prof-dashboard__modal-grupo">
+              <label class="spr-prof-dashboard__modal-label" for="perfil-nome">Nome Completo</label>
+              <input type="text" id="perfil-nome" class="spr-prof-dashboard__modal-input" readonly />
+              <span style="font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); margin-top: var(--spr-space-1);">
+                Nome não pode ser alterado (definido no cadastro).
+              </span>
+            </div>
+
+            <!-- Nome social (opcional) -->
+            <div class="spr-prof-dashboard__modal-grupo">
+              <label class="spr-prof-dashboard__modal-label" for="perfil-nome-social">Nome Social (opcional)</label>
+              <input type="text" id="perfil-nome-social" class="spr-prof-dashboard__modal-input" placeholder="Seu nome social, se desejar" />
+            </div>
+
+            <!-- E-mail -->
+            <div class="spr-prof-dashboard__modal-grupo">
+              <label class="spr-prof-dashboard__modal-label" for="perfil-email">E-mail</label>
+              <input type="email" id="perfil-email" class="spr-prof-dashboard__modal-input" placeholder="seu@email.com" required />
+            </div>
+
+            <!-- Celular -->
+            <div class="spr-prof-dashboard__modal-grupo">
+              <label class="spr-prof-dashboard__modal-label" for="perfil-celular">Celular / WhatsApp</label>
+              <input type="tel" id="perfil-celular" class="spr-prof-dashboard__modal-input" placeholder="+55 11 99999-9999" required />
+            </div>
+
+            <!-- Visibilidade para alunos -->
+            <div class="spr-prof-dashboard__modal-grupo">
+              <label class="spr-prof-dashboard__toggle">
+                <input type="checkbox" id="perfil-visivel-alunos" checked />
+                <span>Meus alunos podem ver meu contato (e-mail e celular)</span>
+              </label>
+            </div>
+
+            <div class="spr-prof-dashboard__modal-acoes" style="margin-top: var(--spr-space-8);">
+              <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-perfil-cancelar">Cancelar</button>
+              <button type="submit" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-perfil-salvar">Salvar Alterações</button>
+            </div>
+          </form>
         </div>
-
-        <!-- Nome (bloqueado) -->
-        <div class="spr-prof-dashboard__modal-grupo">
-          <label class="spr-prof-dashboard__modal-label" for="perfil-nome">Nome Completo</label>
-          <input type="text" id="perfil-nome" class="spr-prof-dashboard__modal-input" readonly />
-          <span style="font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); margin-top: var(--spr-space-1);">
-            Nome não pode ser alterado (definido no cadastro).
-          </span>
-        </div>
-
-        <!-- Nome social (opcional) -->
-        <div class="spr-prof-dashboard__modal-grupo">
-          <label class="spr-prof-dashboard__modal-label" for="perfil-nome-social">Nome Social (opcional)</label>
-          <input type="text" id="perfil-nome-social" class="spr-prof-dashboard__modal-input" placeholder="Seu nome social, se desejar" />
-        </div>
-
-        <!-- E-mail -->
-        <div class="spr-prof-dashboard__modal-grupo">
-          <label class="spr-prof-dashboard__modal-label" for="perfil-email">E-mail</label>
-          <input type="email" id="perfil-email" class="spr-prof-dashboard__modal-input" placeholder="seu@email.com" required />
-        </div>
-
-        <!-- Celular -->
-        <div class="spr-prof-dashboard__modal-grupo">
-          <label class="spr-prof-dashboard__modal-label" for="perfil-celular">Celular / WhatsApp</label>
-          <input type="tel" id="perfil-celular" class="spr-prof-dashboard__modal-input" placeholder="+55 11 99999-9999" required />
-        </div>
-
-        <!-- Visibilidade para alunos -->
-        <div class="spr-prof-dashboard__modal-grupo">
-          <label class="spr-prof-dashboard__toggle">
-            <input type="checkbox" id="perfil-visivel-alunos" checked />
-            <span>Meus alunos podem ver meu contato (e-mail e celular)</span>
-          </span>
-        </div>
-
-        <div class="spr-prof-dashboard__modal-acoes" style="margin-top: var(--spr-space-8);">
-          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-perfil-cancelar">Cancelar</button>
-          <button type="submit" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-perfil-salvar">Salvar Alterações</button>
-        </div>
-      </form>
-
-    </main>
+      </main>
+    </div>
   </div>
 
   <!-- Guard: exige role professor -->
