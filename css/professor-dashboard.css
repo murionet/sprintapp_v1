@@ -927,6 +927,19 @@ body.spr-menu-aberto {
   color: var(--pd-text);
 }
 
+/* Variante destrutiva (Excluir matrícula) */
+.spr-prof-dashboard__aluno-btn--perigo {
+  background-color: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--pd-red);
+}
+
+.spr-prof-dashboard__aluno-btn--perigo:hover {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: var(--pd-red);
+  color: var(--pd-red);
+}
+
 .spr-prof-dashboard__aluno-detalhe {
   margin: 0;
   padding: 8px 12px;
@@ -1118,16 +1131,26 @@ body.spr-menu-aberto {
 .spr-prof-dashboard__modal-btn {
   flex: 1;
   min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0 16px;
   border-radius: 8px;
   font-family: var(--spr-font-body);
   font-size: 14px;
   font-weight: 600;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color 150ms var(--spr-ease-fast),
     border-color 150ms var(--spr-ease-fast),
     color 150ms var(--spr-ease-fast);
+}
+
+.spr-prof-dashboard__modal-btn:focus-visible {
+  outline: 2px solid var(--pd-orange);
+  outline-offset: 2px;
 }
 
 .spr-prof-dashboard__modal-btn--primario {
@@ -1500,4 +1523,94 @@ body.spr-menu-aberto {
   .spr-prof-dashboard__aluno-progresso-enchimento {
     transition-duration: 0.01ms;
   }
+}
+
+/* ------------------------------------------------------------------
+   Toast (feedback discreto de ações)
+   ------------------------------------------------------------------ */
+
+.spr-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 700;
+  max-width: 360px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-family: var(--spr-font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: var(--spr-shadow-lg);
+  animation: spr-toast-entrada 250ms var(--spr-ease-fast);
+}
+
+.spr-toast--sucesso {
+  background-color: var(--pd-green);
+  color: #0B0D10;
+}
+
+.spr-toast--erro {
+  background-color: var(--pd-red);
+  color: #FFFFFF;
+}
+
+.spr-toast--saindo {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+@keyframes spr-toast-entrada {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------
+   Modal de exclusão de matrícula (ação destrutiva)
+   ------------------------------------------------------------------ */
+
+.spr-modal-exclusao {
+  width: 100%;
+  max-width: 420px;
+}
+
+.spr-exclusao-texto {
+  margin: 0 0 12px;
+  color: var(--pd-text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.spr-exclusao-texto strong {
+  color: var(--pd-text);
+}
+
+.spr-exclusao-aviso {
+  margin: 0;
+  color: var(--pd-text-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.spr-prof-dashboard__modal-btn--perigo {
+  background-color: var(--pd-red);
+  border: 1px solid var(--pd-red);
+  color: #FFFFFF;
+}
+
+.spr-prof-dashboard__modal-btn--perigo:hover {
+  background-color: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+/* ------------------------------------------------------------------
+   Modal de detalhe de aula (contagem e refinamentos)
+   ------------------------------------------------------------------ */
+
+.spr-prof-dashboard__aula-contagem {
+  margin: 0 0 12px;
+  color: var(--pd-text-2);
+  font-size: 13px;
+  font-weight: 600;
 }

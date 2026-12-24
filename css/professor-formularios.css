@@ -359,6 +359,11 @@
   max-width: 360px;
 }
 
+.spr-periodo-modal .spr-prof-dashboard__modal-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .spr-periodo-atalhos {
   display: flex;
   flex-wrap: wrap;

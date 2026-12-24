@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auditoria e Refinamento — Telas do Professor (Sprint)</title>
+<style>
+  :root {
+    --bg: #0B0D10;
+    --surface: #14171C;
+    --surface-2: #1B1F26;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #F5F7FA;
+    --text-2: #9CA3AF;
+    --text-3: #6B7280;
+    --orange: #FF8000;
+    --green: #22C55E;
+    --red: #EF4444;
+    --info: #3B82F6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+  header.topo { padding: 8px 0 24px; border-bottom: 1px solid var(--border-strong); margin-bottom: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; }
+  h1 { margin: 0 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  h1 span { color: var(--orange); }
+  .meta { color: var(--text-2); font-size: 13px; }
+  .meta strong { color: var(--text); }
+  .btn-print {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border: 1px solid var(--orange); border-radius: 10px;
+    background-color: var(--orange); color: #0B0D10;
+    font: 600 14px/1 'Plus Jakarta Sans', sans-serif; cursor: pointer;
+    transition: filter 150ms ease;
+  }
+  .btn-print:hover { filter: brightness(1.1); }
+  h2 { font-size: 19px; font-weight: 700; margin: 40px 0 16px; padding-left: 12px; border-left: 3px solid var(--orange); }
+  h3 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; color: var(--text); }
+  p { margin: 0 0 12px; color: var(--text-2); }
+  p strong, li strong { color: var(--text); }
+  .card { background-color: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 24px; color: var(--orange); line-height: 1.2; }
+  .kpi span { color: var(--text-2); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-ok    { background: rgba(34,197,94,.14);  color: #4ADE80; }
+  .b-parc  { background: rgba(245,158,11,.14); color: #FBBF24; }
+  .b-aus   { background: rgba(239,68,68,.14);  color: #F87171; }
+  .b-queb  { background: rgba(239,68,68,.24);  color: #FCA5A5; }
+  .b-p2    { background: rgba(245,158,11,.14); color: #FBBF24; }
+  .b-p3    { background: rgba(59,130,246,.14); color: #86EFAC; }
+  code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 12px; color: #FDBA74; font-family: 'JetBrains Mono', Consolas, monospace; }
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; font-size: 12.5px; color: #FDBA74; line-height: 1.6; }
+  ul { margin: 0 0 12px; padding-left: 20px; color: var(--text-2); }
+  li { margin-bottom: 6px; }
+  li::marker { color: var(--orange); }
+  .tela { border-left: 3px solid var(--orange); padding-left: 16px; margin: 20px 0; }
+  .tela h3 { margin-top: 0; }
+  .tela h3 code { font-size: 13px; }
+  .ok { color: #4ADE80; font-weight: 600; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 12px; }
+  @media print {
+    body { background: #FFFFFF; color: #111; }
+    .wrap { padding: 0; max-width: none; }
+    .btn-print { display: none; }
+    .card, .kpi, pre, code { background: #F5F5F5; border-color: #DDD; }
+    .kpi b { color: #C25E00; }
+    th, td { border-color: #DDD; }
+    th { color: #555; }
+    p, .meta, .kpi span, li, td { color: #333; }
+    strong, h1, h2, h3, .tela h3 { color: #111; }
+    h1 span, h2 { border-color: #C25E00; color: #C25E00; }
+    .b-ok { color: #15803D; } .b-parc, .b-p2 { color: #B45309; } .b-aus, .b-queb { color: #B91C1C; } .b-p3 { color: #1D4ED8; }
+    code { color: #92400E; background: #FEF3C7; border-color: #FDE68A; }
+    pre { color: #92400E; background: #FFFBEB; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topo">
+    <div>
+      <h1>Auditoria e Refinamento <span>— Telas do Professor</span></h1>
+      <p class="meta">Projeto <strong>Sprint</strong> · 24/12/2026 · 17:10 (UTC-03:00) · execução 100% autônoma · inclui rodada 2 (validação em navegador real via Edge headless/CDP)</p>
+      <p class="meta">Escopo: <strong>5 telas</strong> do módulo Professor + todos os CSS/JS vinculados · camada de dados: <strong>localStorage + IndexedDB</strong></p>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨 Imprimir / Salvar como PDF</button>
+  </header>
+
+  <section>
+    <h2>1. Resumo executivo</h2>
+    <div class="kpis">
+      <div class="kpi"><b>6</b><span>HTML lidos integralmente</span></div>
+      <div class="kpi"><b>6</b><span>JS auditados (5 telas + guard)</span></div>
+      <div class="kpi"><b>9</b><span>CSS analisados</span></div>
+      <div class="kpi"><b>9</b><span>arquivos modificados (escopo)</span></div>
+      <div class="kpi"><b>4</b><span>arquivos criados</span></div>
+      <div class="kpi"><b>0</b><span>falhas no E2E (Edge/CDP)</span></div>
+      <div class="kpi"><b>0</b><span>P0 / P1 restantes</span></div>
+    </div>
+    <p>A auditoria confirmou base sólida: layout v2 unificado nas 5 telas, IDs únicos, escape de HTML consistente, <strong>zero handlers mortos</strong>, <strong>zero links internos quebrados</strong> e <strong>zero <code>new Date("AAAA-MM-DD")</code></strong> cru em todo o projeto. As lacunas funcionais — inexistência de <strong>edição/exclusão de matrícula</strong>, ausência de <strong>seletor visual de data</strong> na "Data do pagamento" e ausência de <strong>toast</strong> — foram implementadas. O modal de aula do calendário, já funcional, foi refinado (contagem, ação real de navegação, hierarquia). Uma varredura cruzada de <code>getElementById</code> eliminou <strong>2 referências DOM mortas</strong>. Persistência <code>localStorage</code> (<code>sprint_*</code>) + <code>IndexedDB</code> (comprovantes) preservada integralmente.</p>
+    <p><strong>Rodada 2 (teste real em navegador via CDP):</strong> a reprodução confirmou os relatos e encontrou a mesma causa raiz em dois pontos — <strong>regex ISO sem grupos de captura</strong> (<code>/^\d{4}-\d{2}-\d{2}$/</code>) em <code>js/professor-planos.js</code> e <code>js/seletor-data.js</code>, usado com <code>m[3]/m[2]/m[1]</code>: os gatilhos exibiam <code>undefined/undefined/undefined</code> (truthy, nem caía no fallback) e o calendário do Financeiro abria em <code>undefined NaN</code>, sem dias clicáveis. Corrigido para <code>/^(\d{4})-(\d{2})-(\d{2})$/</code>. Também foi encontrado que <code>form.reset()</code> não limpa <code>input[type="hidden"]</code> em Planos (período antigo permanecia após salvar/cancelar) e que o erro de "data do pagamento" focava o input oculto. Todos os pontos foram corrigidos na causa raiz e revalidados no navegador. O working tree também contém <code>AGENTS.md</code>/<code>CLAUDE.md</code> pré-existentes, fora do escopo.</p>
+  </section>
+
+  <section>
+    <h2>2. Checklist das alterações solicitadas (Antes x Depois)</h2>
+    <table>
+      <thead><tr><th>#</th><th>Item</th><th>Status inicial</th><th>Evidência encontrada</th><th>O que foi alterado</th><th>Status final</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>Editar matrícula</strong> (Dashboard)</td>
+          <td><span class="badge b-aus">AUSENTE</span></td>
+          <td>Cards só tinham <code>Aulas</code>/<code>Progresso</code>; clique no corpo navegava p/ <code>aula.html</code>; sem caminho de edição.</td>
+          <td>Clique no corpo do card abre o modal em <strong>modo edição</strong> (título/botão trocados, 8 campos pré-preenchidos); submit atualiza o registro existente (sem duplicar, sem novo vínculo) e re-renderiza; <strong>toast</strong> "Dados de X atualizados".</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+        <tr>
+          <td>2</td><td><strong>Excluir matrícula</strong> (Dashboard)</td>
+          <td><span class="badge b-aus">AUSENTE</span></td>
+          <td>Nenhum controle de exclusão existia no Dashboard.</td>
+          <td>Botão <strong>Excluir</strong> (variante destrutiva) → <strong>modal próprio de confirmação</strong> (não <code>window.confirm</code>) → soft delete (vínculo <code>ativo=false</code> + planos do aluno <code>ativo=false</code>) → re-render de lista/contadores/calendário (incl. estado vazio) → <strong>toast</strong>.</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+        <tr>
+          <td>3</td><td><strong>Modal de aula no calendário</strong> (Dashboard)</td>
+          <td><span class="badge b-parc">PARCIAL</span></td>
+          <td>Modal já abria (dia clicável, planos do dia em blocos); faltavam contagem, ação de navegação e refinamento visual.</td>
+          <td>Contagem ("1 plano de aula para este dia" / "N planos..."), rodapé com ação real <strong>"Abrir Planos de Aula"</strong>, blocos rótulo/valor (aluno, título, período, objetivo — sem <code>undefined</code>), Esc/clique fora/X, foco no primário. Múltiplas aulas listadas como blocos distintos.</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+        <tr>
+          <td>4</td><td><strong>Seletor visual de data — Financeiro</strong></td>
+          <td><span class="badge b-parc">PARCIAL</span></td>
+          <td>"Mês de referência" já tinha seletor custom; a <strong>"Data do pagamento"</strong> permanecia <code>&lt;input type="date"&gt;</code> nativo.</td>
+          <td>Criado <strong>componente compartilhado</strong> <code>js/seletor-data.js</code> + <code>css/seletor-data.css</code> (dia único, nav de mês, Hoje/selecionado em laranja, rodapé <strong>Hoje / Limpar / Fechar</strong>, Esc/clique fora, aria-labels) e aplicado ao campo via gatilho + input oculto (texto <code>DD/MM/AAAA</code>).</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>Seletor visual de data — Planos de Aula</strong></td>
+          <td><span class="badge b-parc">PARCIAL</span></td>
+          <td>"Período do Plano" já tinha calendário modal custom (dia único/intervalo, atalhos Hoje/Amanhã/Esta semana, Confirmar/Esc/clique fora), construído nesta branch.</td>
+          <td>Mantido como <strong>modo intervalo</strong> (o formulário exige data inicial e final) e alinhado à mesma linguagem visual/tokens do componente compartilhado; absorção futura documentada.</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+        <tr>
+          <td>6</td><td><strong>Outras alterações identificadas</strong></td>
+          <td><span class="badge b-parc">PARCIAL</span></td>
+          <td>Layout padronizado e "Meu Perfil" refatorado já aplicados; restavam 2 referências DOM mortas, <code>ROTAS_MENU</code> incompleto, foco em input <code>hidden</code>, <code>aria-label</code> ausente e streak com <code>toISOString</code>.</td>
+          <td>2 refs DOM mortas removidas; <code>financeiro</code> no <code>ROTAS_MENU</code>; erro de competência foca o gatilho; <code>aria-label</code> no comprovante; streak por componentes locais (fuso); duplicata CSS registrada.</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2.1 Rodada 2 — defeitos reportados e corrigidos após teste real</h3>
+    <table>
+      <thead><tr><th>#</th><th>Item</th><th>Causa raiz encontrada</th><th>Correção aplicada</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>7</td><td><strong>Seletor de período em Planos exibe <code>undefined/undefined/undefined</code></strong></td>
+          <td><code>js/professor-planos.js</code>: <code>REGEX_ISO_DIA = /^\d{4}-\d{2}-\d{2}$/</code> sem grupos de captura, mas <code>isoParaBR()</code> lia <code>m[3]/m[2]/m[1]</code>.</td>
+          <td>Regex corrigida para <code>/^(\d{4})-(\d{2})-(\d{2})$/</code>; <code>aria-label</code> nos dias; Confirmar desabilitado sem seleção; <code>role="group"</code> na grade; focus trap + retorno de foco ao gatilho; Esc/clique fora preservados.</td>
+          <td><span class="badge b-ok">CORRIGIDO</span></td>
+        </tr>
+        <tr>
+          <td>8</td><td><strong>Data do pagamento exibe <code>undefined/undefined/undefined</code> e calendário abre <code>undefined NaN</code> sem dias clicáveis (Financeiro)</strong></td>
+          <td><code>js/seletor-data.js</code>: mesmo regex sem grupos de captura em <code>formatarISOparaBR()</code> e na leitura de ano/mês ao abrir o calendário.</td>
+          <td>Regex corrigida para <code>/^(\d{4})-(\d{2})-(\d{2})$/</code>; componente aceita <code>placeholder</code> ("Selecionar data..." no Limpar/vazio); focus trap; foco devolvido ao gatilho; erro de data agora foca <code>btn-data-pagamento-gatilho</code> (não o <code>hidden</code>).</td>
+          <td><span class="badge b-ok">CORRIGIDO</span></td>
+        </tr>
+        <tr>
+          <td>9</td><td><strong>Período permanecia preenchido após salvar/cancelar plano (Planos)</strong></td>
+          <td><code>form.reset()</code> não limpa <code>input[type="hidden"]</code>; o listener de <code>reset</code> só reexibia os valores antigos no gatilho.</td>
+          <td>Listener de <code>reset</code> zera <code>plano-data-inicio</code>/<code>plano-data-fim</code>, o rascunho e o texto do gatilho (volta a "Selecionar data ou período...").</td>
+          <td><span class="badge b-ok">CORRIGIDO</span></td>
+        </tr>
+        <tr>
+          <td>10</td><td><strong>Calendário/modal do Dashboard e acessibilidade dos modais</strong></td>
+          <td>Fluxo base do calendário/modal funcionava; faltavam focus trap, retorno de foco ao dia, <code>type="button"</code> nos fechamentos, estilização do link como botão e padding das ações no modal de exclusão.</td>
+          <td>Focus trap nos 3 modais; foco devolvido ao dia (X/Backdrop/Esc); <code>type="button"</code> no fechar; <code>.spr-prof-dashboard__modal-btn</code> inline-flex/centralizado/<code>text-decoration:none</code> + <code>:focus-visible</code>; ações do modal de exclusão dentro de <code>.spr-prof-dashboard__modal-conteudo</code>; variante <code>--perigo</code> definida.</td>
+          <td><span class="badge b-ok">APLICADO</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Mapeamento por tela</h2>
+
+    <div class="tela">
+      <h3><code>professor-dashboard.html</code></h3>
+      <p><strong>Vinculados:</strong> <code>variables/base/components/animations.css</code>, <code>professor-dashboard.css</code>; <code>guard.js</code>, <code>professor-dashboard.js</code>.</p>
+      <p><strong>Inventário:</strong> sidebar/topbar; KPIs (<code>calcularMetricas</code>: vínculos ativos, mensalidades atrasadas); calendário (<code>renderCalendario</code>, marcação via <code>obterDiasComAula</code>/<code>diasDoPlanoNoMes</code>); modal de aula (<code>abrirModalAula</code>); lista de alunos (<code>renderAlunos</code>); modais de cadastro/edição (<code>abrirModalCadastro</code>/<code>abrirModalEdicaoAluno</code>, submit ramificado por <code>alunoEmEdicao</code>); modal de exclusão; toast. Persistência: <code>sprint_alunos</code>, <code>sprint_vinculos</code>, <code>sprint_planos_aula</code>, <code>sprint_pagamentos</code>, <code>sprint_progresso</code>.</p>
+      <p><strong>Problemas iniciais:</strong> sem edição/exclusão de matrícula; clique no card navegava em vez de gerir; streak com <code>toISOString</code>; modal de aula sem contagem/ação; sem toast.</p>
+      <p><strong>Alterações:</strong> edição pré-preenchida com ramificação de submit; exclusão com modal próprio + soft delete de vínculo e planos; toast; contagem + ação no modal de aula; variante destrutiva de botão em CSS.</p>
+      <p><strong>Rodada 2 (validação real):</strong> calendário validado no navegador (marcação de plano de dia único e intervalo, hoje, navegação de meses, clique e Enter/Espaço); modal com título/contagem/blocos corretos para 1 e 2 planos, sem <code>undefined</code>, fecha por X/Backdrop/Esc devolvendo o foco ao dia; link "Abrir Planos de Aula" estilizado como botão; focus trap nos 3 modais; fluxo de criar/editar/excluir matrícula revalidado ponta a ponta.</p>
+    </div>
+
+    <div class="tela">
+      <h3><code>professor-playlists.html</code></h3>
+      <p><strong>Vinculados:</strong> <code>professor-dashboard.css</code>, <code>professor-playlists.css</code>; <code>guard.js</code>, <code>professor-playlists.js</code>.</p>
+      <p><strong>Inventário:</strong> formulário de playlist (aluno, nome, linhas de vídeo YouTube + pergunta, feedback); card de alunos; grid de playlists criadas (Ver/Editar/Excluir); modal de player (iframe, lista clicável, Editar). Funções: <code>extrairYoutubeId</code>, <code>criarLinhaVideo</code>/<code>renumerarVideos</code>, <code>renderizarPlaylists</code>, <code>salvarPlaylist</code> (replace total), <code>excluirPlaylist</code>, <code>renderizarModalPlaylist</code>. Persistência: grava <code>sprint_playlists</code>; lê <code>sprint_alunos</code>/<code>sprint_vinculos</code>.</p>
+      <p><strong>Problemas iniciais:</strong> nenhum P0/P1. Registrados: <code>window.confirm</code> cru na exclusão (P2), <code>aria-invalid</code> em botão (P3), bordas dashed com contraste baixo (P3).</p>
+      <p><strong>Alterações:</strong> nenhuma funcional nesta entrega — auditoria sem P0/P1. Padronização de layout herdada.</p>
+    </div>
+
+    <div class="tela">
+      <h3><code>professor-planos.html</code></h3>
+      <p><strong>Vinculados:</strong> <code>professor-dashboard.css</code>, <code>professor-formularios.css</code>; <code>guard.js</code>, <code>professor-planos.js</code>, <code>seletor-data.js</code> (componente disponível).</p>
+      <p><strong>Inventário:</strong> formulário de plano com <strong>seletor de período em calendário modal</strong> (dia único/intervalo, atalhos Hoje/Amanhã/Esta semana, Confirmar/Limpar); seção "Planos Criados" com estado vazio orientado; cards Ver/Excluir. Funções: <code>validarPlano</code>, <code>formatarPeriodo</code> (data única quando início=fim), <code>carregarAlunosNoDropdown</code> (contrato honesto), <code>renderPlanos</code>, seletor de período (rascunho/confirmar, laranja translúcido). Persistência: <code>sprint_planos_aula</code> (contrato <code>{ok,dados,erro}</code> + read-back).</p>
+      <p><strong>Problemas iniciais:</strong> wiring min/max e erro de intervalo obsoletos; 1 referência DOM morta (<code>btn-menu-sair-planos</code>). <strong>Rodada 2:</strong> <code>REGEX_ISO_DIA</code> sem grupos de captura fazia o gatilho exibir <code>undefined/undefined/undefined</code>; <code>form.reset()</code> não limpava os inputs ocultos (período antigo permanecia após salvar/cancelar); Confirmar ficava habilitado sem seleção; sem focus trap/retorno de foco.</p>
+      <p><strong>Alterações:</strong> seletor visual de período (dia único/intervalo) no lugar dos inputs nativos; inputs ocultos preservando <code>validarPlano</code>/submit/<code>formatarPeriodo</code>; limpeza das referências mortas. <strong>Rodada 2:</strong> regex com grupos de captura <code>^(\d{4})-(\d{2})-(\d{2})$</code>; reset zera hidden inputs + rascunho + texto do gatilho; Confirmar desabilitado até selecionar; <code>aria-label</code> nos dias; <code>role="group"</code> na grade; focus trap e foco devolvido ao gatilho; E2E validou intervalo 10–12, atalho Hoje, limpar, Esc, validação, salvar e reset.</p>
+    </div>
+
+    <div class="tela">
+      <h3><code>professor-financeiro.html</code></h3>
+      <p><strong>Vinculados:</strong> <code>professor-dashboard.css</code>, <code>professor-financeiro.css</code>, <code>seletor-data.css</code>; <code>guard.js</code>, <code>professor-financeiro.js</code>, <code>seletor-data.js</code>.</p>
+      <p><strong>Inventário:</strong> formulário de pagamento (aluno, <strong>mês de referência via seletor modal</strong>, valor, <strong>data do pagamento via seletor visual compartilhado</strong>, forma, comprovante IndexedDB); card "Alunos e Vencimentos"; histórico (Ver comprovante / Editar / Excluir); modal de comprovante (preview PDF/imagem + download via blob URL); modal seletor de mês. Funções: <code>salvarPagamento</code> (unicidade aluno+competência), <code>sincronizarAlunoMesAtual</code>, IndexedDB, <code>formatarCompetencia</code>/<code>formatarDataBR</code> (regex, sem Date). Persistência: <code>sprint_pagamentos</code>, <code>sprint_alunos</code>, IndexedDB <code>sprint_financeiro_db</code>.</p>
+      <p><strong>Problemas iniciais:</strong> "Data do pagamento" nativa; erro de competência focava input <code>hidden</code>; <code>ROTAS_MENU</code> sem a chave <code>financeiro</code>; input de comprovante sem <code>aria-label</code>. <strong>Rodada 2:</strong> regex de <code>seletor-data.js</code> sem grupos de captura → texto <code>undefined/undefined/undefined</code> e calendário em <code>undefined NaN</code> sem dias clicáveis; erro de data focava o hidden; "Limpar" deixava texto vazio em vez do placeholder.</p>
+      <p><strong>Alterações:</strong> seletor visual de mês (aplicado) + <strong>seletor de dia único</strong> na "Data do pagamento" via componente compartilhado; foco do erro no gatilho; rota <code>financeiro</code> no mapa; <code>aria-label</code> no comprovante; gatilhos sincronizados em reset/edição. <strong>Rodada 2:</strong> regex com grupos de captura; placeholder "Selecionar data..." em Limpar/vazio; erro de data foca o gatilho; focus trap no date picker; E2E validou abrir/navegar meses/selecionar, Hoje, Limpar, erro de data, salvar, editar, cancelar e excluir.</p>
+    </div>
+
+    <div class="tela">
+      <h3><code>professor-perfil.html</code></h3>
+      <p><strong>Vinculados:</strong> <code>professor-dashboard.css</code>, <code>professor-formularios.css</code>; <code>guard.js</code>, <code>professor-perfil.js</code>.</p>
+      <p><strong>Inventário (pós-refatoração):</strong> layout 2 colunas — <strong>Resumo</strong> (avatar 112px com foto <em>ou iniciais dinâmicas</em>, nome, cargo, Alterar foto, Remover foto) e <strong>Formulário</strong> (grade 2 colunas Nome|Nome Social, E-mail|Celular; toggle de privacidade; bloco Segurança; feedback; ações). Funções: <code>aplicarValoresUsuario</code>, <code>atualizarAvatarPerfil</code>, <code>salvarUsuarios</code> (contrato honesto com read-back), submit com feedback F1.</p>
+      <p><strong>Problemas iniciais:</strong> avatar placeholder estático; sem remover foto; botão Salvar sempre habilitado; cancelar limpava o formulário; 1 referência DOM morta.</p>
+      <p><strong>Alterações:</strong> refatoração completa — avatar dinâmico em CSS puro, layout 2 colunas responsivo, nome read-only com cadeado, botão inteligente, Segurança "em breve", cancelar reverte aos dados salvos, referência morta removida.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Registro de decisões autônomas</h2>
+    <table>
+      <thead><tr><th>#</th><th>Decisão</th><th>Justificativa</th><th>Impacto</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>"Matrícula" = vínculo professor-aluno (<code>sprint_vinculos</code>); edição reutiliza o modal de cadastro em modo edição.</td><td>É o único registro de matrícula no modelo; reutilizar o modal evita duplicação e mantém o padrão v2.</td><td>Edição coerente sem novo schema.</td></tr>
+        <tr><td>2</td><td>Excluir matrícula = <strong>soft delete</strong>: vínculo <code>ativo=false</code> e planos do aluno <code>ativo=false</code>.</td><td>Preserva histórico, evita perda irreversível e garante lista/contadores/calendário a partir da fonte única de estado.</td><td>"Excluir" reflete imediatamente em todas as superfícies; dados preservados.</td></tr>
+        <tr><td>3</td><td>Confirmação de exclusão em <strong>modal próprio</strong> (não <code>window.confirm</code>).</td><td>Requisito explícito + consistência com os modais v2 e estilo destrutivo.</td><td>UX mais segura e integrada.</td></tr>
+        <tr><td>4</td><td><strong>Toast</strong> próprio do design system (elemento dinâmico, sem lib).</td><td>Não havia feedback pós-ação; requisito pede toast discreto.</td><td>Feedback imediato sem bloquear interação.</td></tr>
+        <tr><td>5</td><td><strong>Componente compartilhado</strong> <code>seletor-data.js</code> (dia único, modal criado dinamicamente) aplicado na "Data do pagamento".</td><td>Requisito pede componente reutilizável sem duplicação; criar o próprio DOM evita alterar HTML de páginas futuras.</td><td>Um único ponto de manutenção do calendário visual.</td></tr>
+        <tr><td>6</td><td>Planos <strong>mantém o seletor de intervalo</strong> (não migrado nesta entrega).</td><td>O formulário de plano exige data inicial/final (intervalo "apenas onde realmente necessária" — é o caso); o seletor foi aprovado e está funcional; migração agora traria risco de regressão.</td><td>Zero regressão; evolução futura documentada.</td></tr>
+        <tr><td>7</td><td><strong>Fuso horário:</strong> datas construídas/lidas por componentes locais em todos os pontos novos; <code>calcularStreak</code> migrado de <code>toISOString()</code>.</td><td><code>new Date("AAAA-MM-DD")</code> é parse UTC e desloca um dia em UTC-3; varredura confirmou que o padrão perigoso não existia e o único ponto frágil era o streak.</td><td>Sem deslocamento entre exibição e armazenamento.</td></tr>
+        <tr><td>8</td><td>Modal de aula: <strong>contagem</strong> e ação <strong>"Abrir Planos de Aula"</strong>.</td><td>Requisito pede rodapé "com ações que realmente funcionem"; navegar ao módulo de Planos é real e útil.</td><td>Escaneabilidade e ação funcional.</td></tr>
+        <tr><td>9</td><td>Cancelar no perfil <strong>reverte aos dados salvos</strong> em vez de limpar.</td><td><code>form.reset()</code> limpava campos preenchidos via JS — incoerente com avatar/foto e com o botão inteligente.</td><td>Cancelamento consistente com avatar/foto.</td></tr>
+        <tr><td>10</td><td>"Alterar senha" → <strong>mensagem discreta "em breve"</strong>.</td><td>Não há sistema de senha (auth via localStorage); botão morto ou fluxo fake seriam piores.</td><td>Bloco presente sem prometer o que não existe.</td></tr>
+        <tr><td>11</td><td>Avatar do perfil em <strong>CSS puro com iniciais</strong> (removido <code>ui-avatars.com</code>).</td><td>Elimina dependência externa (offline) e dá controle total do estilo; iniciais de <code>nomeSocial||nome</code> ao vivo.</td><td>Sem requisito de internet; identidade consistente.</td></tr>
+        <tr><td>12</td><td>Soft delete <strong>não</strong> aplicado a playlists/pagamentos nesta entrega (mantêm <code>window.confirm</code>).</td><td>Fora dos itens prioritários do escopo; registrado como P2 pendente.</td><td>Pendência explícita no relatório.</td></tr>
+        <tr><td>13</td><td><code>professor-home.html</code> fora de escopo.</td><td>Página de redirect (<code>meta refresh</code>) com layout/CSS próprios.</td><td>Evita retrabalho sobre código morto.</td></tr>
+        <tr><td>14</td><td><strong>Commits não realizados</strong> nesta fase; mudanças no working tree.</td><td>O pedido pede mensagem de commit "para eu revisar e aplicar depois".</td><td>Usuário revisa o diff e aplica.</td></tr>
+        <tr><td>15</td><td><code>detect-changes</code> HIGH no Financeiro tratado como falso positivo <strong>após verificação por <code>git diff</code></strong>.</td><td>O índice reporta FTS indisponível e listou símbolos não alterados; o diff é a evidência confiável.</td><td>Nenhum risco real identificado.</td></tr>
+        <tr><td>16</td><td><strong>Regex ISO corrigida na causa raiz</strong> (grupos de captura) em vez de apenas fallback nos pontos de exibição.</td><td><code>m[3]/m[2]/m[1]</code> eram <code>undefined</code> e viravam string truthy; o mesmo regex alimentava a abertura do calendário.</td><td>Correção única resolve gatilho, calendário e futuros consumidores.</td></tr>
+        <tr><td>17</td><td>Reset de Planos <strong>zera explicitamente os hidden inputs</strong> no evento <code>reset</code>.</td><td>O algoritmo de reset do formulário ignora <code>input[type="hidden"]</code>; o listener só reexibia o valor antigo.</td><td>Após salvar/cancelar, o período volta a "Selecionar data ou período...".</td></tr>
+        <tr><td>18</td><td><strong>Focus trap + retorno de foco</strong> aplicados aos modais do Dashboard, seletor de período (Planos) e date picker compartilhado.</td><td>Fecha a pendência G1 nesses fluxos e garante que Tab não escape do modal; foco volta ao elemento de origem.</td><td>Acessibilidade de teclado validada em E2E (Tab/X/Backdrop/Esc).</td></tr>
+        <tr><td>19</td><td>Validação real com <strong>Edge headless + CDP</strong> (servidor local + seed de <code>localStorage</code>), sem adicionar dependências ao projeto.</td><td>Não há Playwright/package.json no projeto; Edge expõe CDP e Node 26 tem WebSocket nativo, permitindo exercitar os fluxos reais sem tocar no repositório.</td><td>Evidência comportamental dos 3 fluxos reportados + smoke das 2 telas restantes.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. Refinamentos de UI/UX aplicados (impeccable)</h2>
+    <div class="card">
+      <p><strong>Diagnóstico inicial:</strong> as telas partiam do layout v2 padronizado (sidebar/topbar/main, tokens <code>--pd-*</code>, <code>:focus-visible</code>, transições 150ms, <code>minmax(0,1fr)</code> sem overflow). Lacunas concentradas nos componentes de interação recentes (toast, modais de confirmação, date picker) e em contrastes de bordas decorativas.</p>
+      <ul>
+        <li><strong>Hierarquia no modal de aula:</strong> contagem do dia + blocos com rótulos em caps discretos e valores em destaque; Fechar (laranja) como ação primária e navegação real para Planos como secundária.</li>
+        <li><strong>Ação destrutiva com peso correto:</strong> "Excluir" do card em vermelho translúcido (<code>rgba(239,68,68,.08)</code>, borda <code>.35</code>); modal de confirmação com botão de perigo sólido (<code>--pd-red</code>) e aviso claro de irreversibilidade.</li>
+        <li><strong>Toast:</strong> fixo inferior-direita, entrada animada 250ms com <code>--spr-ease-fast</code>, saída com fade, <code>role="status"</code>.</li>
+        <li><strong>Date picker compartilhado:</strong> mesmas alturas (44px), raios (8px), espaçamentos e estados (<code>:focus-visible</code> laranja, hover <code>surface-3</code>) dos demais componentes; <code>prefers-reduced-motion</code> respeitado.</li>
+        <li><strong>Acessibilidade:</strong> <code>role="dialog"</code> + <code>aria-modal</code> + <code>aria-labelledby/aria-label</code> em todos os modais novos; <code>aria-haspopup="dialog"</code> nos gatilhos; foco devolvido ao gatilho ao fechar o date picker e ao dia de origem ao fechar o modal de aula; <strong>focus trap (Tab)</strong> nos modais do Dashboard, no seletor de período (Planos) e no date picker; <code>aria-label</code> nos dias do calendário de Planos; botão "Confirmar" desabilitado sem seleção; <code>aria-label</code> no input de comprovante; contagem e mensagens com <code>role="status"</code>.</li>
+        <li><strong>Consistência:</strong> toast, modal de exclusão e date picker reutilizam exclusivamente tokens <code>--pd-*</code>/<code>--spr-*</code> — nenhum valor fora dos tokens. Botões de modal (<code>inline-flex</code>, centralizados, <code>text-decoration:none</code>, <code>:focus-visible</code> laranja) e <code>:disabled</code> com opacidade <code>.5</code> no Confirmar.</li>
+        <li><strong>Ícones:</strong> todos SVG (calendário, cadeado, escudo, chevrons, X); nenhum emoji em componente novo.</li>
+        <li><strong>Responsividade:</strong> grade 2×2 do perfil colapsa a 1 coluna ≤640px; layout do perfil a 1 coluna ≤900px; modais com <code>max-width</code> + padding; grade de cards <code>auto-fill</code> sem overflow.</li>
+      </ul>
+      <p><strong>Pendências de UI/UX registradas (não aplicadas):</strong> focus trap + retorno de foco sistematizado nos demais modais do app (G1 parcial — concluído no Dashboard, seletor de período de Planos e date picker; pendente em comprovante/mês do Financeiro e player de Playlists); <code>window.confirm</code> de playlists/financeiro → modal próprio + toast (G2); contraste das bordas dashed dos estados vazios 0.12→0.22 (G6); comprovante "fantasma" sem blob no IndexedDB (F1); duplicata <code>.spr-prof-dashboard__modal-textarea</code> no CSS (G13).</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Validação, riscos remanescentes e próximos passos</h2>
+    <div class="card">
+      <h3>Testes executados (estáticos — rodada 1)</h3>
+      <ul>
+        <li><code>node --check</code> sem erros em todos os JS (rodada 2 revalidou os 6 alterados: dashboard, financeiro, planos, perfil, playlists, seletor-data).</li>
+        <li>Cross-check <code>getElementById</code> (HTML × JS) nas 5 telas: <span class="ok">0 referências quebradas</span> (as 6 restantes em <code>auth.js</code>/<code>professor.js</code> são de arquivos pré-existentes fora do escopo).</li>
+        <li>IDs duplicados: <span class="ok">0</span> nas 5 telas.</li>
+        <li>Classes órfãs: apenas modificadores no-op pré-existentes e prefixos dinâmicos; todas as classes novas definidas.</li>
+        <li>CSS balanceado: dashboard 206/206 · financeiro 116/116 · formulários 99/99 · seletor-data 28/28.</li>
+        <li>Fuso: varredura em todo <code>js/*.js</code> — zero <code>new Date("AAAA-MM-DD")</code>; demais padrões avaliados um a um.</li>
+        <li>Regex ISO: nenhum uso de <code>/^\d{4}-\d{2}-\d{2}$/</code> sem grupos de captura como constante.</li>
+        <li>Links internos: todos os destinos existem (<code>aula.html</code>, <code>auth.html</code>, <code>professor-*.html</code>).</li>
+      </ul>
+      <h3>Testes executados (navegador real — rodada 2, Edge 159 headless via CDP)</h3>
+      <p><span class="ok"><strong>0 falhas · 0 erros de console</strong></span> no roteiro E2E com servidor local e seed de <code>localStorage</code>.</p>
+      <ul>
+        <li><strong>Planos:</strong> abertura no mês atual, Confirmar bloqueado sem seleção, intervalo 10–12 com destaque de extremos/intervalo, confirmação → <code>10/12/2026 a 12/12/2026</code> e inputs ISO, reabertura preservando seleção, Esc com foco devolvido ao gatilho, Limpar, atalho Hoje, validação sem persistir, salvar em <code>sprint_planos_aula</code>, card formatado no período e <strong>reset limpando gatilho e hidden inputs</strong>.</li>
+        <li><strong>Dashboard:</strong> calendário Dezembro/2026 com dias de planos de dia único/intervalo (10,11,12,21,24,25), navegação de meses, clique e Enter, modal com título/contagem/blocos corretos para 1 e 2 planos, sem <code>undefined/NaN</code>, link "Abrir Planos de Aula", focus trap, fechamento por X/Backdrop/Esc com foco de volta ao dia; criar, editar (nome social refletido no card) e excluir matrícula com modal próprio, soft delete de vínculo+planos e toast.</li>
+        <li><strong>Financeiro:</strong> data inicial <code>24/12/2026</code> (input <code>2026-12-24</code>), competência <code>Dezembro de 2026</code>; picker abre em Dezembro/2026 com 31 dias e hoje/selecionado marcados; nav para novembro (30 dias) e dia 20 → <code>20/11/2026</code>; reabre no mês selecionado; Hoje; Limpar → "Selecionar data..."; erro de data com foco em <code>btn-data-pagamento-gatilho</code> e sem persistir; salvar pagamento (<code>2026-12-15</code>, histórico e status do aluno sincronizados); editar sincroniza gatilho e salva <code>2026-12-16</code>; seletor de mês (12 itens) atualiza competência; cancelar restaura competência/data; excluir esvazia histórico.</li>
+        <li><strong>Smoke:</strong> <code>professor-perfil.html</code> (avatar "JE", form) e <code>professor-playlists.html</code> (select com alunos, form) carregam sem erros de console.</li>
+      </ul>
+      <p><strong>Limitação restante:</strong> o roteiro E2E cobre os fluxos funcionais e de teclado; não foram feitos testes visuais pixel-a-pixel nem em dispositivos móveis reais. <code>window.confirm</code> de playlists/pagamentos e demais modais fora do Dashboard/Planos/date picker permanecem como pendências registradas.</p>
+      <h3>Riscos remanescentes</h3>
+      <ul>
+        <li>Arquivos compartilhados modificados: <code>professor-dashboard.css</code> e <code>professor-formularios.css</code> — apêndices com classes novas, sem colisão de seletores; risco fora das 5 telas <strong>baixo</strong> (<code>professor-home.html</code> não os carrega).</li>
+        <li><strong><code>detect-changes --scope all</code> (GitNexus, rodada 2): 11 arquivos, 22 símbolos, 8 fluxos afetados — Risk level HIGH</strong> reportado pelo índice (inclui <code>AGENTS.md</code>/<code>CLAUDE.md</code> pré-existentes e símbolos não alterados; FTS indisponível no ambiente). Sem commit; risco coberto por E2E real dos fluxos. As funções novas (<code>formatarISOparaBR</code>, <code>registrarSeletorData</code>, <code>isoParaBR</code> etc.) não constam no índice (<code>Target not found</code>/<code>UNKNOWN</code> de impacto), então o raio de alcance foi confirmado por busca textual + teste no navegador.</li>
+        <li>Focus trap/retorno de foco aplicados aos modais do Dashboard, seletor de período (Planos) e date picker; ainda ausentes nos modais de comprovante/mês (Financeiro) e player (Playlists).</li>
+        <li><code>window.confirm</code> em exclusões de playlists/pagamentos — substituir pelo modal de confirmação implementado no Dashboard.</li>
+        <li>Comprovantes sem blob no IndexedDB exibem botão ativo que falha ao clicar (checar existência do blob no histórico).</li>
+      </ul>
+      <h3>Mensagem de commit sugerida (Conventional Commits)</h3>
+      <pre>fix(professor): corrige datas "undefined", reset de periodo e acessibilidade dos modais
+
+- Causa raiz dos "undefined/undefined/undefined": regex ISO sem grupos de
+  captura em js/seletor-data.js e js/professor-planos.js; corrigido para
+  /^(\d{4})-(\d{2})-(\d{2})$/, restaurando texto dos gatilhos e a grade
+  de dias do calendario do Financeiro.
+- Planos: reset do formulario zera os inputs hidden (periodo anterior nao
+  permanece apos salvar/cancelar); Confirmar desabilitado sem selecao;
+  aria-label nos dias; focus trap e retorno de foco ao gatilho.
+- Financeiro: erro de data foca o gatilho correto (nao o hidden);
+  placeholder "Selecionar data..." no Limpar/vazio; focus trap no picker.
+- Dashboard: focus trap nos 3 modais, retorno de foco ao dia do calendario,
+  type=button nos fechamentos, link/botoes de modal estilizados e acoes do
+  modal de exclusao dentro do conteudo com padding.
+- Inclui a entrega anterior: editar/excluir matricula (modal proprio + soft
+  delete + toast), modal de aula com contagem e "Abrir Planos de Aula",
+  componente compartilhado de data, perfil em 2 colunas e correcoes de
+  auditoria (ROTAS_MENU, aria-label, streak sem toISOString, refs mortas).
+
+Validado em Edge headless via CDP (E2E real): Planos, Dashboard e Financeiro
+com roteiro completo + smoke Perfil/Playlists, 0 falhas e 0 erros de console;
+node --check OK, 0 refs DOM quebradas, 0 IDs duplicados, CSS balanceado.</pre>
+    </div>
+  </section>
+
+  <footer>
+    Relatório gerado autonomamente para o projeto Sprint · módulo Professor · não contém dependências externas · use o botão "Imprimir / Salvar como PDF" para exportar.
+  </footer>
+
+</div>
+</body>
+</html>

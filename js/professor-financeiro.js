@@ -21,6 +21,8 @@
 // Seletores DOM
 // -------------------------------------------------------------------------
 
+import { registrarSeletorData, formatarISOparaBR } from './seletor-data.js';
+
 const btnSairTop = document.getElementById('btn-sair-top');
 const btnAbrirMenu = document.getElementById('btn-abrir-menu');
 const btnFecharMenu = document.getElementById('btn-fechar-menu');
@@ -41,6 +43,8 @@ const alunoInfo = document.getElementById('fin-aluno-info');
 const inputCompetencia = document.getElementById('fin-competencia');
 const inputValor = document.getElementById('fin-valor');
 const inputDataPagamento = document.getElementById('fin-data-pagamento');
+const btnDataPagamentoGatilho = document.getElementById('btn-data-pagamento-gatilho');
+const dataPagamentoTexto = document.getElementById('fin-data-pagamento-texto');
 const selectForma = document.getElementById('fin-forma');
 const inputArquivo = document.getElementById('fin-comprovante');
 const arquivoInfo = document.getElementById('fin-arquivo-info');
@@ -359,6 +363,25 @@ function selecionarMes(indice) {
   fecharSeletorMes();
 }
 
+// -------------------------------------------------------------------------
+// Seletor visual de data do pagamento (componente compartilhado)
+// -------------------------------------------------------------------------
+
+/** Sincroniza o texto do gatilho de data com o valor (AAAA-MM-DD) do input. */
+function atualizarGatilhoDataPagamento() {
+  if (!dataPagamentoTexto) return;
+  const valor = inputDataPagamento ? inputDataPagamento.value : '';
+  dataPagamentoTexto.textContent = formatarISOparaBR(valor) || 'Selecionar data...';
+}
+
+registrarSeletorData({
+  gatilho: btnDataPagamentoGatilho,
+  input: inputDataPagamento,
+  texto: dataPagamentoTexto,
+  rotulo: 'Data do pagamento',
+  placeholder: 'Selecionar data...',
+});
+
 function dataHojeISO() {
   const hoje = new Date();
   return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
@@ -475,6 +498,7 @@ const ROTAS_MENU = {
   dashboard: 'professor-dashboard.html',
   playlists: 'professor-playlists.html',
   planos: 'professor-planos.html',
+  financeiro: 'professor-financeiro.html',
   perfil: 'professor-perfil.html'
 };
 
@@ -745,6 +769,7 @@ function resetarFormulario(limparMensagens) {
   if (inputCompetencia) inputCompetencia.value = competenciaAtual();
   atualizarGatilhoCompetencia();
   if (inputDataPagamento) inputDataPagamento.value = dataHojeISO();
+  atualizarGatilhoDataPagamento();
   if (inputArquivo) inputArquivo.value = '';
 
   if (formTitulo) formTitulo.textContent = 'Registrar Pagamento';
@@ -785,6 +810,7 @@ function iniciarEdicao(idPagamento) {
     inputValor.value = valor > 0 ? valor.toFixed(2) : '';
   }
   if (inputDataPagamento) inputDataPagamento.value = pagamento.dataPagamento || dataHojeISO();
+  atualizarGatilhoDataPagamento();
   if (selectForma) selectForma.value = pagamento.formaPagamento || '';
   if (inputArquivo) inputArquivo.value = '';
 
@@ -840,7 +866,7 @@ async function salvarPagamento(event) {
     return;
   }
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(competencia)) {
-    mostrarErro('Informe um mês de referência válido.', inputCompetencia);
+    mostrarErro('Informe um mês de referência válido.', btnCompetenciaGatilho);
     return;
   }
   if (!Number.isFinite(valor) || valor <= 0) {
@@ -848,7 +874,7 @@ async function salvarPagamento(event) {
     return;
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dataPagamento)) {
-    mostrarErro('Informe a data do pagamento.', inputDataPagamento);
+    mostrarErro('Informe a data do pagamento.', btnDataPagamentoGatilho);
     return;
   }
   if (!formaPagamento || !Object.prototype.hasOwnProperty.call(FORMAS_PAGAMENTO, formaPagamento)) {

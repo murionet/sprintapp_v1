@@ -262,7 +262,7 @@
     <div class="spr-prof-dashboard__modal">
       <div class="spr-prof-dashboard__modal-cabecalho">
         <h2 class="spr-prof-dashboard__modal-titulo" id="modal-cad-titulo">Cadastrar Aluno</h2>
-        <button class="spr-prof-dashboard__modal-fechar" id="btn-fechar-cad-aluno" aria-label="Fechar">
+        <button type="button" class="spr-prof-dashboard__modal-fechar" id="btn-fechar-cad-aluno" aria-label="Fechar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -341,11 +341,40 @@
         </button>
       </div>
       <div class="spr-prof-dashboard__modal-conteudo">
+        <p class="spr-prof-dashboard__aula-contagem" id="modal-detalhe-aula-contagem" role="status"></p>
         <div class="spr-prof-dashboard__aula-lista" id="modal-detalhe-aula-conteudo" aria-live="polite">
           <!-- Blocos de plano preenchidos por JS -->
         </div>
         <div class="spr-prof-dashboard__modal-acoes">
-          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-modal-aula-fechar">Fechar</button>
+          <a href="professor-planos.html" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario">Abrir Planos de Aula</a>
+          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-modal-aula-fechar">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: confirmar exclusão de matrícula -->
+  <div class="spr-prof-dashboard__modal-backdrop spr-hidden" id="modal-confirmar-exclusao" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-exclusao-titulo">
+    <div class="spr-prof-dashboard__modal spr-modal-exclusao">
+      <div class="spr-prof-dashboard__modal-cabecalho">
+        <h2 class="spr-prof-dashboard__modal-titulo" id="modal-confirmar-exclusao-titulo">Excluir matrícula</h2>
+        <button type="button" class="spr-prof-dashboard__modal-fechar" id="btn-fechar-exclusao" aria-label="Fechar confirmação de exclusão">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="spr-prof-dashboard__modal-conteudo">
+        <p class="spr-exclusao-texto">
+          Tem certeza de que deseja <strong>excluir a matrícula</strong> de <strong id="exclusao-aluno-nome"></strong>?
+        </p>
+        <p class="spr-exclusao-aviso">
+          O aluno deixará de aparecer na sua lista e as aulas dele sairão do calendário. Esta ação não pode ser desfeita.
+        </p>
+        <div class="spr-prof-dashboard__modal-acoes">
+          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-cancelar-exclusao">Cancelar</button>
+          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--perigo" id="btn-confirmar-exclusao">Excluir matrícula</button>
         </div>
       </div>
     </div>

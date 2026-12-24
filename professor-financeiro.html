@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/animations.css" />
   <link rel="stylesheet" href="css/professor-dashboard.css" />
   <link rel="stylesheet" href="css/professor-financeiro.css" />
+  <link rel="stylesheet" href="css/seletor-data.css" />
 </head>
 <body class="spr-bg-base spr-prof-dashboard spr-prof-dashboard--v2 spr-fin-page">
 
@@ -202,8 +203,26 @@
                   </div>
 
                   <div class="spr-fin-grupo">
-                    <label class="spr-fin-label" for="fin-data-pagamento">Data do pagamento *</label>
-                    <input type="date" id="fin-data-pagamento" class="spr-prof-dashboard__modal-input" required />
+                    <span class="spr-fin-label" id="fin-data-pagamento-rotulo">Data do pagamento *</span>
+                    <input type="hidden" id="fin-data-pagamento" />
+                    <button
+                      type="button"
+                      class="spr-fin-competencia-gatilho"
+                      id="btn-data-pagamento-gatilho"
+                      aria-haspopup="dialog"
+                      aria-describedby="fin-data-pagamento-rotulo"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      <span class="spr-fin-competencia-texto" id="fin-data-pagamento-texto">Selecionar data...</span>
+                      <svg class="spr-fin-competencia-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
                   </div>
 
                   <div class="spr-fin-grupo">
@@ -227,6 +246,7 @@
                         id="fin-comprovante"
                         class="spr-fin-upload-input"
                         accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                        aria-label="Anexar comprovante (PDF, PNG ou JPG)"
                         aria-describedby="fin-comprovante-ajuda"
                       />
                       <div class="spr-fin-upload-face" aria-hidden="true">

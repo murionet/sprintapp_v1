@@ -1,0 +1,242 @@
+/* ==========================================================================
+   SPRINT — SELETOR VISUAL DE DATA (componente compartilhado)
+   Usado por professor-financeiro.html e disponível para as demais telas.
+   Tokens --pd-* definidos em .spr-prof-dashboard (professor-dashboard.css).
+   ========================================================================== */
+
+.sdp-oculto {
+  display: none !important;
+}
+
+/* Fundo/modal */
+.sdp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.sdp-modal {
+  width: 100%;
+  max-width: 340px;
+  background-color: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  box-shadow: var(--spr-shadow-lg);
+}
+
+.sdp-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 0;
+}
+
+.sdp-titulo {
+  color: var(--pd-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sdp-fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.sdp-fechar:hover {
+  background-color: var(--pd-surface-2);
+  color: var(--pd-text);
+}
+
+.sdp-fechar:focus-visible {
+  outline: 2px solid var(--pd-orange);
+  outline-offset: 2px;
+}
+
+/* Navegação de mês */
+.sdp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 0;
+}
+
+.sdp-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.sdp-nav-btn:hover {
+  background-color: var(--pd-surface-3);
+  border-color: var(--pd-border-strong);
+  color: var(--pd-text);
+}
+
+.sdp-nav-btn:focus-visible {
+  outline: 2px solid var(--pd-orange);
+  outline-offset: 2px;
+}
+
+.sdp-mes-ano {
+  color: var(--pd-text);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dias da semana */
+.sdp-semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 0 16px;
+  margin-top: 14px;
+}
+
+.sdp-semana span {
+  padding: 4px 0;
+  color: var(--pd-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Grade de dias */
+.sdp-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 0 16px 4px;
+}
+
+.sdp-dia {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  font-family: var(--spr-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast);
+}
+
+.sdp-dia:hover {
+  background-color: var(--pd-surface-2);
+  color: var(--pd-text);
+}
+
+.sdp-dia:focus-visible {
+  outline: none;
+  border-color: var(--pd-orange);
+  box-shadow: 0 0 0 2px rgba(255, 128, 0, 0.3);
+}
+
+.sdp-dia--vazio {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Hoje: borda sutil */
+.sdp-dia--hoje {
+  border-color: var(--pd-border-strong);
+  color: var(--pd-text);
+  font-weight: 700;
+}
+
+/* Data selecionada: destaque laranja */
+.sdp-dia--selecionado,
+.sdp-dia--selecionado:hover {
+  background-color: var(--pd-orange);
+  border-color: var(--pd-orange);
+  color: #0B0D10;
+  font-weight: 700;
+}
+
+/* Rodapé de ações */
+.sdp-rodape {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--pd-border);
+  margin-top: 8px;
+}
+
+.sdp-acao {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 8px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-family: var(--spr-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.sdp-acao:hover {
+  border-color: var(--pd-orange);
+  color: var(--pd-orange);
+}
+
+.sdp-acao:focus-visible {
+  outline: 2px solid var(--pd-orange);
+  outline-offset: 2px;
+}
+
+/* Movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .sdp-dia,
+  .sdp-nav-btn,
+  .sdp-acao,
+  .sdp-fechar {
+    transition-duration: 0.01ms;
+  }
+}

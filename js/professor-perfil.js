@@ -17,7 +17,6 @@
 
 const btnSair = document.getElementById('btn-sair-prof-perfil');
 const btnAbrirMenu = document.getElementById('btn-abrir-menu-perfil');
-const btnMenuSair = document.getElementById('btn-menu-sair-perfil');
 const sidebar = document.getElementById('sidebar-prof-perfil');
 const overlayMenu = document.getElementById('overlay-menu-perfil');
 
@@ -126,14 +125,6 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location.href = 'auth.html';
     });
   }
-  if (btnMenuSair) {
-    btnMenuSair.addEventListener('click', () => {
-      localStorage.removeItem('sprint_auth_dev');
-      localStorage.removeItem('sprint_usuario_dev');
-      window.location.href = 'auth.html';
-    });
-  }
-
   // --- Menu lateral (mobile) ---
   if (btnAbrirMenu && sidebar && overlayMenu) {
     btnAbrirMenu.addEventListener('click', () => {

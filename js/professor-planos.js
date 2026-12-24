@@ -17,7 +17,6 @@
 
 const btnSair = document.getElementById('btn-sair-prof-planos');
 const btnAbrirMenu = document.getElementById('btn-abrir-menu-planos');
-const btnMenuSair = document.getElementById('btn-menu-sair-planos');
 const sidebar = document.getElementById('sidebar-prof-planos');
 const overlayMenu = document.getElementById('overlay-menu-planos');
 
@@ -231,12 +230,14 @@ function formatarPeriodo(plano) {
 // -------------------------------------------------------------------------
 
 const NOMES_MESES_PERIODO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const REGEX_ISO_DIA = /^\d{4}-\d{2}-\d{2}$/;
+// Grupos de captura obrigatórios: isoParaBR lê m[3]/m[2]/m[1] (dia/mês/ano).
+const REGEX_ISO_DIA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 // Mês/ano exibidos no calendário e rascunho da seleção ({ inicio, fim } em ISO).
 let periodoMesRef = new Date().getMonth();
 let periodoAnoRef = new Date().getFullYear();
 let periodoRascunho = { inicio: null, fim: null };
+let elementoFocoPeriodo = null;
 
 function isoDeData(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -297,7 +298,7 @@ function renderizarCalendarioPeriodo() {
     celula.type = 'button';
     celula.className = 'spr-periodo-cal-dia';
     celula.textContent = String(dia);
-    celula.setAttribute('role', 'gridcell');
+    celula.setAttribute('aria-label', `${dia} de ${NOMES_MESES_PERIODO[periodoMesRef].toLowerCase()} de ${periodoAnoRef}`);
 
     if (iso === hojeISO) celula.classList.add('spr-periodo-cal-dia--hoje');
 
@@ -311,6 +312,9 @@ function renderizarCalendarioPeriodo() {
     celula.addEventListener('click', () => aoClicarDiaPeriodo(iso));
     periodoCalGrade.appendChild(celula);
   }
+
+  // Sem nenhum dia escolhido não há o que confirmar.
+  if (btnPeriodoConfirmar) btnPeriodoConfirmar.disabled = !periodoRascunho.inicio;
 }
 
 /** 1º clique = início; clique antes do início reinicia; 2º clique (≥ início) = fim. */
@@ -331,6 +335,9 @@ function aoClicarDiaPeriodo(iso) {
 
 function abrirSeletorPeriodo() {
   if (!modalSeletorPeriodo) return;
+  elementoFocoPeriodo = (document.activeElement && document.activeElement !== document.body)
+    ? document.activeElement
+    : btnPeriodoGatilho;
   periodoRascunho = {
     inicio: inputDataInicio && inputDataInicio.value ? inputDataInicio.value : null,
     fim: inputDataFim && inputDataFim.value ? inputDataFim.value : null,
@@ -341,11 +348,21 @@ function abrirSeletorPeriodo() {
   periodoMesRef = mes - 1;
   renderizarCalendarioPeriodo();
   modalSeletorPeriodo.classList.remove('spr-hidden');
-  if (btnPeriodoConfirmar) btnPeriodoConfirmar.focus();
+  if (btnPeriodoConfirmar && !btnPeriodoConfirmar.disabled) {
+    btnPeriodoConfirmar.focus();
+  } else {
+    const primeiroDia = periodoCalGrade ? periodoCalGrade.querySelector('.spr-periodo-cal-dia:not(.spr-periodo-cal-dia--vazio)') : null;
+    if (primeiroDia) primeiroDia.focus();
+  }
 }
 
 function fecharSeletorPeriodo() {
-  if (modalSeletorPeriodo) modalSeletorPeriodo.classList.add('spr-hidden');
+  if (!modalSeletorPeriodo || modalSeletorPeriodo.classList.contains('spr-hidden')) return;
+  modalSeletorPeriodo.classList.add('spr-hidden');
+  if (elementoFocoPeriodo && typeof elementoFocoPeriodo.focus === 'function' && document.contains(elementoFocoPeriodo)) {
+    elementoFocoPeriodo.focus();
+  }
+  elementoFocoPeriodo = null;
 }
 
 /** Confirma o rascunho (exige início); dia único grava dataFim = dataInicio. */
@@ -530,14 +547,6 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location.href = 'auth.html';
     });
   }
-  if (btnMenuSair) {
-    btnMenuSair.addEventListener('click', () => {
-      localStorage.removeItem('sprint_auth_dev');
-      localStorage.removeItem('sprint_usuario_dev');
-      window.location.href = 'auth.html';
-    });
-  }
-
   // --- Menu lateral (mobile) ---
   if (btnAbrirMenu && sidebar && overlayMenu) {
     btnAbrirMenu.addEventListener('click', () => {
@@ -608,6 +617,21 @@ document.addEventListener('DOMContentLoaded', () => {
     modalSeletorPeriodo.addEventListener('click', (e) => {
       if (e.target === modalSeletorPeriodo) fecharSeletorPeriodo();
     });
+    // Mantém o Tab circulando dentro do modal (focus trap simples).
+    modalSeletorPeriodo.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const focaveis = Array.from(modalSeletorPeriodo.querySelectorAll('button:not([disabled])'));
+      if (!focaveis.length) return;
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+      if (e.shiftKey && document.activeElement === primeiro) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault();
+        primeiro.focus();
+      }
+    });
   }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modalSeletorPeriodo && !modalSeletorPeriodo.classList.contains('spr-hidden')) {
@@ -642,6 +666,11 @@ document.addEventListener('DOMContentLoaded', () => {
     formPlano.addEventListener('input', () => { formularioSujo = true; });
     formPlano.addEventListener('reset', () => {
       formularioSujo = false;
+      // Inputs type="hidden" não são limpos por form.reset(); zera o período
+      // manualmente para o gatilho não ficar exibindo a seleção anterior.
+      if (inputDataInicio) inputDataInicio.value = '';
+      if (inputDataFim) inputDataFim.value = '';
+      periodoRascunho = { inicio: null, fim: null };
       atualizarTextoPeriodo();
     });
   }

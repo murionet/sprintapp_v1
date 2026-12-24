@@ -65,6 +65,14 @@ const modalDetalheAulaTitulo = document.getElementById('modal-detalhe-aula-titul
 const btnFecharModalAula = document.getElementById('btn-fechar-modal-aula');
 const modalDetalheAulaConteudo = document.getElementById('modal-detalhe-aula-conteudo');
 const btnModalAulaFechar = document.getElementById('btn-modal-aula-fechar');
+const modalDetalheAulaContagem = document.getElementById('modal-detalhe-aula-contagem');
+
+// Modal de confirmação de exclusão de matrícula
+const modalConfirmarExclusao = document.getElementById('modal-confirmar-exclusao');
+const exclusaoAlunoNome = document.getElementById('exclusao-aluno-nome');
+const btnFecharExclusao = document.getElementById('btn-fechar-exclusao');
+const btnCancelarExclusao = document.getElementById('btn-cancelar-exclusao');
+const btnConfirmarExclusao = document.getElementById('btn-confirmar-exclusao');
 
 // Menu itens
 const menuItens = document.querySelectorAll('.spr-prof-dashboard__menu-item');
@@ -371,18 +379,28 @@ function formatarPeriodoPlano(plano) {
   return 'Período não informado';
 }
 
+let elementoFocoModalAula = null;
+
 /**
  * Abre o modal de detalhe de aula com os planos do dia informado.
  * @param {number} dia
+ * @param {HTMLElement} [origem] Elemento que receberá o foco ao fechar (dia clicado).
  */
-function abrirModalAula(dia) {
+function abrirModalAula(dia, origem) {
   if (!modalDetalheAula || !modalDetalheAulaConteudo) return;
   const planos = obterPlanosDoDia(dia, mesAtual, anoAtual);
   if (!planos.length) return;
 
+  elementoFocoModalAula = origem || document.activeElement;
+
   const nomeMes = nomesMeses[mesAtual].toLowerCase();
   if (modalDetalheAulaTitulo) {
     modalDetalheAulaTitulo.textContent = `Aulas agendadas — ${dia} de ${nomeMes}`;
+  }
+  if (modalDetalheAulaContagem) {
+    modalDetalheAulaContagem.textContent = planos.length === 1
+      ? '1 plano de aula para este dia'
+      : `${planos.length} planos de aula para este dia`;
   }
 
   modalDetalheAulaConteudo.innerHTML = planos.map((plano) => {
@@ -417,10 +435,15 @@ function abrirModalAula(dia) {
 }
 
 /**
- * Fecha o modal de detalhe de aula.
+ * Fecha o modal de detalhe de aula e devolve o foco ao dia que o abriu.
  */
 function fecharModalAula() {
-  if (modalDetalheAula) modalDetalheAula.classList.add('spr-hidden');
+  if (!modalDetalheAula || modalDetalheAula.classList.contains('spr-hidden')) return;
+  modalDetalheAula.classList.add('spr-hidden');
+  if (elementoFocoModalAula && typeof elementoFocoModalAula.focus === 'function' && document.contains(elementoFocoModalAula)) {
+    elementoFocoModalAula.focus();
+  }
+  elementoFocoModalAula = null;
 }
 
 // -------------------------------------------------------------------------
@@ -486,19 +509,17 @@ function calcularMetricas(usuario) {
 function calcularStreak(progresso) {
   // Streak simplificado: dias consecutivos com aula concluída
   const datas = new Set();
+  // Chave de dia por componentes locais (evita toISOString, que converte p/ UTC)
+  const chaveDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   progresso.filter((p) => p.concluida).forEach((p) => {
     if (p.concluidoEm) {
-      const d = new Date(p.concluidoEm);
-      d.setHours(0, 0, 0, 0);
-      datas.add(d.toISOString().split('T')[0]);
+      datas.add(chaveDia(new Date(p.concluidoEm)));
     }
   });
 
   let streak = 0;
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const d = new Date(hoje);
-  while (datas.has(d.toISOString().split('T')[0])) {
+  const d = new Date();
+  while (datas.has(chaveDia(d))) {
     streak++;
     d.setDate(d.getDate() - 1);
   }
@@ -566,11 +587,11 @@ function renderCalendario() {
       // O dia continua operável por teclado via tabindex + Enter/Espaço + aria-label.
       elDia.setAttribute('tabindex', '0');
       elDia.title = 'Aula agendada — clique para ver detalhes';
-      elDia.addEventListener('click', () => abrirModalAula(dia));
+      elDia.addEventListener('click', () => abrirModalAula(dia, elDia));
       elDia.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          abrirModalAula(dia);
+          abrirModalAula(dia, elDia);
         }
       });
     }
@@ -681,6 +702,7 @@ function renderAlunos(usuario) {
       <div class="spr-prof-dashboard__aluno-acoes">
         <button type="button" class="spr-prof-dashboard__aluno-btn spr-prof-dashboard__aluno-btn--primario" data-acao="aulas">Aulas</button>
         <button type="button" class="spr-prof-dashboard__aluno-btn spr-prof-dashboard__aluno-btn--secundario" data-acao="progresso" aria-expanded="false">Progresso</button>
+        <button type="button" class="spr-prof-dashboard__aluno-btn spr-prof-dashboard__aluno-btn--perigo" data-acao="excluir" aria-label="Excluir matrícula de ${escaparHtml(nomeExibicao)}">Excluir</button>
       </div>
       <p class="spr-prof-dashboard__aluno-detalhe spr-hidden">${escaparHtml(detalhe)}</p>
     `;
@@ -702,6 +724,14 @@ function renderAlunos(usuario) {
         e.stopPropagation();
         const oculto = detalheProgresso.classList.toggle('spr-hidden');
         btnProgresso.setAttribute('aria-expanded', String(!oculto));
+      });
+    }
+
+    const btnExcluir = card.querySelector('[data-acao="excluir"]');
+    if (btnExcluir) {
+      btnExcluir.addEventListener('click', (e) => {
+        e.stopPropagation();
+        abrirModalExclusaoMatricula(alunoId, nomeExibicao);
       });
     }
 
@@ -802,10 +832,122 @@ function fecharModalCadastro() {
 }
 
 // -------------------------------------------------------------------------
+// Toast (feedback discreto de ações)
+// -------------------------------------------------------------------------
+
+let toastTimeout = null;
+
+function mostrarToast(mensagem, tipo) {
+  const existente = document.querySelector('.spr-toast');
+  if (existente) existente.remove();
+  const toast = document.createElement('div');
+  toast.className = `spr-toast spr-toast--${tipo === 'erro' ? 'erro' : 'sucesso'}`;
+  toast.setAttribute('role', 'status');
+  toast.textContent = mensagem;
+  document.body.appendChild(toast);
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.add('spr-toast--saindo');
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// -------------------------------------------------------------------------
+// Excluir matrícula (confirmação em modal próprio, não window.confirm)
+// -------------------------------------------------------------------------
+
+let matriculaParaExcluir = null;
+
+function abrirModalExclusaoMatricula(alunoId, nomeAluno) {
+  if (!modalConfirmarExclusao) return;
+  matriculaParaExcluir = alunoId;
+  if (exclusaoAlunoNome) exclusaoAlunoNome.textContent = nomeAluno;
+  modalConfirmarExclusao.classList.remove('spr-hidden');
+  if (btnConfirmarExclusao) btnConfirmarExclusao.focus();
+}
+
+function fecharModalExclusao() {
+  if (modalConfirmarExclusao) modalConfirmarExclusao.classList.add('spr-hidden');
+  matriculaParaExcluir = null;
+}
+
+/**
+ * Desativa o vínculo (matrícula) professor-aluno e os planos do aluno
+ * (soft delete: os registros permanecem com ativo=false), sincroniza
+ * lista, contadores e calendário a partir da fonte única de estado.
+ */
+function confirmarExclusaoMatricula() {
+  if (!matriculaParaExcluir) return;
+  const usuario = obterUsuarioLogado();
+  if (!usuario) return;
+  const nomeAluno = exclusaoAlunoNome ? exclusaoAlunoNome.textContent : 'aluno';
+
+  // 1. Desativa o vínculo professor-aluno (a "matrícula")
+  const vinculos = carregarVinculos();
+  const vinculo = vinculos.find(
+    (v) => v && v.professorId === usuario.uid && v.alunoId === matriculaParaExcluir && v.ativo
+  );
+  if (vinculo) {
+    vinculo.ativo = false;
+    salvarVinculos(vinculos);
+  }
+
+  // 2. Desativa os planos do aluno para calendário/listas deixarem de exibi-los
+  const planos = carregarPlanos();
+  let planosAlterados = false;
+  planos.forEach((plano) => {
+    if (plano && plano.professorId === usuario.uid && plano.alunoId === matriculaParaExcluir && plano.ativo !== false) {
+      plano.ativo = false;
+      planosAlterados = true;
+    }
+  });
+  if (planosAlterados) {
+    try {
+      localStorage.setItem(PLANOS_KEY, JSON.stringify(planos));
+    } catch (_) {
+      mostrarToast('Não foi possível atualizar os planos do aluno.', 'erro');
+    }
+  }
+
+  fecharModalExclusao();
+  renderMetricas(usuario);
+  renderAlunos(usuario);
+  renderCalendario();
+  mostrarToast(`Matrícula de ${nomeAluno} excluída.`, 'erro');
+}
+
+// -------------------------------------------------------------------------
+// Acessibilidade dos modais (focus trap simples)
+// -------------------------------------------------------------------------
+
+function ativarFocusTrap(modal) {
+  if (!modal) return;
+  modal.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const focaveis = Array.from(
+      modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])')
+    ).filter((el) => el.offsetParent !== null);
+    if (!focaveis.length) return;
+    const primeiro = focaveis[0];
+    const ultimo = focaveis[focaveis.length - 1];
+    if (e.shiftKey && document.activeElement === primeiro) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && document.activeElement === ultimo) {
+      e.preventDefault();
+      primeiro.focus();
+    }
+  });
+}
+
+// -------------------------------------------------------------------------
 // Inicialização
 // -------------------------------------------------------------------------
 
 document.addEventListener('DOMContentLoaded', () => {
+  ativarFocusTrap(modalBackdrop);
+  ativarFocusTrap(modalDetalheAula);
+  ativarFocusTrap(modalConfirmarExclusao);
   // --- Botão sair (único) ---
   if (btnSairTop) {
     btnSairTop.addEventListener('click', () => {
@@ -832,6 +974,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (modalDetalheAula && !modalDetalheAula.classList.contains('spr-hidden')) {
       fecharModalAula();
+    }
+    if (modalConfirmarExclusao && !modalConfirmarExclusao.classList.contains('spr-hidden')) {
+      fecharModalExclusao();
     }
     if (sidebar && sidebar.classList.contains('spr-prof-dashboard__sidebar--aberto')) {
       fecharMenu();
@@ -883,6 +1028,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modalDetalheAula) {
     modalDetalheAula.addEventListener('click', (e) => {
       if (e.target === modalDetalheAula) fecharModalAula();
+    });
+  }
+
+  // --- Modal exclusão de matrícula ---
+  if (btnFecharExclusao) btnFecharExclusao.addEventListener('click', fecharModalExclusao);
+  if (btnCancelarExclusao) btnCancelarExclusao.addEventListener('click', fecharModalExclusao);
+  if (btnConfirmarExclusao) btnConfirmarExclusao.addEventListener('click', confirmarExclusaoMatricula);
+  if (modalConfirmarExclusao) {
+    modalConfirmarExclusao.addEventListener('click', (e) => {
+      if (e.target === modalConfirmarExclusao) fecharModalExclusao();
     });
   }
 
@@ -975,11 +1130,17 @@ document.addEventListener('DOMContentLoaded', () => {
         salvarVinculos(vinculos);
       }
 
+      const eraEdicao = Boolean(alunoEmEdicao);
+
       fecharModalCadastro();
       renderCabecalho(usuario);
       renderMetricas(usuario);
       renderAlunos(usuario);
       renderCalendario();
+      mostrarToast(
+        eraEdicao ? `Dados de ${nome} atualizados.` : `Aluno ${nome} cadastrado.`,
+        'sucesso'
+      );
     });
   }
 
