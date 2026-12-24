@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **Sprint App** (1129 symbols, 2680 relationships, 74 execution flows).
+This project is indexed by GitNexus as **sprintapp_v1** (1141 symbols, 2690 relationships, 74 execution flows).
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
@@ -25,10 +25,10 @@ This project is indexed by GitNexus as **Sprint App** (1129 symbols, 2680 relati
 
 | Resource | Use for |
 | --- | --- |
-| `gitnexus://repo/Sprint App/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/Sprint App/clusters` | All functional areas |
-| `gitnexus://repo/Sprint App/processes` | All execution flows |
-| `gitnexus://repo/Sprint App/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/sprintapp_v1/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/sprintapp_v1/clusters` | All functional areas |
+| `gitnexus://repo/sprintapp_v1/processes` | All execution flows |
+| `gitnexus://repo/sprintapp_v1/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 

@@ -95,7 +95,7 @@
   <header class="topo">
     <div>
       <h1>Auditoria e Refinamento <span>— Telas do Professor</span></h1>
-      <p class="meta">Projeto <strong>Sprint</strong> · 24/12/2026 · 17:10 (UTC-03:00) · execução 100% autônoma · inclui rodada 2 (validação em navegador real via Edge headless/CDP)</p>
+      <p class="meta">Projeto <strong>Sprint</strong> · 24/12/2026 · 18:40 (UTC-03:00) · execução 100% autônoma · inclui rodada 2 (E2E real via Edge headless/CDP) e publicação no GitHub Pages</p>
       <p class="meta">Escopo: <strong>5 telas</strong> do módulo Professor + todos os CSS/JS vinculados · camada de dados: <strong>localStorage + IndexedDB</strong></p>
     </div>
     <button class="btn-print" onclick="window.print()">🖨 Imprimir / Salvar como PDF</button>
@@ -113,7 +113,7 @@
       <div class="kpi"><b>0</b><span>P0 / P1 restantes</span></div>
     </div>
     <p>A auditoria confirmou base sólida: layout v2 unificado nas 5 telas, IDs únicos, escape de HTML consistente, <strong>zero handlers mortos</strong>, <strong>zero links internos quebrados</strong> e <strong>zero <code>new Date("AAAA-MM-DD")</code></strong> cru em todo o projeto. As lacunas funcionais — inexistência de <strong>edição/exclusão de matrícula</strong>, ausência de <strong>seletor visual de data</strong> na "Data do pagamento" e ausência de <strong>toast</strong> — foram implementadas. O modal de aula do calendário, já funcional, foi refinado (contagem, ação real de navegação, hierarquia). Uma varredura cruzada de <code>getElementById</code> eliminou <strong>2 referências DOM mortas</strong>. Persistência <code>localStorage</code> (<code>sprint_*</code>) + <code>IndexedDB</code> (comprovantes) preservada integralmente.</p>
-    <p><strong>Rodada 2 (teste real em navegador via CDP):</strong> a reprodução confirmou os relatos e encontrou a mesma causa raiz em dois pontos — <strong>regex ISO sem grupos de captura</strong> (<code>/^\d{4}-\d{2}-\d{2}$/</code>) em <code>js/professor-planos.js</code> e <code>js/seletor-data.js</code>, usado com <code>m[3]/m[2]/m[1]</code>: os gatilhos exibiam <code>undefined/undefined/undefined</code> (truthy, nem caía no fallback) e o calendário do Financeiro abria em <code>undefined NaN</code>, sem dias clicáveis. Corrigido para <code>/^(\d{4})-(\d{2})-(\d{2})$/</code>. Também foi encontrado que <code>form.reset()</code> não limpa <code>input[type="hidden"]</code> em Planos (período antigo permanecia após salvar/cancelar) e que o erro de "data do pagamento" focava o input oculto. Todos os pontos foram corrigidos na causa raiz e revalidados no navegador. O working tree também contém <code>AGENTS.md</code>/<code>CLAUDE.md</code> pré-existentes, fora do escopo.</p>
+    <p><strong>Rodada 2 (teste real em navegador via CDP):</strong> a reprodução confirmou os relatos e encontrou a mesma causa raiz em dois pontos — <strong>regex ISO sem grupos de captura</strong> (<code>/^\d{4}-\d{2}-\d{2}$/</code>) em <code>js/professor-planos.js</code> e <code>js/seletor-data.js</code>, usado com <code>m[3]/m[2]/m[1]</code>: os gatilhos exibiam <code>undefined/undefined/undefined</code> (truthy, nem caía no fallback) e o calendário do Financeiro abria em <code>undefined NaN</code>, sem dias clicáveis. Corrigido para <code>/^(\d{4})-(\d{2})-(\d{2})$/</code>. Também foi encontrado que <code>form.reset()</code> não limpa <code>input[type="hidden"]</code> em Planos (período antigo permanecia após salvar/cancelar) e que o erro de "data do pagamento" focava o input oculto. Todos os pontos foram corrigidos na causa raiz e revalidados no navegador. A entrega foi commitada (<code>f3abf3c</code> e <code>c13f74b</code>) e publicada em <strong>https://murionet.github.io/sprintapp_v1/</strong>; o working tree foi organizado para publicação (README, docs, CI e <code>.gitignore</code>).</p>
   </section>
 
   <section>
@@ -261,7 +261,7 @@
         <tr><td>11</td><td>Avatar do perfil em <strong>CSS puro com iniciais</strong> (removido <code>ui-avatars.com</code>).</td><td>Elimina dependência externa (offline) e dá controle total do estilo; iniciais de <code>nomeSocial||nome</code> ao vivo.</td><td>Sem requisito de internet; identidade consistente.</td></tr>
         <tr><td>12</td><td>Soft delete <strong>não</strong> aplicado a playlists/pagamentos nesta entrega (mantêm <code>window.confirm</code>).</td><td>Fora dos itens prioritários do escopo; registrado como P2 pendente.</td><td>Pendência explícita no relatório.</td></tr>
         <tr><td>13</td><td><code>professor-home.html</code> fora de escopo.</td><td>Página de redirect (<code>meta refresh</code>) com layout/CSS próprios.</td><td>Evita retrabalho sobre código morto.</td></tr>
-        <tr><td>14</td><td><strong>Commits não realizados</strong> nesta fase; mudanças no working tree.</td><td>O pedido pede mensagem de commit "para eu revisar e aplicar depois".</td><td>Usuário revisa o diff e aplica.</td></tr>
+        <tr><td>14</td><td><strong>Commits e deploy realizados</strong> após revisão: <code>f3abf3c</code> (código), <code>c13f74b</code> (<code>.nojekyll</code>) e <code>main</code> publicada no GitHub Pages.</td><td>Pedido posterior do usuário para subir ao GitHub e disponibilizar a demo ao cliente.</td><td>Publicado em https://murionet.github.io/sprintapp_v1/.</td></tr>
         <tr><td>15</td><td><code>detect-changes</code> HIGH no Financeiro tratado como falso positivo <strong>após verificação por <code>git diff</code></strong>.</td><td>O índice reporta FTS indisponível e listou símbolos não alterados; o diff é a evidência confiável.</td><td>Nenhum risco real identificado.</td></tr>
         <tr><td>16</td><td><strong>Regex ISO corrigida na causa raiz</strong> (grupos de captura) em vez de apenas fallback nos pontos de exibição.</td><td><code>m[3]/m[2]/m[1]</code> eram <code>undefined</code> e viravam string truthy; o mesmo regex alimentava a abertura do calendário.</td><td>Correção única resolve gatilho, calendário e futuros consumidores.</td></tr>
         <tr><td>17</td><td>Reset de Planos <strong>zera explicitamente os hidden inputs</strong> no evento <code>reset</code>.</td><td>O algoritmo de reset do formulário ignora <code>input[type="hidden"]</code>; o listener só reexibia o valor antigo.</td><td>Após salvar/cancelar, o período volta a "Selecionar data ou período...".</td></tr>
@@ -310,39 +310,35 @@
         <li><strong>Dashboard:</strong> calendário Dezembro/2026 com dias de planos de dia único/intervalo (10,11,12,21,24,25), navegação de meses, clique e Enter, modal com título/contagem/blocos corretos para 1 e 2 planos, sem <code>undefined/NaN</code>, link "Abrir Planos de Aula", focus trap, fechamento por X/Backdrop/Esc com foco de volta ao dia; criar, editar (nome social refletido no card) e excluir matrícula com modal próprio, soft delete de vínculo+planos e toast.</li>
         <li><strong>Financeiro:</strong> data inicial <code>24/12/2026</code> (input <code>2026-12-24</code>), competência <code>Dezembro de 2026</code>; picker abre em Dezembro/2026 com 31 dias e hoje/selecionado marcados; nav para novembro (30 dias) e dia 20 → <code>20/11/2026</code>; reabre no mês selecionado; Hoje; Limpar → "Selecionar data..."; erro de data com foco em <code>btn-data-pagamento-gatilho</code> e sem persistir; salvar pagamento (<code>2026-12-15</code>, histórico e status do aluno sincronizados); editar sincroniza gatilho e salva <code>2026-12-16</code>; seletor de mês (12 itens) atualiza competência; cancelar restaura competência/data; excluir esvazia histórico.</li>
         <li><strong>Smoke:</strong> <code>professor-perfil.html</code> (avatar "JE", form) e <code>professor-playlists.html</code> (select com alunos, form) carregam sem erros de console.</li>
+        <li><strong>Produção (GitHub Pages):</strong> roteiro E2E completo executado contra <code>https://murionet.github.io/sprintapp_v1/</code> no Edge headless — <span class="ok"><strong>0 falhas e 0 erros de console</strong></span>; arquivos publicados com hash idêntico ao commit.</li>
       </ul>
       <p><strong>Limitação restante:</strong> o roteiro E2E cobre os fluxos funcionais e de teclado; não foram feitos testes visuais pixel-a-pixel nem em dispositivos móveis reais. <code>window.confirm</code> de playlists/pagamentos e demais modais fora do Dashboard/Planos/date picker permanecem como pendências registradas.</p>
       <h3>Riscos remanescentes</h3>
       <ul>
         <li>Arquivos compartilhados modificados: <code>professor-dashboard.css</code> e <code>professor-formularios.css</code> — apêndices com classes novas, sem colisão de seletores; risco fora das 5 telas <strong>baixo</strong> (<code>professor-home.html</code> não os carrega).</li>
-        <li><strong><code>detect-changes --scope all</code> (GitNexus, rodada 2): 11 arquivos, 22 símbolos, 8 fluxos afetados — Risk level HIGH</strong> reportado pelo índice (inclui <code>AGENTS.md</code>/<code>CLAUDE.md</code> pré-existentes e símbolos não alterados; FTS indisponível no ambiente). Sem commit; risco coberto por E2E real dos fluxos. As funções novas (<code>formatarISOparaBR</code>, <code>registrarSeletorData</code>, <code>isoParaBR</code> etc.) não constam no índice (<code>Target not found</code>/<code>UNKNOWN</code> de impacto), então o raio de alcance foi confirmado por busca textual + teste no navegador.</li>
+        <li><strong><code>detect-changes --scope all</code> (GitNexus, rodada 2): 11 arquivos, 22 símbolos, 8 fluxos afetados — Risk level HIGH</strong> reportado pelo índice (inclui <code>AGENTS.md</code>/<code>CLAUDE.md</code> pré-existentes e símbolos não alterados; FTS indisponível no ambiente). Coberto por E2E real dos fluxos e revalidado em produção (0 falhas). As funções novas (<code>formatarISOparaBR</code>, <code>registrarSeletorData</code>, <code>isoParaBR</code> etc.) não constam no índice (<code>Target not found</code>/<code>UNKNOWN</code> de impacto), então o raio de alcance foi confirmado por busca textual + teste no navegador.</li>
         <li>Focus trap/retorno de foco aplicados aos modais do Dashboard, seletor de período (Planos) e date picker; ainda ausentes nos modais de comprovante/mês (Financeiro) e player (Playlists).</li>
         <li><code>window.confirm</code> em exclusões de playlists/pagamentos — substituir pelo modal de confirmação implementado no Dashboard.</li>
         <li>Comprovantes sem blob no IndexedDB exibem botão ativo que falha ao clicar (checar existência do blob no histórico).</li>
       </ul>
-      <h3>Mensagem de commit sugerida (Conventional Commits)</h3>
-      <pre>fix(professor): corrige datas "undefined", reset de periodo e acessibilidade dos modais
+      <h3>Commits aplicados (Conventional Commits)</h3>
+      <pre>feat(professor): gestão de matrícula, modal de aula e correções de datas
 
-- Causa raiz dos "undefined/undefined/undefined": regex ISO sem grupos de
-  captura em js/seletor-data.js e js/professor-planos.js; corrigido para
-  /^(\d{4})-(\d{2})-(\d{2})$/, restaurando texto dos gatilhos e a grade
-  de dias do calendario do Financeiro.
-- Planos: reset do formulario zera os inputs hidden (periodo anterior nao
-  permanece apos salvar/cancelar); Confirmar desabilitado sem selecao;
-  aria-label nos dias; focus trap e retorno de foco ao gatilho.
-- Financeiro: erro de data foca o gatilho correto (nao o hidden);
-  placeholder "Selecionar data..." no Limpar/vazio; focus trap no picker.
-- Dashboard: focus trap nos 3 modais, retorno de foco ao dia do calendario,
-  type=button nos fechamentos, link/botoes de modal estilizados e acoes do
-  modal de exclusao dentro do conteudo com padding.
-- Inclui a entrega anterior: editar/excluir matricula (modal proprio + soft
-  delete + toast), modal de aula com contagem e "Abrir Planos de Aula",
-  componente compartilhado de data, perfil em 2 colunas e correcoes de
-  auditoria (ROTAS_MENU, aria-label, streak sem toISOString, refs mortas).
+intent(professor): corrigir funções quebradas nas telas do professor — calendário/modal de aula, seletor de período e data do pagamento
+intent(dashboard): permitir editar e excluir matrícula pelos cards com modal próprio de confirmação e toast
+decision(exclusao-matricula): soft delete (vinculo.ativo=false + planos do aluno ativo=false) em vez de apagar registros
+decision(seletor-data): componente compartilhado de data única no Financeiro; Planos mantém seletor de intervalo próprio
+decision(modais): focus trap e retorno de foco nos modais do Dashboard, seletor de período e date picker
+constraint(form-reset): form.reset() não limpa input[type="hidden"] — o reset do período em Planos zera os hidden inputs explicitamente
+learned(regex-iso): regex sem grupos de captura com m[3]/m[2]/m[1] gerava "undefined/undefined/undefined" (truthy) e bloqueava a grade de dias
+learned(validacao): fluxos validados em Edge headless via CDP (E2E real, 0 falhas) após reprodução dos bugs
 
-Validado em Edge headless via CDP (E2E real): Planos, Dashboard e Financeiro
-com roteiro completo + smoke Perfil/Playlists, 0 falhas e 0 erros de console;
-node --check OK, 0 refs DOM quebradas, 0 IDs duplicados, CSS balanceado.</pre>
+chore(pages): adiciona .nojekyll para deploy estático no GitHub Pages
+
+Validado em Edge headless via CDP (E2E real, local e em produção): Planos,
+Dashboard e Financeiro com roteiro completo + smoke Perfil/Playlists,
+0 falhas e 0 erros de console; node --check OK, 0 refs DOM quebradas,
+0 IDs duplicados, CSS balanceado.</pre>
     </div>
   </section>
 

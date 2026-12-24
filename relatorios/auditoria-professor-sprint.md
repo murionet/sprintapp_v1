@@ -1,8 +1,8 @@
 # Auditoria e Refinamento — Telas do Professor (Sprint)
 
-**Data/hora:** 24/12/2026 · 17:10 (UTC-03:00) — inclui rodada 2 (correções após teste em navegador real)
+**Data/hora:** 24/12/2026 · 18:40 (UTC-03:00) — inclui rodada 2 (correções após teste em navegador real) e publicação no GitHub Pages
 **Escopo:** 5 telas do módulo Professor (`professor-dashboard.html`, `professor-playlists.html`, `professor-planos.html`, `professor-financeiro.html`, `professor-perfil.html`) e todos os arquivos CSS/JS vinculados.
-**Modo:** execução 100% autônoma, sem perguntas; nenhuma operação destrutiva; sem `git push`. Validação real em Edge headless via CDP (servidor local + seed de `localStorage`).
+**Modo:** execução 100% autônoma; validação real em Edge headless via CDP (servidor local + seed de `localStorage`) e smoke em produção. **Entrega:** commits `f3abf3c` (código) e `c13f74b` (`.nojekyll`) na `main`; deploy em https://murionet.github.io/sprintapp_v1/.
 
 ---
 
@@ -13,7 +13,7 @@
 | Arquivos HTML lidos integralmente | 6 (5 telas + `professor-home.html` — identificada como redirect, fora de escopo) |
 | Arquivos JS lidos/auditados | 6 (`professor-dashboard.js`, `professor-playlists.js`, `professor-planos.js`, `professor-financeiro.js`, `professor-perfil.js`, `guard.js` + varredura em todo `js/*.js`) |
 | Arquivos CSS lidos/auditados | 5 (`variables`, `base`, `components`, `animations` + 4 específicos) |
-| Arquivos modificados (escopo da entrega) | 9 (working tree também tem `AGENTS.md`/`CLAUDE.md` pré-existentes, fora do escopo) |
+| Arquivos modificados (escopo da entrega) | 9 (mais `AGENTS.md`/`CLAUDE.md` atualizados na organização final do repositório) |
 | Arquivos criados (total da entrega) | 4 (`js/seletor-data.js`, `css/seletor-data.css`, `relatorios/auditoria-professor-sprint.html`, `relatorios/auditoria-professor-sprint.md`) |
 | Fluxos E2E em navegador real (Edge headless/CDP) | Roteiro completo em Planos, Dashboard e Financeiro + smoke em Perfil e Playlists — **0 falhas**, **0 erros de console** |
 
@@ -127,7 +127,7 @@
 | 11 | Avatar do perfil em **CSS puro com iniciais** (removido `ui-avatars.com`). | Elimina dependência externa (funciona offline) e dá controle total do estilo; iniciais de `nomeSocial||nome` atualizam ao vivo. | Sem requisito de internet; identidade visual consistente. |
 | 12 | Soft delete não aplicado a `sprint_playlists`/exclusões de playlists/pagamentos nesta entrega (mantêm `window.confirm`). | Fora dos itens de prioridade do escopo (que focam Dashboard/Financeiro/Planos); registrado como P2 pendente com recomendação. | Pendência explícita no relatório. |
 | 13 | `professor-home.html` **fora de escopo**. | Página de redirect (`meta refresh` → `dashboard.html`) com layout/CSS próprios; não é tela funcional. | Evita retrabalho sobre código morto. |
-| 14 | Commits **não realizados** nesta fase final; mudanças deixadas no working tree. | O pedido pede sugestão de commit "para eu revisar e aplicar depois". | Usuário revisa o diff e aplica a mensagem sugerida. |
+| 14 | **Commits e deploy realizados** após revisão: `f3abf3c` (código), `c13f74b` (`.nojekyll`) e `main` publicada no GitHub Pages. | Pedido posterior do usuário para subir ao GitHub e disponibilizar a demo ao cliente. | Código e documentação publicados em https://murionet.github.io/sprintapp_v1/. |
 | 15 | `detect-changes` GitNexus marcou HIGH no Financeiro — tratado como falso positivo **após verificação por `git diff`** (hunks restritos às mudanças; símbolos flagados intocados). | O índice reporta FTS indisponível e listou símbolos não alterados; a verificação por diff é a evidência confiável. | Nenhum risco real identificado. |
 | 16 | **Regex ISO corrigida na causa raiz** (grupos de captura) em vez de apenas adicionar fallback nos pontos de exibição. | `m[3]/m[2]/m[1]` eram `undefined` e viravam string truthy; o mesmo regex alimentava também a abertura do calendário e a validação de exibição. | Correção única resolve gatilho, calendário e qualquer consumidor futuro do regex. |
 | 17 | Reset de Planos **zera explicitamente os hidden inputs** no evento `reset`. | Por especificação, o algoritmo de reset do formulário ignora `input[type="hidden"]`; o listener apenas reexibia o valor antigo. | Após salvar ou cancelar, o período volta a "Selecionar data ou período...". |
@@ -170,41 +170,39 @@
 - **Dashboard:** calendário de Dezembro/2026 com dias de planos de dia único/intervalo marcados (10,11,12,21,24,25), navegação de meses, clique e teclado (Enter), modal com título/contagem/blocos corretos para 1 e 2 planos, ausência de `undefined/NaN`, link "Abrir Planos de Aula", focus trap, fechamento por X/Backdrop/Esc com retorno de foco ao dia; criação, edição (nome social refletido no card) e exclusão de matrícula com modal próprio, soft delete de vínculo+planos e toast.
 - **Financeiro:** data inicial `24/12/2026` (input `2026-12-24`), competência `Dezembro de 2026`; date picker abre em `Dezembro 2026` com 31 dias e hoje/selecionado marcados; navegação para novembro (30 dias) e seleção do dia 20 (`20/11/2026`); reabertura no mês selecionado; atalho Hoje; Limpar → "Selecionar data..."; erro de data exibido com foco em `btn-data-pagamento-gatilho` e sem persistir; salvar pagamento (`2026-12-15`, histórico e status do aluno sincronizado); editar pagamento sincroniza gatilho e salva nova data (`16/12`); seletor de mês (12 itens) atualiza competência; cancelar restaura competência/data; excluir pagamento esvazia histórico.
 - **Smoke:** `professor-perfil.html` (avatar "JE", form) e `professor-playlists.html` (select com alunos, form) carregam sem erros de console.
+- **Produção (GitHub Pages):** roteiro E2E completo executado contra https://murionet.github.io/sprintapp_v1/ no Edge headless — **0 falhas e 0 erros de console**; arquivos publicados com hash idêntico ao commit.
 
 **Limitação restante:** o roteiro E2E cobre os fluxos funcionais e de teclado; não foram feitos testes visuais pixel-a-pixel nem em dispositivos móveis reais (responsividade verificada por CSS/estrutura). `window.confirm` de playlists/pagamentos e demais modais fora do Dashboard/Planos/date picker permanecem como pendências registradas.
 
 **Riscos remanescentes:**
 - Arquivos compartilhados modificados: `css/professor-dashboard.css` (apêndice de toast/exclusão/botões — classes novas, sem colisão) e `css/professor-formularios.css` (carregado também por planos/perfil — classes novas `spr-perfil-*`/`spr-periodo-*`, sem afetar seletores existentes). Risco de impacto fora das 5 telas: **baixo** (nenhum seletor global alterado; `professor-home.html` não carrega esses arquivos).
-- **`detect-changes --scope all` (GitNexus, rodada 2): 11 arquivos, 22 símbolos, 8 fluxos afetados — Risk level HIGH** reportado pelo índice (inclui `AGENTS.md`/`CLAUDE.md` pré-existentes e símbolos não alterados; FTS indisponível no ambiente). Sem commit; risco coberto por E2E real dos fluxos. As funções novas (`formatarISOparaBR`, `registrarSeletorData`, `isoParaBR` etc.) não constam no índice (`Target not found`/`UNKNOWN` de impacto), então o raio de alcance foi confirmado por busca textual (poucos consumidores diretos) + teste no navegador.
+- **`detect-changes --scope all` (GitNexus, rodada 2): 11 arquivos, 22 símbolos, 8 fluxos afetados — Risk level HIGH** reportado pelo índice (inclui `AGENTS.md`/`CLAUDE.md` pré-existentes e símbolos não alterados; FTS indisponível no ambiente). Coberto por E2E real dos fluxos e revalidado em produção (0 falhas). As funções novas (`formatarISOparaBR`, `registrarSeletorData`, `isoParaBR` etc.) não constam no índice (`Target not found`/`UNKNOWN` de impacto), então o raio de alcance foi confirmado por busca textual (poucos consumidores diretos) + teste no navegador.
 - Focus trap/retorno de foco aplicados aos modais do Dashboard, seletor de período (Planos) e date picker; ainda ausentes nos modais de comprovante/mês (Financeiro) e player (Playlists).
 - `window.confirm` em exclusões de playlists/pagamentos — substituir pelo modal de confirmação (padrão já implementado no Dashboard).
 - Comprovantes sem blob no IndexedDB exibem botão ativo que falha ao clicar — checar existência do blob ao renderizar o histórico.
 
 **Próximos passos sugeridos:** estender focus trap/retorno de foco aos demais modais; modal de confirmação + toast em playlists/financeiro; absorver o modo intervalo dos Planos pelo componente `seletor-data`; contraste das bordas dashed (0.12→0.22); remover duplicata `.spr-prof-dashboard__modal-textarea`.
 
-**Mensagem de commit sugerida (Conventional Commits):**
+**Commits aplicados (Conventional Commits):**
 
 ```
-fix(professor): corrige datas "undefined", reset de periodo e acessibilidade dos modais
+feat(professor): gestão de matrícula, modal de aula e correções de datas
 
-- Causa raiz dos "undefined/undefined/undefined": regex ISO sem grupos de
-  captura em js/seletor-data.js e js/professor-planos.js; corrigido para
-  /^(\\d{4})-(\\d{2})-(\\d{2})$/, restaurando texto dos gatilhos e a grade
-  de dias do calendario do Financeiro.
-- Planos: reset do formulario zera os inputs hidden (periodo anterior nao
-  permanece apos salvar/cancelar); Confirmar desabilitado sem selecao;
-  aria-label nos dias; focus trap e retorno de foco ao gatilho.
-- Financeiro: erro de data foca o gatilho correto (nao o hidden);
-  placeholder "Selecionar data..." no Limpar/vazio; focus trap no picker.
-- Dashboard: focus trap nos 3 modais, retorno de foco ao dia do calendario,
-  type=button nos fechamentos, link/botoes de modal estilizados e acoes do
-  modal de exclusao dentro do conteudo com padding.
-- Inclui a entrega anterior: editar/excluir matricula (modal proprio + soft
-  delete + toast), modal de aula com contagem e "Abrir Planos de Aula",
-  componente compartilhado de data, perfil em 2 colunas e correcoes de
-  auditoria (ROTAS_MENU, aria-label, streak sem toISOString, refs mortas).
-
-Validado em Edge headless via CDP (E2E real): Planos, Dashboard e Financeiro
-com roteiro completo + smoke Perfil/Playlists, 0 falhas e 0 erros de console;
-node --check OK, 0 refs DOM quebradas, 0 IDs duplicados, CSS balanceado.
+intent(professor): corrigir funções quebradas nas telas do professor — calendário/modal de aula, seletor de período e data do pagamento
+intent(dashboard): permitir editar e excluir matrícula pelos cards com modal próprio de confirmação e toast
+decision(exclusao-matricula): soft delete (vinculo.ativo=false + planos do aluno ativo=false) em vez de apagar registros
+decision(seletor-data): componente compartilhado de data única no Financeiro; Planos mantém seletor de intervalo próprio
+decision(modais): focus trap e retorno de foco nos modais do Dashboard, seletor de período e date picker
+constraint(form-reset): form.reset() não limpa input[type="hidden"] — o reset do período em Planos zera os hidden inputs explicitamente
+learned(regex-iso): regex sem grupos de captura com m[3]/m[2]/m[1] gerava "undefined/undefined/undefined" (truthy) e bloqueava a grade de dias
+learned(validacao): fluxos validados em Edge headless via CDP (E2E real, 0 falhas) após reprodução dos bugs
 ```
+
+```
+chore(pages): adiciona .nojekyll para deploy estático no GitHub Pages
+```
+
+Validado em Edge headless via CDP (E2E real, local e em produção): Planos,
+Dashboard e Financeiro com roteiro completo + smoke Perfil/Playlists,
+0 falhas e 0 erros de console; node --check OK, 0 refs DOM quebradas,
+0 IDs duplicados, CSS balanceado.
