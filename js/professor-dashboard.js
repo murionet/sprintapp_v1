@@ -705,9 +705,11 @@ function renderAlunos(usuario) {
       });
     }
 
+    // Clicar no corpo do card abre o modal de edição do aluno.
+    // Os botões Aulas/Progresso têm stopPropagation (acima) e seguem com suas ações.
     card.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
-      window.location.href = destinoAula;
+      abrirModalEdicaoAluno(alunoId);
     });
 
     cardsAlunos.appendChild(card);
@@ -733,11 +735,58 @@ function fecharMenu() {
 }
 
 // -------------------------------------------------------------------------
-// Modal cadastro aluno
+// Modal cadastro aluno (criar + editar)
 // -------------------------------------------------------------------------
+
+// Modo do modal: null = criando um novo aluno; id do aluno = editando o existente.
+let alunoEmEdicao = null;
+
+function configurarModalCadastroAluno(modo) {
+  const titulo = document.getElementById('modal-cad-titulo');
+  const btnSalvar = document.getElementById('btn-modal-salvar-aluno');
+  const editar = modo === 'editar';
+  if (titulo) titulo.textContent = editar ? 'Editar Aluno' : 'Cadastrar Aluno';
+  if (btnSalvar) btnSalvar.textContent = editar ? 'Salvar Alterações' : 'Salvar Aluno';
+}
 
 function abrirModalCadastro() {
   if (!modalBackdrop) return;
+  alunoEmEdicao = null;
+  const form = document.getElementById('form-cadastro-aluno-modal');
+  if (form) form.reset();
+  configurarModalCadastroAluno('criar');
+  modalBackdrop.classList.remove('spr-hidden');
+  const campoNome = document.getElementById('modal-aluno-nome');
+  if (campoNome) campoNome.focus();
+}
+
+/**
+ * Abre o modal de cadastro no modo edição, pré-preenchido com os dados do aluno.
+ * @param {string} alunoId
+ */
+function abrirModalEdicaoAluno(alunoId) {
+  if (!modalBackdrop) return;
+  const aluno = carregarAlunos().find((a) => a && a.id === alunoId);
+  if (!aluno) return;
+
+  alunoEmEdicao = alunoId;
+  const form = document.getElementById('form-cadastro-aluno-modal');
+  if (form) form.reset();
+
+  const definir = (id, valor) => {
+    const el = document.getElementById(id);
+    if (el) el.value = valor == null ? '' : String(valor);
+  };
+  definir('modal-aluno-nome', aluno.nome);
+  definir('modal-aluno-email', aluno.email);
+  definir('modal-aluno-telefone', aluno.telefone);
+  definir('modal-aluno-sexo', aluno.sexo);
+  definir('modal-aluno-nome-social', aluno.nomeSocial);
+  definir('modal-aluno-aulas-semana', aluno.aulasSemana || 1);
+  definir('modal-aluno-vencimento', aluno.vencimento || 1);
+  definir('modal-aluno-valor', aluno.valorMensalidade != null ? aluno.valorMensalidade : '');
+
+  configurarModalCadastroAluno('editar');
   modalBackdrop.classList.remove('spr-hidden');
   const campoNome = document.getElementById('modal-aluno-nome');
   if (campoNome) campoNome.focus();
@@ -748,6 +797,8 @@ function fecharModalCadastro() {
   modalBackdrop.classList.add('spr-hidden');
   const form = document.getElementById('form-cadastro-aluno-modal');
   if (form) form.reset();
+  alunoEmEdicao = null;
+  configurarModalCadastroAluno('criar');
 }
 
 // -------------------------------------------------------------------------
@@ -868,38 +919,61 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const novoAluno = {
-        id: `aluno_${Date.now()}`,
-        nome,
-        email,
-        telefone,
-        sexo,
-        nomeSocial: nomeSocial || null,
-        aulasSemana,
-        vencimento,
-        valorMensalidade: valorMensalidade !== null && valorMensalidade > 0 ? Math.round(valorMensalidade * 100) / 100 : null,
-        professorId: usuario.uid,
-        criadoEm: new Date().toISOString(),
-        ativo: true
-      };
+      const valorFinal = valorMensalidade !== null && valorMensalidade > 0
+        ? Math.round(valorMensalidade * 100) / 100
+        : null;
 
       const alunos = carregarAlunos();
-      alunos.push(novoAluno);
-      salvarAlunos(alunos);
 
-      // Cria vínculo professor-aluno
-      const vinculos = carregarVinculos();
-      const vinculoId = `vinc_${Date.now()}`;
-      vinculos.push({
-        id: vinculoId,
-        alunoId: novoAluno.id,
-        professorId: usuario.uid,
-        modalidade: usuario.modalidade || 'ingles',
-        codigoConvite: null,
-        ativo: true,
-        criadoEm: new Date().toISOString()
-      });
-      salvarVinculos(vinculos);
+      if (alunoEmEdicao) {
+        // Editar: atualiza o registro existente (sem duplicar aluno, sem novo vínculo)
+        const idx = alunos.findIndex((a) => a && a.id === alunoEmEdicao);
+        if (idx === -1) {
+          alert('Aluno não encontrado. Recarregue a página e tente novamente.');
+          return;
+        }
+        alunos[idx].nome = nome;
+        alunos[idx].email = email;
+        alunos[idx].telefone = telefone;
+        alunos[idx].sexo = sexo;
+        alunos[idx].nomeSocial = nomeSocial || null;
+        alunos[idx].aulasSemana = aulasSemana;
+        alunos[idx].vencimento = vencimento;
+        alunos[idx].valorMensalidade = valorFinal;
+        salvarAlunos(alunos);
+      } else {
+        // Criar: novo aluno + vínculo professor-aluno (fluxo atual)
+        const novoAluno = {
+          id: `aluno_${Date.now()}`,
+          nome,
+          email,
+          telefone,
+          sexo,
+          nomeSocial: nomeSocial || null,
+          aulasSemana,
+          vencimento,
+          valorMensalidade: valorFinal,
+          professorId: usuario.uid,
+          criadoEm: new Date().toISOString(),
+          ativo: true
+        };
+        alunos.push(novoAluno);
+        salvarAlunos(alunos);
+
+        // Cria vínculo professor-aluno
+        const vinculos = carregarVinculos();
+        const vinculoId = `vinc_${Date.now()}`;
+        vinculos.push({
+          id: vinculoId,
+          alunoId: novoAluno.id,
+          professorId: usuario.uid,
+          modalidade: usuario.modalidade || 'ingles',
+          codigoConvite: null,
+          ativo: true,
+          criadoEm: new Date().toISOString()
+        });
+        salvarVinculos(vinculos);
+      }
 
       fecharModalCadastro();
       renderCabecalho(usuario);
