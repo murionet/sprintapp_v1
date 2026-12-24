@@ -249,7 +249,7 @@ body.spr-menu-aberto {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 8px 32px;
+  padding: 28px 32px 24px;
   background-color: rgba(11, 13, 16, 0.9);
   border-bottom: 1px solid var(--pd-border);
   backdrop-filter: blur(12px);
@@ -362,7 +362,7 @@ body.spr-menu-aberto {
    ------------------------------------------------------------------ */
 .spr-prof-dashboard--v2 .spr-prof-dashboard__conteudo {
   min-height: calc(100vh - 72px);
-  padding: 32px;
+  padding: 28px 32px 48px;
 }
 
 .spr-prof-dashboard__container {
@@ -672,6 +672,12 @@ body.spr-menu-aberto {
   letter-spacing: -0.01em;
 }
 
+/* Espaço consistente entre o título da seção e os cards/lista abaixo
+   (aplica só quando o título é filho direto da seção, ex.: "Planos Criados"). */
+.spr-prof-dashboard__secao > .spr-prof-dashboard__secao-titulo {
+  margin-bottom: 16px;
+}
+
 .spr-prof-dashboard__secao-icone {
   display: inline-flex;
   align-items: center;
@@ -727,8 +733,8 @@ body.spr-menu-aberto {
 
 .spr-prof-dashboard__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
 }
 
 .spr-prof-dashboard__cards--alunos {
@@ -1394,12 +1400,12 @@ body.spr-menu-aberto {
 @media (max-width: 1023px) {
   .spr-prof-dashboard--v2 .spr-prof-dashboard__conteudo,
   .spr-prof-dashboard:not(.spr-prof-dashboard--v2) .spr-prof-dashboard__conteudo {
-    padding: 24px 16px;
+    padding: 24px 16px 40px;
   }
 
   .spr-prof-dashboard__topbar {
     gap: 16px;
-    padding: 8px 16px;
+    padding: 20px 16px;
   }
 
   .spr-prof-dashboard__grade-topo {
@@ -1413,7 +1419,7 @@ body.spr-menu-aberto {
 
 @media (max-width: 640px) {
   .spr-prof-dashboard__topbar {
-    padding: 4px 16px;
+    padding: 20px 16px;
   }
 
   .spr-prof-dashboard__titulo {
