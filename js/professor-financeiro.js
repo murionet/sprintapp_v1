@@ -70,6 +70,17 @@ const btnFecharComprovante = document.getElementById('btn-fechar-comprovante');
 const btnFecharComprovante2 = document.getElementById('btn-modal-comprovante-fechar');
 const btnBaixarComprovante = document.getElementById('btn-baixar-comprovante');
 
+// Seletor de mês de referência (gatilho + modal)
+const btnCompetenciaGatilho = document.getElementById('btn-competencia-gatilho');
+const competenciaTexto = document.getElementById('fin-competencia-texto');
+const modalSeletorMes = document.getElementById('modal-seletor-mes');
+const btnFecharSeletorMes = document.getElementById('btn-fechar-seletor-mes');
+const seletorMesAno = document.getElementById('seletor-mes-ano');
+const seletorMesGrade = document.getElementById('seletor-mes-grade');
+const btnMesAnoAntes = document.getElementById('btn-mes-ano-antes');
+const btnMesAnoDepois = document.getElementById('btn-mes-ano-depois');
+const btnMesAtual = document.getElementById('btn-mes-atual');
+
 // -------------------------------------------------------------------------
 // Constantes e estado
 // -------------------------------------------------------------------------
@@ -281,6 +292,71 @@ function formatarTamanhoArquivo(bytes) {
 function competenciaAtual() {
   const hoje = new Date();
   return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+}
+
+// -------------------------------------------------------------------------
+// Seletor de mês de referência (gatilho + modal)
+// -------------------------------------------------------------------------
+
+const MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+let anoSeletorMes = new Date().getFullYear();
+
+/** Sincroniza o texto do botão-gatilho com o valor (YYYY-MM) do input oculto. */
+function atualizarGatilhoCompetencia() {
+  if (!competenciaTexto) return;
+  const valor = inputCompetencia ? inputCompetencia.value : '';
+  competenciaTexto.textContent = valor ? formatarCompetencia(valor) : 'Selecionar mês...';
+}
+
+/** Renderiza a grade 4x3 de meses, marcando o selecionado (laranja) e o atual (borda). */
+function renderizarGradeMeses() {
+  if (!seletorMesGrade || !seletorMesAno) return;
+  seletorMesAno.textContent = String(anoSeletorMes);
+  seletorMesGrade.innerHTML = '';
+
+  const valorAtual = inputCompetencia ? inputCompetencia.value : '';
+  const partes = /^(\d{4})-(\d{2})$/.exec(valorAtual);
+  const anoSel = partes ? Number(partes[1]) : null;
+  const mesSel = partes ? Number(partes[2]) : null;
+  const hoje = new Date();
+
+  MESES_ABREV.forEach((nome, indice) => {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'spr-fin-mes-item';
+    botao.textContent = nome;
+
+    const ehSelecionado = anoSeletorMes === anoSel && (indice + 1) === mesSel;
+    const ehMesAtual = anoSeletorMes === hoje.getFullYear() && indice === hoje.getMonth();
+    if (ehSelecionado) botao.classList.add('spr-fin-mes-item--selecionado');
+    if (ehMesAtual) botao.classList.add('spr-fin-mes-item--atual');
+    botao.setAttribute('aria-pressed', String(ehSelecionado));
+
+    botao.addEventListener('click', () => selecionarMes(indice));
+    seletorMesGrade.appendChild(botao);
+  });
+}
+
+function abrirSeletorMes() {
+  if (!modalSeletorMes) return;
+  const valor = inputCompetencia ? inputCompetencia.value : '';
+  const partes = /^(\d{4})/.exec(valor);
+  anoSeletorMes = partes ? Number(partes[1]) : new Date().getFullYear();
+  renderizarGradeMeses();
+  modalSeletorMes.classList.remove('spr-hidden');
+  if (btnMesAtual) btnMesAtual.focus();
+}
+
+function fecharSeletorMes() {
+  if (modalSeletorMes) modalSeletorMes.classList.add('spr-hidden');
+}
+
+/** Aplica o mês escolhido (YYYY-MM), sincroniza o gatilho e fecha o modal. */
+function selecionarMes(indice) {
+  if (!inputCompetencia) return;
+  inputCompetencia.value = `${anoSeletorMes}-${String(indice + 1).padStart(2, '0')}`;
+  atualizarGatilhoCompetencia();
+  fecharSeletorMes();
 }
 
 function dataHojeISO() {
@@ -667,6 +743,7 @@ function resetarFormulario(limparMensagens) {
 
   if (formFinanceiro) formFinanceiro.reset();
   if (inputCompetencia) inputCompetencia.value = competenciaAtual();
+  atualizarGatilhoCompetencia();
   if (inputDataPagamento) inputDataPagamento.value = dataHojeISO();
   if (inputArquivo) inputArquivo.value = '';
 
@@ -702,6 +779,7 @@ function iniciarEdicao(idPagamento) {
 
   if (selectAluno) selectAluno.value = pagamento.alunoId;
   if (inputCompetencia) inputCompetencia.value = pagamento.competencia || competenciaAtual();
+  atualizarGatilhoCompetencia();
   if (inputValor) {
     const valor = Number(pagamento.valor);
     inputValor.value = valor > 0 ? valor.toFixed(2) : '';
@@ -1070,10 +1148,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- Seletor de mês de referência ---
+  if (btnCompetenciaGatilho) btnCompetenciaGatilho.addEventListener('click', abrirSeletorMes);
+  if (btnFecharSeletorMes) btnFecharSeletorMes.addEventListener('click', fecharSeletorMes);
+  if (btnMesAnoAntes) btnMesAnoAntes.addEventListener('click', () => { anoSeletorMes--; renderizarGradeMeses(); });
+  if (btnMesAnoDepois) btnMesAnoDepois.addEventListener('click', () => { anoSeletorMes++; renderizarGradeMeses(); });
+  if (btnMesAtual) {
+    btnMesAtual.addEventListener('click', () => {
+      if (inputCompetencia) inputCompetencia.value = competenciaAtual();
+      atualizarGatilhoCompetencia();
+      fecharSeletorMes();
+    });
+  }
+  if (modalSeletorMes) {
+    modalSeletorMes.addEventListener('click', (evento) => {
+      if (evento.target === modalSeletorMes) fecharSeletorMes();
+    });
+  }
+
   document.addEventListener('keydown', (evento) => {
     if (evento.key !== 'Escape') return;
     if (modalComprovante && !modalComprovante.classList.contains('spr-hidden')) {
       fecharModalComprovante();
+    }
+    if (modalSeletorMes && !modalSeletorMes.classList.contains('spr-hidden')) {
+      fecharSeletorMes();
     }
     if (sidebar && sidebar.classList.contains('spr-prof-dashboard__sidebar--aberto')) {
       fecharMenu();

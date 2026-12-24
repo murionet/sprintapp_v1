@@ -165,8 +165,26 @@
                   </div>
 
                   <div class="spr-fin-grupo">
-                    <label class="spr-fin-label" for="fin-competencia">Mês de referência *</label>
-                    <input type="month" id="fin-competencia" class="spr-prof-dashboard__modal-input" required />
+                    <span class="spr-fin-label" id="fin-competencia-rotulo">Mês de referência *</span>
+                    <input type="hidden" id="fin-competencia" />
+                    <button
+                      type="button"
+                      class="spr-fin-competencia-gatilho"
+                      id="btn-competencia-gatilho"
+                      aria-haspopup="dialog"
+                      aria-describedby="fin-competencia-rotulo"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      <span class="spr-fin-competencia-texto" id="fin-competencia-texto">Selecionar mês...</span>
+                      <svg class="spr-fin-competencia-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
                   </div>
 
                   <div class="spr-fin-grupo">
@@ -346,6 +364,38 @@
         <div class="spr-prof-dashboard__modal-acoes">
           <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-modal-comprovante-fechar">Fechar</button>
           <a class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-baixar-comprovante" href="#" download>Baixar comprovante</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: seletor de mês de referência -->
+  <div class="spr-prof-dashboard__modal-backdrop spr-hidden" id="modal-seletor-mes" role="dialog" aria-modal="true" aria-labelledby="modal-seletor-mes-titulo">
+    <div class="spr-prof-dashboard__modal spr-fin-modal-mes">
+      <div class="spr-prof-dashboard__modal-cabecalho">
+        <h2 class="spr-prof-dashboard__modal-titulo" id="modal-seletor-mes-titulo">Mês de referência</h2>
+        <button type="button" class="spr-prof-dashboard__modal-fechar" id="btn-fechar-seletor-mes" aria-label="Fechar seletor de mês">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="spr-prof-dashboard__modal-conteudo">
+        <div class="spr-fin-mes-cabecalho">
+          <button type="button" class="spr-fin-mes-nav" id="btn-mes-ano-antes" aria-label="Ano anterior">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="spr-fin-mes-ano" id="seletor-mes-ano" aria-live="polite">2026</span>
+          <button type="button" class="spr-fin-mes-nav" id="btn-mes-ano-depois" aria-label="Próximo ano">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <div class="spr-fin-mes-grade" id="seletor-mes-grade" role="group" aria-label="Escolha o mês de referência">
+          <!-- 12 botões de mês, preenchidos por JS -->
+        </div>
+        <div class="spr-prof-dashboard__modal-acoes">
+          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-mes-atual">Mês atual</button>
         </div>
       </div>
     </div>

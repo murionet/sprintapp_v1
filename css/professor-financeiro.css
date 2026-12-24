@@ -789,3 +789,145 @@ a.spr-prof-dashboard__modal-btn {
     transition-duration: 0.01ms;
   }
 }
+
+/* ------------------------------------------------------------------
+   9. Seletor de mês de referência (gatilho + modal)
+   ------------------------------------------------------------------ */
+
+.spr-fin-competencia-gatilho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  background-color: var(--pd-bg);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-family: var(--spr-font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--spr-ease-fast),
+    box-shadow 150ms var(--spr-ease-fast);
+}
+
+.spr-fin-competencia-gatilho:hover {
+  border-color: var(--pd-border-strong);
+}
+
+.spr-fin-competencia-gatilho:focus-visible {
+  outline: none;
+  border-color: var(--pd-orange);
+  box-shadow: 0 0 0 3px rgba(255, 128, 0, 0.15);
+}
+
+.spr-fin-competencia-gatilho > svg:first-child {
+  flex-shrink: 0;
+  color: var(--pd-orange);
+}
+
+.spr-fin-competencia-texto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spr-fin-competencia-chevron {
+  flex-shrink: 0;
+  color: var(--pd-text-2);
+}
+
+.spr-fin-modal-mes {
+  width: 100%;
+  max-width: 360px;
+}
+
+.spr-fin-mes-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.spr-fin-mes-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-fin-mes-nav:hover {
+  background-color: var(--pd-surface-3);
+  border-color: var(--pd-border-strong);
+  color: var(--pd-text);
+}
+
+.spr-fin-mes-ano {
+  color: var(--pd-text);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.spr-fin-mes-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.spr-fin-mes-item {
+  min-height: 44px;
+  padding: 8px 4px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  font-family: var(--spr-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-fin-mes-item:hover {
+  border-color: var(--pd-border-strong);
+  color: var(--pd-text);
+}
+
+.spr-fin-mes-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 128, 0, 0.3);
+}
+
+/* Mês atual: borda sutil (não pisa no laranja do selecionado) */
+.spr-fin-mes-item--atual {
+  border-color: var(--pd-border-strong);
+}
+
+/* Mês selecionado: destaque laranja */
+.spr-fin-mes-item--selecionado,
+.spr-fin-mes-item--selecionado:hover {
+  background-color: var(--pd-orange);
+  border-color: var(--pd-orange);
+  color: #0B0D10;
+}
