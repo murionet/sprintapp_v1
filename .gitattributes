@@ -1,0 +1,15 @@
+# Normaliza finais de linha para LF no repositório e no working tree
+* text=auto eol=lf
+
+# Arquivos binários
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
