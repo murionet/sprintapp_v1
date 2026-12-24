@@ -34,3 +34,7 @@ Thumbs.db
 # Logs
 logs/
 *.log
+
+# Ferramentas locais / agentes (não fazem parte da aplicação)
+.gitnexus/
+.superpowers/
