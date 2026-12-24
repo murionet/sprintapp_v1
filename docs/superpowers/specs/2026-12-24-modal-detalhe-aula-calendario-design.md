@@ -70,3 +70,20 @@ plano.
   criar apenas o necessário para a lista de blocos de plano, sem inline).
 - Verificação: `impact` antes de editar, `detect-changes` antes de commitar,
   teste manual no navegador (sem browser tool no ambiente → usuário valida).
+
+## Notas de execução (pós-revisão da branch)
+
+- **Desvio registrado (revisor I-1):** o non-goal "não refatorar `obterDiasComAula`"
+  foi violado por necessidade. A UI de planos grava apenas `periodoInicio`/`periodoFim`
+  (nunca `data`), então o código antigo (`!plano.data → return`) nunca marcava nenhum
+  plano no calendário. Migrar `obterDiasComAula` para `diasDoPlanoNoMes` foi **pré-
+  condição** para a feature funcionar (dias clicáveis). O revisor independente confirmou
+  que a mudança é correta e necessária. Efeito colateral aceito: regex de data agora
+  estrito (zero à esquerda), irrelevante para `input type="date"`.
+- **Fix ARIA (revisor I-2):** dias com aula mantêm `role="gridcell"` (não viram
+  `role="button"`), pois filho `button` dentro de `role="grid"` sem `role="row"` é ARIA
+  inválido. Operabilidade por teclado preservada via `tabindex="0"` + Enter/Espaço +
+  `aria-label` + `:focus-visible`.
+- **Minors adiados (ledger):** M-1 foco não restaurado ao fechar modal; M-2 `aria-live`
+  inócuo em container oculto; M-3 `carregarAlunos()` sem guarda `Array.isArray`;
+  M-4 sem focus trap no modal. Todos consistentes com padrões pré-existentes do projeto.

@@ -561,7 +561,9 @@ function renderCalendario() {
     if (temAula) {
       elDia.classList.add('spr-prof-dashboard__calendario-dia--aula');
       elDia.classList.add('spr-prof-dashboard__calendario-dia--clicavel');
-      elDia.setAttribute('role', 'button');
+      // Mantém role="gridcell" (setado acima) — não sobrescreve para "button",
+      // pois filho inválido dentro de role="grid" quebra leitores de tela.
+      // O dia continua operável por teclado via tabindex + Enter/Espaço + aria-label.
       elDia.setAttribute('tabindex', '0');
       elDia.title = 'Aula agendada — clique para ver detalhes';
       elDia.addEventListener('click', () => abrirModalAula(dia));
