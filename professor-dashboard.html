@@ -328,6 +328,29 @@
     </div>
   </div>
 
+  <!-- Modal: Detalhe das aulas agendadas no dia -->
+  <div class="spr-prof-dashboard__modal-backdrop spr-hidden" id="modal-detalhe-aula" role="dialog" aria-modal="true" aria-labelledby="modal-detalhe-aula-titulo">
+    <div class="spr-prof-dashboard__modal">
+      <div class="spr-prof-dashboard__modal-cabecalho">
+        <h2 class="spr-prof-dashboard__modal-titulo" id="modal-detalhe-aula-titulo">Aulas agendadas</h2>
+        <button type="button" class="spr-prof-dashboard__modal-fechar" id="btn-fechar-modal-aula" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="spr-prof-dashboard__modal-conteudo">
+        <div class="spr-prof-dashboard__aula-lista" id="modal-detalhe-aula-conteudo" aria-live="polite">
+          <!-- Blocos de plano preenchidos por JS -->
+        </div>
+        <div class="spr-prof-dashboard__modal-acoes">
+          <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-modal-aula-fechar">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Guard: exige role professor -->
   <script type="module">
     import { iniciarGuarda } from './js/guard.js';
