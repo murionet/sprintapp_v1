@@ -1,0 +1,33 @@
+name: Validação estática
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    name: Sintaxe JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar módulos JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          arquivos=(js/*.js js/config/*.js js/services/*.js)
+          for arquivo in "${arquivos[@]}"; do
+            node --input-type=module --check < "$arquivo"
+          done
+          echo "Sintaxe validada em ${#arquivos[@]} arquivos."
