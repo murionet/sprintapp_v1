@@ -1230,6 +1230,56 @@ body.spr-menu-aberto {
   color: var(--pd-orange);
 }
 
+/* ------------------------------------------------------------------
+   Modal de detalhe de aula (calendário) e dia clicável
+   ------------------------------------------------------------------ */
+.spr-prof-dashboard__calendario-dia--clicavel {
+  cursor: pointer;
+}
+
+.spr-prof-dashboard__calendario-dia--clicavel:focus-visible {
+  outline: 2px solid var(--pd-orange);
+  outline-offset: 2px;
+}
+
+.spr-prof-dashboard__aula-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spr-prof-dashboard__aula-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+
+.spr-prof-dashboard__aula-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spr-prof-dashboard__aula-rotulo {
+  color: var(--pd-text-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.spr-prof-dashboard__aula-valor {
+  color: var(--pd-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
 .spr-prof-dashboard__btn-principal {
   min-height: 48px;
   display: inline-flex;
