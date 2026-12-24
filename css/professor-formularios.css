@@ -273,3 +273,234 @@
 .spr-btn--bloco {
   width: 100%;
 }
+
+/* ------------------------------------------------------------------
+   Seletor de período do plano (campo-gatilho + calendário modal)
+   ------------------------------------------------------------------ */
+
+.spr-periodo-campo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 6px 4px 12px;
+  background-color: var(--pd-bg);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  transition:
+    border-color 150ms var(--spr-ease-fast),
+    box-shadow 150ms var(--spr-ease-fast);
+}
+
+.spr-periodo-campo:focus-within {
+  border-color: var(--pd-orange);
+  box-shadow: 0 0 0 3px rgba(255, 128, 0, 0.15);
+}
+
+.spr-periodo-gatilho {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  background: transparent;
+  border: none;
+  color: var(--pd-text);
+  font-family: var(--spr-font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spr-periodo-gatilho > svg {
+  flex-shrink: 0;
+  color: var(--pd-orange);
+}
+
+.spr-periodo-texto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spr-periodo-texto--vazio {
+  color: var(--pd-text-2);
+}
+
+.spr-periodo-limpar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--pd-text-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-periodo-limpar:hover {
+  background-color: var(--pd-surface-2);
+  color: var(--pd-text);
+}
+
+.spr-periodo-modal {
+  width: 100%;
+  max-width: 360px;
+}
+
+.spr-periodo-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.spr-periodo-atalho {
+  padding: 6px 12px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 999px;
+  color: var(--pd-text-2);
+  font-family: var(--spr-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-periodo-atalho:hover {
+  border-color: var(--pd-orange);
+  color: var(--pd-orange);
+}
+
+.spr-periodo-cal-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.spr-periodo-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-periodo-cal-nav:hover {
+  background-color: var(--pd-surface-3);
+  border-color: var(--pd-border-strong);
+  color: var(--pd-text);
+}
+
+.spr-periodo-cal-mes {
+  color: var(--pd-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.spr-periodo-cal-semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.spr-periodo-cal-semana span {
+  padding: 4px 0;
+  color: var(--pd-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.spr-periodo-cal-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.spr-periodo-cal-dia {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--pd-text-2);
+  font-family: var(--spr-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast);
+}
+
+.spr-periodo-cal-dia:hover {
+  background-color: var(--pd-surface-2);
+  color: var(--pd-text);
+}
+
+.spr-periodo-cal-dia:focus-visible {
+  outline: none;
+  border-color: var(--pd-orange);
+  box-shadow: 0 0 0 2px rgba(255, 128, 0, 0.3);
+}
+
+.spr-periodo-cal-dia--vazio {
+  cursor: default;
+  pointer-events: none;
+}
+
+.spr-periodo-cal-dia--hoje {
+  border-color: var(--pd-border-strong);
+  color: var(--pd-text);
+  font-weight: 700;
+}
+
+/* Meio do intervalo: laranja translúcido */
+.spr-periodo-cal-dia--intervalo {
+  background-color: rgba(255, 128, 0, 0.16);
+  color: var(--pd-text);
+}
+
+/* Extremos (início/fim): laranja sólido */
+.spr-periodo-cal-dia--selecionado,
+.spr-periodo-cal-dia--selecionado:hover {
+  background-color: var(--pd-orange);
+  border-color: var(--pd-orange);
+  color: #0B0D10;
+  font-weight: 700;
+}

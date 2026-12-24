@@ -36,10 +36,23 @@ const feedbackErroTexto = document.getElementById('feedback-plano-erro-texto');
 const selectLoading = document.getElementById('select-plano-loading');
 const selectVazio = document.getElementById('select-plano-vazio');
 
-// Validação de intervalo de datas (F10)
-const erroIntervalo = document.getElementById('erro-intervalo-datas');
+// Seletor de período do plano (inputs ocultos + campo-gatilho + calendário modal)
 const inputDataInicio = document.getElementById('plano-data-inicio');
 const inputDataFim = document.getElementById('plano-data-fim');
+const btnPeriodoGatilho = document.getElementById('btn-periodo-gatilho');
+const periodoTexto = document.getElementById('periodo-texto');
+const btnPeriodoLimpar = document.getElementById('btn-periodo-limpar');
+const modalSeletorPeriodo = document.getElementById('modal-seletor-periodo');
+const btnFecharSeletorPeriodo = document.getElementById('btn-fechar-seletor-periodo');
+const btnPeriodoCancelar = document.getElementById('btn-periodo-cancelar');
+const btnPeriodoConfirmar = document.getElementById('btn-periodo-confirmar');
+const periodoCalMes = document.getElementById('periodo-cal-mes');
+const periodoCalGrade = document.getElementById('periodo-cal-grade');
+const btnPeriodoMesAntes = document.getElementById('btn-periodo-mes-antes');
+const btnPeriodoMesDepois = document.getElementById('btn-periodo-mes-depois');
+const btnPeriodoHoje = document.getElementById('btn-periodo-hoje');
+const btnPeriodoAmanha = document.getElementById('btn-periodo-amanha');
+const btnPeriodoSemana = document.getElementById('btn-periodo-semana');
 
 // -------------------------------------------------------------------------
 // localStorage
@@ -211,6 +224,150 @@ function formatarPeriodo(plano) {
   if (unica) return unica;
 
   return 'Período não informado';
+}
+
+// -------------------------------------------------------------------------
+// Seletor de período do plano (calendário modal)
+// -------------------------------------------------------------------------
+
+const NOMES_MESES_PERIODO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const REGEX_ISO_DIA = /^\d{4}-\d{2}-\d{2}$/;
+
+// Mês/ano exibidos no calendário e rascunho da seleção ({ inicio, fim } em ISO).
+let periodoMesRef = new Date().getMonth();
+let periodoAnoRef = new Date().getFullYear();
+let periodoRascunho = { inicio: null, fim: null };
+
+function isoDeData(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function isoParaBR(iso) {
+  const m = REGEX_ISO_DIA.exec(String(iso || ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : null;
+}
+
+/** Sincroniza o texto do campo-gatilho e a visibilidade do botão "×". */
+function atualizarTextoPeriodo() {
+  if (!periodoTexto) return;
+  const brInicio = isoParaBR(inputDataInicio ? inputDataInicio.value : '');
+  const brFim = isoParaBR(inputDataFim ? inputDataFim.value : '');
+
+  if (!brInicio) {
+    periodoTexto.textContent = 'Selecionar data ou período...';
+    periodoTexto.classList.add('spr-periodo-texto--vazio');
+    if (btnPeriodoLimpar) btnPeriodoLimpar.classList.add('spr-hidden');
+    return;
+  }
+  periodoTexto.classList.remove('spr-periodo-texto--vazio');
+  if (btnPeriodoLimpar) btnPeriodoLimpar.classList.remove('spr-hidden');
+  periodoTexto.textContent = (brFim && brFim !== brInicio) ? `${brInicio} a ${brFim}` : brInicio;
+}
+
+/** Marca o input oculto e avisa o formulário (estado sujo) + sincroniza o gatilho. */
+function gravarPeriodo(inicioISO, fimISO) {
+  if (inputDataInicio) inputDataInicio.value = inicioISO || '';
+  if (inputDataFim) inputDataFim.value = fimISO || inicioISO || '';
+  if (inputDataInicio) inputDataInicio.dispatchEvent(new Event('input', { bubbles: true }));
+  atualizarTextoPeriodo();
+}
+
+/** Renderiza a grade do mês de referência (hoje + rascunho destacados). */
+function renderizarCalendarioPeriodo() {
+  if (!periodoCalGrade || !periodoCalMes) return;
+  periodoCalMes.textContent = `${NOMES_MESES_PERIODO[periodoMesRef]} ${periodoAnoRef}`;
+  periodoCalGrade.innerHTML = '';
+
+  const primeiroDia = new Date(periodoAnoRef, periodoMesRef, 1).getDay();
+  const diasNoMes = new Date(periodoAnoRef, periodoMesRef + 1, 0).getDate();
+  const hojeISO = isoDeData(new Date());
+  const { inicio } = periodoRascunho;
+  const fim = periodoRascunho.fim || periodoRascunho.inicio;
+
+  for (let i = 0; i < primeiroDia; i++) {
+    const vazio = document.createElement('div');
+    vazio.className = 'spr-periodo-cal-dia spr-periodo-cal-dia--vazio';
+    vazio.setAttribute('aria-hidden', 'true');
+    periodoCalGrade.appendChild(vazio);
+  }
+
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    const iso = `${periodoAnoRef}-${String(periodoMesRef + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    const celula = document.createElement('button');
+    celula.type = 'button';
+    celula.className = 'spr-periodo-cal-dia';
+    celula.textContent = String(dia);
+    celula.setAttribute('role', 'gridcell');
+
+    if (iso === hojeISO) celula.classList.add('spr-periodo-cal-dia--hoje');
+
+    if (inicio && fim) {
+      if (iso === inicio || iso === fim) celula.classList.add('spr-periodo-cal-dia--selecionado');
+      else if (iso > inicio && iso < fim) celula.classList.add('spr-periodo-cal-dia--intervalo');
+    } else if (inicio && iso === inicio) {
+      celula.classList.add('spr-periodo-cal-dia--selecionado');
+    }
+
+    celula.addEventListener('click', () => aoClicarDiaPeriodo(iso));
+    periodoCalGrade.appendChild(celula);
+  }
+}
+
+/** 1º clique = início; clique antes do início reinicia; 2º clique (≥ início) = fim. */
+function aoClicarDiaPeriodo(iso) {
+  const { inicio } = periodoRascunho;
+  if (!inicio || iso < inicio) {
+    periodoRascunho = { inicio: iso, fim: null };
+  } else {
+    periodoRascunho = { inicio, fim: iso };
+  }
+  const [ano, mes] = iso.split('-').map(Number);
+  if (ano !== periodoAnoRef || mes - 1 !== periodoMesRef) {
+    periodoAnoRef = ano;
+    periodoMesRef = mes - 1;
+  }
+  renderizarCalendarioPeriodo();
+}
+
+function abrirSeletorPeriodo() {
+  if (!modalSeletorPeriodo) return;
+  periodoRascunho = {
+    inicio: inputDataInicio && inputDataInicio.value ? inputDataInicio.value : null,
+    fim: inputDataFim && inputDataFim.value ? inputDataFim.value : null,
+  };
+  const base = periodoRascunho.inicio || isoDeData(new Date());
+  const [ano, mes] = base.split('-').map(Number);
+  periodoAnoRef = ano;
+  periodoMesRef = mes - 1;
+  renderizarCalendarioPeriodo();
+  modalSeletorPeriodo.classList.remove('spr-hidden');
+  if (btnPeriodoConfirmar) btnPeriodoConfirmar.focus();
+}
+
+function fecharSeletorPeriodo() {
+  if (modalSeletorPeriodo) modalSeletorPeriodo.classList.add('spr-hidden');
+}
+
+/** Confirma o rascunho (exige início); dia único grava dataFim = dataInicio. */
+function confirmarPeriodo() {
+  if (!periodoRascunho.inicio) return;
+  gravarPeriodo(periodoRascunho.inicio, periodoRascunho.fim || periodoRascunho.inicio);
+  fecharSeletorPeriodo();
+}
+
+/** Limpa a seleção confirmada e o rascunho. */
+function limparPeriodo() {
+  periodoRascunho = { inicio: null, fim: null };
+  gravarPeriodo('', '');
+}
+
+/** Atalho rápido: define dia único ou intervalo e re-renderiza. */
+function definirPeriodoRapido(inicioISO, fimISO) {
+  periodoRascunho = { inicio: inicioISO, fim: fimISO || inicioISO };
+  const [ano, mes] = inicioISO.split('-').map(Number);
+  periodoAnoRef = ano;
+  periodoMesRef = mes - 1;
+  renderizarCalendarioPeriodo();
 }
 
 // -------------------------------------------------------------------------
@@ -407,25 +564,58 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // --- Validação de intervalo de datas em tempo real (F10) ---
-  if (inputDataInicio && inputDataFim && erroIntervalo) {
-    const atualizarIntervalo = () => {
-      const inicio = inputDataInicio.value;
-      const fim = inputDataFim.value;
-      if (inicio) inputDataFim.min = inicio;
-      if (fim) inputDataInicio.max = fim;
-      if (inicio && fim && fim < inicio) {
-        erroIntervalo.classList.remove('spr-hidden');
-        inputDataFim.classList.add('spr-erro');
-      } else {
-        erroIntervalo.classList.add('spr-hidden');
-        inputDataFim.classList.remove('spr-erro');
-      }
-    };
-    inputDataInicio.addEventListener('change', atualizarIntervalo);
-    inputDataFim.addEventListener('change', atualizarIntervalo);
-    atualizarIntervalo();
+  // --- Seletor de período do plano (calendário modal) ---
+  if (btnPeriodoGatilho) btnPeriodoGatilho.addEventListener('click', abrirSeletorPeriodo);
+  if (btnPeriodoLimpar) btnPeriodoLimpar.addEventListener('click', limparPeriodo);
+  if (btnFecharSeletorPeriodo) btnFecharSeletorPeriodo.addEventListener('click', fecharSeletorPeriodo);
+  if (btnPeriodoCancelar) btnPeriodoCancelar.addEventListener('click', fecharSeletorPeriodo);
+  if (btnPeriodoConfirmar) btnPeriodoConfirmar.addEventListener('click', confirmarPeriodo);
+  if (btnPeriodoMesAntes) {
+    btnPeriodoMesAntes.addEventListener('click', () => {
+      periodoMesRef--;
+      if (periodoMesRef < 0) { periodoMesRef = 11; periodoAnoRef--; }
+      renderizarCalendarioPeriodo();
+    });
   }
+  if (btnPeriodoMesDepois) {
+    btnPeriodoMesDepois.addEventListener('click', () => {
+      periodoMesRef++;
+      if (periodoMesRef > 11) { periodoMesRef = 0; periodoAnoRef++; }
+      renderizarCalendarioPeriodo();
+    });
+  }
+  if (btnPeriodoHoje) {
+    btnPeriodoHoje.addEventListener('click', () => definirPeriodoRapido(isoDeData(new Date())));
+  }
+  if (btnPeriodoAmanha) {
+    btnPeriodoAmanha.addEventListener('click', () => {
+      const amanha = new Date();
+      amanha.setDate(amanha.getDate() + 1);
+      definirPeriodoRapido(isoDeData(amanha));
+    });
+  }
+  if (btnPeriodoSemana) {
+    btnPeriodoSemana.addEventListener('click', () => {
+      const hoje = new Date();
+      const domingo = new Date(hoje);
+      domingo.setDate(hoje.getDate() - hoje.getDay());
+      const sabado = new Date(domingo);
+      sabado.setDate(domingo.getDate() + 6);
+      definirPeriodoRapido(isoDeData(domingo), isoDeData(sabado));
+    });
+  }
+  if (modalSeletorPeriodo) {
+    modalSeletorPeriodo.addEventListener('click', (e) => {
+      if (e.target === modalSeletorPeriodo) fecharSeletorPeriodo();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalSeletorPeriodo && !modalSeletorPeriodo.classList.contains('spr-hidden')) {
+      fecharSeletorPeriodo();
+    }
+  });
+  // Sincroniza o texto do gatilho no carregamento
+  atualizarTextoPeriodo();
 
   // --- Atalhos de teclado (F13) ---
   if (formPlano) {
@@ -450,7 +640,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let formularioSujo = false;
   if (formPlano) {
     formPlano.addEventListener('input', () => { formularioSujo = true; });
-    formPlano.addEventListener('reset', () => { formularioSujo = false; });
+    formPlano.addEventListener('reset', () => {
+      formularioSujo = false;
+      atualizarTextoPeriodo();
+    });
   }
   const btnCancelarPlano = document.getElementById('btn-plano-cancelar');
   if (btnCancelarPlano) {
