@@ -36,6 +36,14 @@ const feedbackPerfilSucesso = document.getElementById('feedback-perfil-sucesso')
 const feedbackPerfilErro = document.getElementById('feedback-perfil-erro');
 const feedbackPerfilErroTexto = document.getElementById('feedback-perfil-erro-texto');
 
+// Refatoração "Meu Perfil": avatar/resumo/foto/segurança
+const fotoInicials = document.getElementById('perfil-foto-iniciais');
+const perfilResumoNome = document.getElementById('perfil-resumo-nome');
+const perfilResumoCargo = document.getElementById('perfil-resumo-cargo');
+const btnRemoverFoto = document.getElementById('btn-remover-foto');
+const btnAlterarSenha = document.getElementById('btn-alterar-senha');
+const msgSenha = document.getElementById('msg-senha');
+
 // -------------------------------------------------------------------------
 // localStorage
 // -------------------------------------------------------------------------
@@ -159,8 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // --- Sidebar com identidade real do professor logado (F2) ---
-  const nomeProf = usuario.nome || 'Docente';
+  // --- Identidade do professor logado (sidebar + resumo) ---
   const genero = String(usuario.genero || usuario.sexo || '').toLowerCase();
   const feminino = genero === 'feminino' || genero === 'f';
   const masculino = genero === 'masculino' || genero === 'm';
@@ -168,20 +175,69 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalidade = capitalizar(usuario.modalidade || 'Inglês');
   const perfilProf = `${cargo} de ${modalidade}`;
 
-  const avatarProf = document.getElementById('avatar-professor-perfil');
   const sidebarNome = document.getElementById('sidebar-nome-perfil');
   const sidebarRole = document.getElementById('sidebar-role-perfil');
-  if (avatarProf) avatarProf.textContent = obterIniciais(nomeProf);
-  if (sidebarNome) sidebarNome.textContent = nomeProf;
+  if (sidebarNome) sidebarNome.textContent = usuario.nome || 'Docente';
   if (sidebarRole) sidebarRole.textContent = perfilProf;
+  if (perfilResumoCargo) perfilResumoCargo.textContent = perfilProf;
 
-  // Preenche campos
-  if (inputNome) inputNome.value = usuario.nome || '';
-  if (inputNomeSocial) inputNomeSocial.value = usuario.nomeSocial || '';
-  if (inputEmail) inputEmail.value = usuario.email || '';
-  if (inputCelular) inputCelular.value = usuario.telefone || '';
-  if (inputVisivel) inputVisivel.checked = usuario.visivelParaAlunos !== false;
-  if (imgFoto && usuario.foto) imgFoto.src = usuario.foto;
+  // --- Estado do formulário e da foto ---
+  let formularioPerfilSujo = false;
+  let fotoPerfilAtual = usuario.foto || null;
+
+  function nomeExibicaoPerfil() {
+    const social = inputNomeSocial ? inputNomeSocial.value.trim() : '';
+    const nome = inputNome ? inputNome.value.trim() : '';
+    return social || nome || 'Docente';
+  }
+
+  /** Mostra a foto (se houver) ou as iniciais; sincroniza avatar, resumo e sidebar. */
+  function atualizarAvatarPerfil() {
+    const nome = nomeExibicaoPerfil();
+    if (fotoInicials) fotoInicials.textContent = obterIniciais(nome);
+    if (imgFoto) {
+      if (fotoPerfilAtual) {
+        imgFoto.src = fotoPerfilAtual;
+        imgFoto.classList.remove('spr-hidden');
+        if (fotoInicials) fotoInicials.classList.add('spr-hidden');
+      } else {
+        imgFoto.classList.add('spr-hidden');
+        if (fotoInicials) fotoInicials.classList.remove('spr-hidden');
+      }
+    }
+    if (perfilResumoNome) perfilResumoNome.textContent = nome;
+    const avatarSidebar = document.getElementById('avatar-professor-perfil');
+    if (avatarSidebar) avatarSidebar.textContent = obterIniciais(nome);
+  }
+
+  function atualizarVisibilidadeRemoverFoto() {
+    if (btnRemoverFoto) btnRemoverFoto.classList.toggle('spr-hidden', !fotoPerfilAtual);
+  }
+
+  function habilitarSalvar() {
+    if (btnPerfilSalvar) btnPerfilSalvar.disabled = false;
+  }
+
+  function desabilitarSalvar() {
+    if (btnPerfilSalvar) btnPerfilSalvar.disabled = true;
+  }
+
+  /** (Re)carrega os campos a partir do usuário, volta a foto e desabilita o salvar. */
+  function aplicarValoresUsuario() {
+    if (inputNome) inputNome.value = usuario.nome || '';
+    if (inputNomeSocial) inputNomeSocial.value = usuario.nomeSocial || '';
+    if (inputEmail) inputEmail.value = usuario.email || '';
+    if (inputCelular) inputCelular.value = usuario.telefone || '';
+    if (inputVisivel) inputVisivel.checked = usuario.visivelParaAlunos !== false;
+    fotoPerfilAtual = usuario.foto || null;
+    atualizarAvatarPerfil();
+    atualizarVisibilidadeRemoverFoto();
+    formularioPerfilSujo = false;
+    desabilitarSalvar();
+  }
+
+  // Estado inicial: campos preenchidos, "Salvar" desabilitado até haver mudanças
+  aplicarValoresUsuario();
 
   // --- Atalhos de teclado (F13) ---
   if (formPerfil) {
@@ -203,10 +259,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Estado sujo e confirmação de cancelar (F15) ---
-  let formularioPerfilSujo = false;
   if (formPerfil) {
-    formPerfil.addEventListener('input', () => { formularioPerfilSujo = true; });
-    formPerfil.addEventListener('reset', () => { formularioPerfilSujo = false; });
+    formPerfil.addEventListener('input', () => {
+      formularioPerfilSujo = true;
+      habilitarSalvar();
+    });
   }
   const btnCancelarPerfil = document.getElementById('btn-perfil-cancelar');
   if (btnCancelarPerfil) {
@@ -215,8 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const msg = btnCancelarPerfil.getAttribute('data-confirmar-cancelar') ||
         'As alterações não salvas serão perdidas. Deseja mesmo cancelar?';
       if (!confirm(msg)) return;
-      formularioPerfilSujo = false;
-      formPerfil.reset();
+      // Reverte aos dados salvos (campos, foto e avatar) em vez de limpar
+      aplicarValoresUsuario();
     });
   }
 
@@ -253,9 +310,8 @@ document.addEventListener('DOMContentLoaded', () => {
       usuarios[idx].telefone = inputCelular.value.trim();
       usuarios[idx].visivelParaAlunos = inputVisivel.checked;
 
-      // Foto
-      const fotoAtual = usuarios[idx].foto || '';
-      usuarios[idx].foto = imgFoto.src || fotoAtual;
+      // Foto (estado gerenciado por fotoPerfilAtual)
+      usuarios[idx].foto = fotoPerfilAtual || null;
 
       const resultado = salvarUsuarios(usuarios);
       if (!resultado.ok) {
@@ -282,6 +338,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Falha ao atualizar a cópia "logada" não invalida o salvamento principal
       }
 
+      // Mantém o objeto "usuario" em dia para o cancelar reverter ao último salvo
+      usuario.nomeSocial = usuarios[idx].nomeSocial;
+      usuario.email = usuarios[idx].email;
+      usuario.telefone = usuarios[idx].telefone;
+      usuario.visivelParaAlunos = usuarios[idx].visivelParaAlunos;
+      usuario.foto = usuarios[idx].foto;
+
       formularioPerfilSujo = false;
       if (feedbackPerfilSucesso) {
         feedbackPerfilSucesso.classList.remove('spr-hidden');
@@ -290,15 +353,15 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Perfil atualizado com sucesso!');
       }
       if (btnPerfilSalvar) {
-        btnPerfilSalvar.disabled = false;
         btnPerfilSalvar.textContent = 'Salvar Alterações';
         btnPerfilSalvar.classList.remove('spr-btn--carregando');
+        desabilitarSalvar(); // sem mudanças pendentes
       }
     });
   }
 
   // --- Upload de foto ---
-  if (inputFoto && imgFoto) {
+  if (inputFoto) {
     inputFoto.addEventListener('change', (e) => {
       const arquivo = e.target.files?.[0];
       if (!arquivo) return;
@@ -308,9 +371,39 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const leitor = new FileReader();
       leitor.onload = (evt) => {
-        imgFoto.src = evt.target.result;
+        fotoPerfilAtual = evt.target.result;
+        atualizarAvatarPerfil();
+        atualizarVisibilidadeRemoverFoto();
+        formularioPerfilSujo = true;
+        habilitarSalvar();
       };
       leitor.readAsDataURL(arquivo);
+    });
+  }
+
+  // --- Remover foto ---
+  if (btnRemoverFoto) {
+    btnRemoverFoto.addEventListener('click', () => {
+      fotoPerfilAtual = null;
+      if (inputFoto) inputFoto.value = '';
+      atualizarAvatarPerfil();
+      atualizarVisibilidadeRemoverFoto();
+      formularioPerfilSujo = true;
+      habilitarSalvar();
+    });
+  }
+
+  // --- Iniciais do avatar acompanham o Nome Social digitado ---
+  if (inputNomeSocial) {
+    inputNomeSocial.addEventListener('input', () => atualizarAvatarPerfil());
+  }
+
+  // --- Alterar senha (mensagem discreta "em breve") ---
+  if (btnAlterarSenha) {
+    btnAlterarSenha.addEventListener('click', () => {
+      if (!msgSenha) return;
+      msgSenha.classList.remove('spr-hidden');
+      setTimeout(() => msgSenha.classList.add('spr-hidden'), 4000);
     });
   }
 });

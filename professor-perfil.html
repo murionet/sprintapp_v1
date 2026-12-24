@@ -133,82 +133,115 @@
       <main class="spr-prof-dashboard__conteudo" id="conteudo-prof-perfil">
         <div class="spr-prof-dashboard__container">
 
-          <form id="form-perfil-professor" novalidate class="spr-form-conteudo" data-atalho-submit="Enter" data-atalho-cancelar="Esc">
+          <div class="spr-perfil-layout">
 
-            <!-- Foto de perfil -->
-            <div class="spr-prof-dashboard__modal-grupo spr-grupo-foto">
-              <div class="spr-pos-foto">
+            <!-- Coluna esquerda: Resumo / Foto -->
+            <aside class="spr-perfil-resumo" aria-label="Resumo do perfil">
+              <div class="spr-perfil-avatar">
                 <img
                   id="perfil-foto-preview"
-                  src="https://ui-avatars.com/api/?name=Professor&background=FF8000&color=0D0D0F"
+                  src=""
                   alt="Foto do professor"
-                  class="spr-foto-perfil"
+                  class="spr-perfil-foto spr-hidden"
                 />
-                <input type="file" id="perfil-foto-input" accept="image/*" class="spr-sr-only" />
-                <label for="perfil-foto-input" class="spr-btn-foto" aria-label="Enviar foto de perfil">
-                  <span class="spr-sr-only">Enviar foto de perfil</span>
-                  <span aria-hidden="true">📷</span>
+                <span id="perfil-foto-iniciais" class="spr-perfil-foto-iniciais" aria-hidden="true">·</span>
+              </div>
+              <h2 class="spr-perfil-resumo-nome" id="perfil-resumo-nome">Professor</h2>
+              <p class="spr-perfil-resumo-cargo" id="perfil-resumo-cargo">Docente</p>
+              <div class="spr-perfil-foto-acoes">
+                <label for="perfil-foto-input" class="spr-perfil-btn-foto">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span>Alterar foto</span>
                 </label>
+                <input type="file" id="perfil-foto-input" accept="image/*" class="spr-sr-only" />
+                <button type="button" id="btn-remover-foto" class="spr-perfil-btn-remover spr-hidden">Remover foto</button>
               </div>
-              <p class="spr-texto-foto">
-                Foto de perfil (opcional)
-              </p>
-            </div>
+            </aside>
 
-            <!-- Nome (bloqueado) -->
-            <div class="spr-prof-dashboard__modal-grupo">
-              <label class="spr-prof-dashboard__modal-label" for="perfil-nome">Nome Completo</label>
-              <input type="text" id="perfil-nome" class="spr-prof-dashboard__modal-input" readonly />
-              <span class="spr-aviso-nome">
-                Nome não pode ser alterado (definido no cadastro).
-              </span>
-              <a href="#" class="spr-link-alterar-nome">Como alterar meu nome?</a>
-            </div>
+            <!-- Coluna direita: Formulário -->
+            <form id="form-perfil-professor" novalidate class="spr-perfil-form" data-atalho-submit="Enter" data-atalho-cancelar="Esc">
 
-            <!-- Nome social (opcional) -->
-            <div class="spr-prof-dashboard__modal-grupo">
-              <label class="spr-prof-dashboard__modal-label" for="perfil-nome-social">Nome Social (opcional)</label>
-              <input type="text" id="perfil-nome-social" class="spr-prof-dashboard__modal-input" placeholder="Seu nome social, se desejar" />
-            </div>
+              <div class="spr-perfil-grid-campos">
+                <!-- Nome (somente leitura) -->
+                <div class="spr-prof-dashboard__modal-grupo spr-perfil-campo-readonly">
+                  <label class="spr-prof-dashboard__modal-label" for="perfil-nome">
+                    Nome Completo
+                    <svg class="spr-perfil-icone-cadeado" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </label>
+                  <input type="text" id="perfil-nome" class="spr-prof-dashboard__modal-input spr-perfil-input-readonly" readonly />
+                  <div class="spr-perfil-readonly-rodape">
+                    <span class="spr-aviso-nome">Definido no cadastro.</span>
+                    <a href="#" class="spr-perfil-link-nome">Como alterar meu nome?</a>
+                  </div>
+                </div>
 
-            <!-- E-mail -->
-            <div class="spr-prof-dashboard__modal-grupo">
-              <label class="spr-prof-dashboard__modal-label" for="perfil-email">E-mail</label>
-              <input type="email" id="perfil-email" class="spr-prof-dashboard__modal-input" placeholder="seu@email.com" required />
-            </div>
+                <!-- Nome social (opcional) -->
+                <div class="spr-prof-dashboard__modal-grupo">
+                  <label class="spr-prof-dashboard__modal-label" for="perfil-nome-social">Nome Social (opcional)</label>
+                  <input type="text" id="perfil-nome-social" class="spr-prof-dashboard__modal-input" placeholder="Seu nome social, se desejar" />
+                </div>
 
-            <!-- Celular -->
-            <div class="spr-prof-dashboard__modal-grupo">
-              <label class="spr-prof-dashboard__modal-label" for="perfil-celular">Celular / WhatsApp</label>
-              <input type="tel" id="perfil-celular" class="spr-prof-dashboard__modal-input" placeholder="+55 11 99999-9999" required />
-            </div>
+                <!-- E-mail -->
+                <div class="spr-prof-dashboard__modal-grupo">
+                  <label class="spr-prof-dashboard__modal-label" for="perfil-email">E-mail</label>
+                  <input type="email" id="perfil-email" class="spr-prof-dashboard__modal-input" placeholder="seu@email.com" required />
+                </div>
 
-            <!-- Visibilidade para alunos -->
-            <div class="spr-prof-dashboard__modal-grupo">
-              <label class="spr-prof-dashboard__toggle">
-                <input type="checkbox" id="perfil-visivel-alunos" checked />
-                <span>Meus alunos podem ver meu contato (e-mail e celular)</span>
-              </label>
-              <span class="spr-prof-dashboard__modal-ajuda">
-                Seu e-mail e celular ficam visíveis apenas para alunos vinculados a você. Desmarque para ocultar de todos.
-              </span>
-            </div>
-
-            <div class="spr-form-feedback">
-              <div role="status" class="spr-feedback spr-feedback--sucesso spr-hidden" id="feedback-perfil-sucesso" aria-live="polite">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Alterações salvas com sucesso</span>
+                <!-- Celular -->
+                <div class="spr-prof-dashboard__modal-grupo">
+                  <label class="spr-prof-dashboard__modal-label" for="perfil-celular">Celular / WhatsApp</label>
+                  <input type="tel" id="perfil-celular" class="spr-prof-dashboard__modal-input" placeholder="+55 11 99999-9999" required />
+                </div>
               </div>
-              <div role="alert" class="spr-feedback spr-feedback--erro spr-hidden" id="feedback-perfil-erro" aria-live="assertive">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                <span id="feedback-perfil-erro-texto">Não foi possível salvar. Tente novamente.</span>
+
+              <!-- Visibilidade para alunos -->
+              <div class="spr-prof-dashboard__modal-grupo">
+                <label class="spr-prof-dashboard__toggle">
+                  <input type="checkbox" id="perfil-visivel-alunos" checked />
+                  <span>Meus alunos podem ver meu contato (e-mail e celular)</span>
+                </label>
+                <span class="spr-prof-dashboard__modal-ajuda">
+                  Seu e-mail e celular ficam visíveis apenas para alunos vinculados a você. Desmarque para ocultar de todos.
+                </span>
               </div>
-            </div>
-            <div class="spr-prof-dashboard__modal-acoes spr-acoes-form">
-              <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-perfil-cancelar" data-confirmar-cancelar="As alterações não salvas serão perdidas. Deseja mesmo cancelar?">Cancelar</button>
-              <button type="submit" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-perfil-salvar">Salvar Alterações</button>
-            </div>
-          </form>
+
+              <!-- Segurança -->
+              <div class="spr-perfil-seguranca">
+                <div class="spr-perfil-seguranca-info">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                  <div class="spr-perfil-seguranca-textos">
+                    <span class="spr-perfil-seguranca-titulo">Segurança</span>
+                    <span class="spr-perfil-seguranca-desc">Gerencie a proteção da sua conta.</span>
+                  </div>
+                </div>
+                <button type="button" class="spr-perfil-btn-senha" id="btn-alterar-senha">Alterar senha</button>
+                <span id="msg-senha" class="spr-perfil-msg-senha spr-hidden" role="status">A alteração de senha estará disponível em breve.</span>
+              </div>
+
+              <div class="spr-form-feedback">
+                <div role="status" class="spr-feedback spr-feedback--sucesso spr-hidden" id="feedback-perfil-sucesso" aria-live="polite">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span>Alterações salvas com sucesso</span>
+                </div>
+                <div role="alert" class="spr-feedback spr-feedback--erro spr-hidden" id="feedback-perfil-erro" aria-live="assertive">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                  <span id="feedback-perfil-erro-texto">Não foi possível salvar. Tente novamente.</span>
+                </div>
+              </div>
+              <div class="spr-prof-dashboard__modal-acoes spr-acoes-form">
+                <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-perfil-cancelar" data-confirmar-cancelar="As alterações não salvas serão perdidas. Deseja mesmo cancelar?">Cancelar</button>
+                <button type="submit" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-perfil-salvar" disabled>Salvar Alterações</button>
+              </div>
+            </form>
+          </div>
         </div>
       </main>
     </div>

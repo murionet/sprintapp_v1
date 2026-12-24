@@ -504,3 +504,267 @@
   color: #0B0D10;
   font-weight: 700;
 }
+
+/* ------------------------------------------------------------------
+   Tela "Meu Perfil" (layout 2 colunas, resumo, avatar, Segurança)
+   ------------------------------------------------------------------ */
+
+.spr-perfil-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .spr-perfil-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Coluna esquerda: resumo / foto */
+.spr-perfil-resumo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  background-color: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+}
+
+.spr-perfil-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 4px solid var(--spr-color-border-subtle);
+  background-color: var(--pd-surface-2);
+}
+
+.spr-perfil-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spr-perfil-foto-iniciais {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--pd-orange);
+  color: #0B0D10;
+  font-family: var(--spr-font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.spr-perfil-resumo-nome {
+  margin: 4px 0 0;
+  color: var(--pd-text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.spr-perfil-resumo-cargo {
+  margin: 0;
+  color: var(--pd-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.spr-perfil-foto-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.spr-perfil-btn-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border-strong);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-family: var(--spr-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-perfil-btn-foto:hover {
+  border-color: var(--pd-orange);
+  color: var(--pd-orange);
+}
+
+.spr-perfil-btn-foto svg {
+  color: var(--pd-orange);
+}
+
+.spr-perfil-btn-remover {
+  background: transparent;
+  border: none;
+  color: var(--pd-text-3);
+  font-family: var(--spr-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 150ms var(--spr-ease-fast);
+}
+
+.spr-perfil-btn-remover:hover {
+  color: var(--pd-red);
+}
+
+/* Coluna direita: formulário */
+.spr-perfil-form {
+  padding: 24px;
+  background-color: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+}
+
+.spr-perfil-grid-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+@media (max-width: 640px) {
+  .spr-perfil-grid-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Nome somente leitura */
+.spr-perfil-campo-readonly .spr-prof-dashboard__modal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spr-perfil-icone-cadeado {
+  color: var(--pd-text-3);
+}
+
+.spr-perfil-input-readonly {
+  background-color: var(--pd-bg) !important;
+  border-color: var(--pd-border) !important;
+  color: var(--pd-text-2);
+  cursor: default;
+}
+
+.spr-perfil-readonly-rodape {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.spr-perfil-readonly-rodape .spr-aviso-nome {
+  margin-top: 0;
+}
+
+.spr-perfil-link-nome {
+  color: var(--pd-orange);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.spr-perfil-link-nome:hover {
+  color: var(--pd-orange-hover);
+}
+
+/* Bloco Segurança */
+.spr-perfil-seguranca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 16px;
+  background-color: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+
+.spr-perfil-seguranca-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spr-perfil-seguranca-info svg {
+  flex-shrink: 0;
+  color: var(--pd-orange);
+}
+
+.spr-perfil-seguranca-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spr-perfil-seguranca-titulo {
+  color: var(--pd-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.spr-perfil-seguranca-desc {
+  color: var(--pd-text-2);
+  font-size: 12px;
+}
+
+.spr-perfil-btn-senha {
+  padding: 8px 16px;
+  background-color: transparent;
+  border: 1px solid var(--pd-border-strong);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-family: var(--spr-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--spr-ease-fast),
+    border-color 150ms var(--spr-ease-fast),
+    color 150ms var(--spr-ease-fast);
+}
+
+.spr-perfil-btn-senha:hover {
+  border-color: var(--pd-orange);
+  color: var(--pd-orange);
+}
+
+/* Botão primário desabilitado (estado inteligente do "Salvar Alterações") */
+.spr-prof-dashboard__modal-btn--primario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.spr-perfil-msg-senha {
+  flex-basis: 100%;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-style: italic;
+}
