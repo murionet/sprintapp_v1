@@ -59,6 +59,13 @@ const modalBackdrop = document.getElementById('modal-cadastro-aluno');
 const btnFecharModal = document.getElementById('btn-fechar-cad-aluno');
 const btnModalCancelar = document.getElementById('btn-modal-cancelar');
 
+// Modal detalhe de aula (calendário)
+const modalDetalheAula = document.getElementById('modal-detalhe-aula');
+const modalDetalheAulaTitulo = document.getElementById('modal-detalhe-aula-titulo');
+const btnFecharModalAula = document.getElementById('btn-fechar-modal-aula');
+const modalDetalheAulaConteudo = document.getElementById('modal-detalhe-aula-conteudo');
+const btnModalAulaFechar = document.getElementById('btn-modal-aula-fechar');
+
 // Menu itens
 const menuItens = document.querySelectorAll('.spr-prof-dashboard__menu-item');
 
@@ -130,7 +137,8 @@ function salvarAlunos(alunos) {
 function carregarPlanos() {
   try {
     const bruto = localStorage.getItem(PLANOS_KEY);
-    return bruto ? JSON.parse(bruto) : [];
+    const dados = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(dados) ? dados : [];
   } catch (_) {
     return [];
   }
@@ -247,24 +255,172 @@ function calcularProgressoAluno(alunoId, progresso) {
   };
 }
 
+/**
+ * Retorna os dias do mês consultado que um plano de aula cobre.
+ * Suporta o formato novo (periodoInicio/periodoFim, 'AAAA-MM-DD') e o legado
+ * (campo único 'data'). Períodos que atravessam meses/anos são recortados
+ * corretamente no mês pedido.
+ * Função pura (sem DOM nem storage) para facilitar testes.
+ * @param {object|null} plano
+ * @param {number} mes - 0-based (0 = Janeiro)
+ * @param {number} ano
+ * @returns {number[]} dias do mês (1 a 28/29/30/31)
+ */
+function diasDoPlanoNoMes(plano, mes, ano) {
+  if (!plano) return [];
+
+  const regexData = /^(\d{4})-(\d{2})-(\d{2})$/;
+  const inicioIso = plano.periodoInicio || plano.data; // plano legado usa "data"
+  const fimIso = plano.periodoFim || inicioIso;
+
+  const partesInicio = regexData.exec(String(inicioIso || ''));
+  if (!partesInicio) return [];
+
+  const partesFim = regexData.exec(String(fimIso || ''));
+
+  const dataInicio = new Date(Number(partesInicio[1]), Number(partesInicio[2]) - 1, Number(partesInicio[3]));
+  const dataFim = partesFim
+    ? new Date(Number(partesFim[1]), Number(partesFim[2]) - 1, Number(partesFim[3]))
+    : dataInicio;
+
+  if (dataFim < dataInicio) return [];
+
+  // Recorta o período ao mês consultado
+  const primeiroDiaDoMes = new Date(ano, mes, 1);
+  const ultimoDiaDoMes = new Date(ano, mes + 1, 0);
+
+  const inicio = dataInicio > primeiroDiaDoMes ? dataInicio : primeiroDiaDoMes;
+  const fim = dataFim < ultimoDiaDoMes ? dataFim : ultimoDiaDoMes;
+  if (fim < inicio) return [];
+
+  const dias = [];
+  for (let dia = new Date(inicio); dia <= fim; dia.setDate(dia.getDate() + 1)) {
+    dias.push(dia.getDate());
+  }
+  return dias;
+}
+
 function obterDiasComAula(mes, ano) {
   const dias = new Set();
   const usuario = obterUsuarioLogado();
   if (!usuario) return dias;
 
   carregarPlanos().forEach((plano) => {
-    if (!plano || plano.professorId !== usuario.uid || plano.ativo === false || !plano.data) return;
-
-    const partes = String(plano.data).split('-').map(Number);
-    if (partes.length !== 3) return;
-
-    const [anoPlano, mesPlano, diaPlano] = partes;
-    if (mesPlano === mes + 1 && anoPlano === ano && diaPlano) {
-      dias.add(diaPlano);
-    }
+    if (!plano || plano.professorId !== usuario.uid || plano.ativo === false) return;
+    diasDoPlanoNoMes(plano, mes, ano).forEach((dia) => dias.add(dia));
   });
 
   return dias;
+}
+
+/**
+ * Retorna os planos do professor logado, ativos, que cobrem o dia informado.
+ * Reusa diasDoPlanoNoMes (que já trata plano legado "data" e recorta ao mês).
+ * @param {number} dia
+ * @param {number} mes  0-indexado
+ * @param {number} ano
+ * @returns {Array}
+ */
+function obterPlanosDoDia(dia, mes, ano) {
+  const usuario = obterUsuarioLogado();
+  if (!usuario) return [];
+  return carregarPlanos().filter((plano) =>
+    plano &&
+    plano.professorId === usuario.uid &&
+    plano.ativo !== false &&
+    diasDoPlanoNoMes(plano, mes, ano).includes(dia)
+  );
+}
+
+/**
+ * Resolve o nome de exibição de um aluno a partir do id.
+ * Espelha o padrão do dashboard (nomeSocial || nome) com fallback.
+ * @param {string} alunoId
+ * @returns {string}
+ */
+function nomeAlunoPorId(alunoId) {
+  const aluno = carregarAlunos().find((a) => a && a.id === alunoId);
+  if (!aluno) return 'Aluno desconhecido';
+  return aluno.nomeSocial || aluno.nome || 'Aluno';
+}
+
+/**
+ * Formata uma data ISO (AAAA-MM-DD) para dd/mm/aaaa.
+ * @param {string} iso
+ * @returns {string|null}
+ */
+function formatarDataBR(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return null;
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+/**
+ * Formata o período de um plano para exibição (dd/mm/aaaa ou intervalo).
+ * @param {object|null} plano
+ * @returns {string}
+ */
+function formatarPeriodoPlano(plano) {
+  if (!plano) return 'Período não informado';
+  const inicioIso = plano.periodoInicio || plano.data;
+  const fimIso = plano.periodoFim || inicioIso;
+  const inicio = formatarDataBR(inicioIso);
+  const fim = formatarDataBR(fimIso);
+  if (inicio && fim) return inicio === fim ? inicio : `${inicio} a ${fim}`;
+  if (inicio) return inicio;
+  return 'Período não informado';
+}
+
+/**
+ * Abre o modal de detalhe de aula com os planos do dia informado.
+ * @param {number} dia
+ */
+function abrirModalAula(dia) {
+  if (!modalDetalheAula || !modalDetalheAulaConteudo) return;
+  const planos = obterPlanosDoDia(dia, mesAtual, anoAtual);
+  if (!planos.length) return;
+
+  const nomeMes = nomesMeses[mesAtual].toLowerCase();
+  if (modalDetalheAulaTitulo) {
+    modalDetalheAulaTitulo.textContent = `Aulas agendadas — ${dia} de ${nomeMes}`;
+  }
+
+  modalDetalheAulaConteudo.innerHTML = planos.map((plano) => {
+    const aluno = escaparHtml(nomeAlunoPorId(plano.alunoId));
+    const titulo = escaparHtml(plano.titulo || 'Plano sem título');
+    const periodo = escaparHtml(formatarPeriodoPlano(plano));
+    const objetivo = escaparHtml(plano.descricao || 'Sem descrição');
+    return `
+      <div class="spr-prof-dashboard__aula-bloco">
+        <div class="spr-prof-dashboard__aula-campo">
+          <span class="spr-prof-dashboard__aula-rotulo">Aluno</span>
+          <span class="spr-prof-dashboard__aula-valor">${aluno}</span>
+        </div>
+        <div class="spr-prof-dashboard__aula-campo">
+          <span class="spr-prof-dashboard__aula-rotulo">Título</span>
+          <span class="spr-prof-dashboard__aula-valor">${titulo}</span>
+        </div>
+        <div class="spr-prof-dashboard__aula-campo">
+          <span class="spr-prof-dashboard__aula-rotulo">Período</span>
+          <span class="spr-prof-dashboard__aula-valor">${periodo}</span>
+        </div>
+        <div class="spr-prof-dashboard__aula-campo">
+          <span class="spr-prof-dashboard__aula-rotulo">Objetivo</span>
+          <span class="spr-prof-dashboard__aula-valor">${objetivo}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  modalDetalheAula.classList.remove('spr-hidden');
+  if (btnModalAulaFechar) btnModalAulaFechar.focus();
+}
+
+/**
+ * Fecha o modal de detalhe de aula.
+ */
+function fecharModalAula() {
+  if (modalDetalheAula) modalDetalheAula.classList.add('spr-hidden');
 }
 
 // -------------------------------------------------------------------------
@@ -404,7 +560,17 @@ function renderCalendario() {
 
     if (temAula) {
       elDia.classList.add('spr-prof-dashboard__calendario-dia--aula');
-      elDia.title = 'Aula agendada';
+      elDia.classList.add('spr-prof-dashboard__calendario-dia--clicavel');
+      elDia.setAttribute('role', 'button');
+      elDia.setAttribute('tabindex', '0');
+      elDia.title = 'Aula agendada — clique para ver detalhes';
+      elDia.addEventListener('click', () => abrirModalAula(dia));
+      elDia.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          abrirModalAula(dia);
+        }
+      });
     }
 
     if (ehHoje) {
@@ -414,7 +580,7 @@ function renderCalendario() {
     const rotulo = [
       `${dia} de ${nomesMeses[mesAtual].toLowerCase()}`,
       ehHoje ? 'hoje' : '',
-      temAula ? 'aula agendada' : ''
+      temAula ? 'aula agendada, pressione Enter para ver detalhes' : ''
     ].filter(Boolean).join(', ');
 
     elDia.setAttribute('aria-label', rotulo);
@@ -611,6 +777,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalBackdrop && !modalBackdrop.classList.contains('spr-hidden')) {
       fecharModalCadastro();
     }
+    if (modalDetalheAula && !modalDetalheAula.classList.contains('spr-hidden')) {
+      fecharModalAula();
+    }
     if (sidebar && sidebar.classList.contains('spr-prof-dashboard__sidebar--aberto')) {
       fecharMenu();
     }
@@ -652,6 +821,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modalBackdrop) {
     modalBackdrop.addEventListener('click', (e) => {
       if (e.target === modalBackdrop) fecharModalCadastro();
+    });
+  }
+
+  // --- Modal detalhe de aula: fechar ---
+  if (btnFecharModalAula) btnFecharModalAula.addEventListener('click', fecharModalAula);
+  if (btnModalAulaFechar) btnModalAulaFechar.addEventListener('click', fecharModalAula);
+  if (modalDetalheAula) {
+    modalDetalheAula.addEventListener('click', (e) => {
+      if (e.target === modalDetalheAula) fecharModalAula();
     });
   }
 
