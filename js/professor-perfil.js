@@ -45,8 +45,58 @@ const USERS_KEY = 'sprint_usuarios';
 function carregarUsuarios() {
   try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch (_) { return []; }
 }
+/**
+ * Salva os usuários no localStorage sem falhar em silêncio.
+ * Espelha o contrato de salvarPlanos (professor-planos.js): faz leitura de
+ * volta para confirmar que os dados persistiram (proteção contra storage
+ * "mudo", quota cheia e modo privado).
+ * @param {Array} usuarios
+ * @returns {{ok: boolean, erro?: string}}
+ */
 function salvarUsuarios(usuarios) {
-  try { localStorage.setItem(USERS_KEY, JSON.stringify(usuarios)); } catch (_) { }
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(usuarios));
+  } catch (erro) {
+    const quota = erro && (erro.name === 'QuotaExceededError' || erro.name === 'NS_ERROR_DOM_QUOTA_REACHED' || erro.code === 22);
+    const motivo = quota
+      ? 'o armazenamento do navegador está cheio'
+      : (erro && erro.message) || 'motivo desconhecido';
+    return { ok: false, erro: `Não foi possível salvar o perfil: ${motivo}.` };
+  }
+
+  // Leitura de volta (defesa em profundidade): confirma que o dado persistiu
+  try {
+    const confirmacao = JSON.parse(localStorage.getItem(USERS_KEY) || 'null');
+    if (!Array.isArray(confirmacao) || confirmacao.length !== usuarios.length) {
+      return { ok: false, erro: 'Não foi possível salvar o perfil: o navegador não confirmou a gravação (armazenamento bloqueado ou modo privado?).' };
+    }
+  } catch (_) {
+    return { ok: false, erro: 'Não foi possível salvar o perfil: a gravação não pôde ser verificada neste navegador.' };
+  }
+
+  return { ok: true };
+}
+
+/**
+ * Extrai as iniciais de um nome (máx. 2 letras, maiúsculas).
+ * @param {string} nome
+ * @returns {string}
+ */
+function obterIniciais(nome) {
+  const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return '?';
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
+}
+
+/**
+ * Capitaliza a primeira letra de um texto.
+ * @param {string} texto
+ * @returns {string}
+ */
+function capitalizar(texto) {
+  const s = String(texto || '');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 function obterUsuarioLogado() {
   try {
@@ -109,6 +159,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  // --- Sidebar com identidade real do professor logado (F2) ---
+  const nomeProf = usuario.nome || 'Docente';
+  const genero = String(usuario.genero || usuario.sexo || '').toLowerCase();
+  const feminino = genero === 'feminino' || genero === 'f';
+  const masculino = genero === 'masculino' || genero === 'm';
+  const cargo = feminino ? 'Prof.ª' : masculino ? 'Prof.' : 'Docente';
+  const modalidade = capitalizar(usuario.modalidade || 'Inglês');
+  const perfilProf = `${cargo} de ${modalidade}`;
+
+  const avatarProf = document.getElementById('avatar-professor-perfil');
+  const sidebarNome = document.getElementById('sidebar-nome-perfil');
+  const sidebarRole = document.getElementById('sidebar-role-perfil');
+  if (avatarProf) avatarProf.textContent = obterIniciais(nomeProf);
+  if (sidebarNome) sidebarNome.textContent = nomeProf;
+  if (sidebarRole) sidebarRole.textContent = perfilProf;
+
   // Preenche campos
   if (inputNome) inputNome.value = usuario.nome || '';
   if (inputNomeSocial) inputNomeSocial.value = usuario.nomeSocial || '';
@@ -120,7 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Atalhos de teclado (F13) ---
   if (formPerfil) {
     formPerfil.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'TEXTAREA') return;
+      // Não intercepta Enter em textarea, botão, select ou link (F4):
+      // Enter em botão focado deve acionar o próprio botão, não submeter.
+      const alvo = e.target.tagName;
+      if (alvo === 'TEXTAREA' || alvo === 'BUTTON' || alvo === 'SELECT' || alvo === 'A') return;
       if (e.key === 'Enter') {
         e.preventDefault();
         formPerfil.requestSubmit();
@@ -188,11 +257,30 @@ document.addEventListener('DOMContentLoaded', () => {
       const fotoAtual = usuarios[idx].foto || '';
       usuarios[idx].foto = imgFoto.src || fotoAtual;
 
-      salvarUsuarios(usuarios);
+      const resultado = salvarUsuarios(usuarios);
+      if (!resultado.ok) {
+        // Nunca exibir sucesso quando a gravação falhou (F3)
+        if (feedbackPerfilErro) {
+          feedbackPerfilErroTexto.textContent = resultado.erro;
+          feedbackPerfilErro.classList.remove('spr-hidden');
+        } else {
+          alert(resultado.erro);
+        }
+        if (btnPerfilSalvar) {
+          btnPerfilSalvar.disabled = false;
+          btnPerfilSalvar.textContent = 'Salvar Alterações';
+          btnPerfilSalvar.classList.remove('spr-btn--carregando');
+        }
+        return;
+      }
 
-      // Atualiza o usuário logado no localStorage
+      // Atualiza o usuário logado no localStorage (protegido contra falha)
       const usuarioAtualizado = { ...usuarios[idx] };
-      localStorage.setItem('sprint_usuario_dev', JSON.stringify(usuarioAtualizado));
+      try {
+        localStorage.setItem('sprint_usuario_dev', JSON.stringify(usuarioAtualizado));
+      } catch (_) {
+        // Falha ao atualizar a cópia "logada" não invalida o salvamento principal
+      }
 
       formularioPerfilSujo = false;
       if (feedbackPerfilSucesso) {

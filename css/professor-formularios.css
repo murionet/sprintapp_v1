@@ -1,0 +1,275 @@
+/* ==========================================================================
+   SPRINT — PROFESSOR: FORMULÁRIOS E FEEDBACK
+   Componentes compartilhados pelas telas de Planos de Aula e Meu Perfil.
+   Usa os tokens locais --pd-* definidos em .spr-prof-dashboard (dashboard.css)
+   e os tokens globais --spr-* de variables.css.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------
+   Container e layout de formulário
+   ------------------------------------------------------------------ */
+.spr-form-conteudo {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 24px;
+  background-color: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+}
+
+.spr-titulo-form {
+  margin: 0 0 24px;
+  color: var(--pd-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.spr-acoes-form {
+  margin-top: 32px;
+}
+
+.spr-secao-lista {
+  margin-top: 32px;
+}
+
+.spr-margem-bottom-6 {
+  margin-bottom: 24px;
+}
+
+/* ------------------------------------------------------------------
+   Link de navegação (voltar ao Dashboard)
+   ------------------------------------------------------------------ */
+.spr-link-voltar,
+.spr-prof-dashboard__link-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pd-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms var(--spr-ease-fast);
+}
+
+.spr-link-voltar:hover,
+.spr-prof-dashboard__link-voltar:hover {
+  color: var(--pd-orange);
+}
+
+/* ------------------------------------------------------------------
+   Grupos de formulário
+   ------------------------------------------------------------------ */
+.spr-grupo-aluno {
+  position: relative;
+}
+
+.spr-grupo-periodo {
+  display: block;
+}
+
+.spr-label-bloco {
+  display: block;
+}
+
+.spr-grupo-datas {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.spr-campo-data {
+  flex: 1;
+  min-width: 9rem;
+}
+
+.spr-label-data {
+  margin-bottom: 4px;
+}
+
+.spr-ajuda-periodo {
+  display: block;
+  margin-top: 8px;
+  color: var(--pd-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------
+   Feedback de salvamento (sucesso / erro)
+   ------------------------------------------------------------------ */
+.spr-form-feedback {
+  margin-top: 16px;
+}
+
+.spr-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.spr-feedback svg {
+  flex-shrink: 0;
+}
+
+.spr-feedback--sucesso {
+  background-color: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: var(--pd-green);
+}
+
+.spr-feedback--erro {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: var(--pd-red);
+}
+
+/* ------------------------------------------------------------------
+   Select de aluno: loading e estado vazio
+   ------------------------------------------------------------------ */
+.spr-select-loading,
+.spr-select-vazio {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--pd-text-2);
+}
+
+/* ------------------------------------------------------------------
+   Erros inline e realce de campo inválido
+   ------------------------------------------------------------------ */
+.spr-erro-inline {
+  display: block;
+  margin-top: 8px;
+  color: var(--pd-red);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.spr-erro {
+  border-color: var(--pd-red) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+/* ------------------------------------------------------------------
+   Foto de perfil
+   ------------------------------------------------------------------ */
+.spr-grupo-foto {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.spr-pos-foto {
+  position: relative;
+  display: inline-block;
+}
+
+.spr-foto-perfil {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 4px solid var(--spr-color-border-subtle);
+}
+
+.spr-btn-foto {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--spr-color-papaya);
+  color: var(--spr-color-text-on-papaya);
+  border-radius: 9999px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 150ms var(--spr-ease-fast);
+}
+
+.spr-btn-foto:hover {
+  background-color: var(--spr-color-papaya-hover);
+}
+
+.spr-texto-foto {
+  margin-top: 8px;
+  color: var(--pd-text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------
+   Nome bloqueado + link de ajuda
+   ------------------------------------------------------------------ */
+.spr-aviso-nome {
+  display: block;
+  margin-top: 4px;
+  color: var(--pd-text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.spr-link-alterar-nome {
+  margin-left: 8px;
+  color: var(--pd-orange);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.spr-link-alterar-nome:hover {
+  color: var(--pd-orange-hover);
+}
+
+/* ------------------------------------------------------------------
+   Card de erro da lista de planos (renderizado via JS)
+   ------------------------------------------------------------------ */
+.spr-card-erro {
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.spr-icone-erro {
+  width: 32px;
+  height: 32px;
+  color: var(--pd-red);
+  margin-bottom: 8px;
+}
+
+.spr-texto-erro {
+  margin: 0;
+  color: var(--pd-red);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------
+   Ícone de data no card de plano (renderizado via JS)
+   ------------------------------------------------------------------ */
+.spr-icone-data {
+  width: 16px;
+  height: 16px;
+  color: var(--pd-text-2);
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------
+   Modificador de botão em bloco (largura total)
+   ------------------------------------------------------------------ */
+.spr-btn--bloco {
+  width: 100%;
+}

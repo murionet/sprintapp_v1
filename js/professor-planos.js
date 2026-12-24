@@ -138,6 +138,29 @@ function escaparHtml(valor) {
 const REGEX_DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
+ * Extrai as iniciais de um nome (máx. 2 letras, maiúsculas).
+ * Espelha o padrão usado no dashboard (professor-dashboard.js).
+ * @param {string} nome
+ * @returns {string}
+ */
+function obterIniciais(nome) {
+  const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return '?';
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
+}
+
+/**
+ * Capitaliza a primeira letra de um texto.
+ * @param {string} texto
+ * @returns {string}
+ */
+function capitalizar(texto) {
+  const s = String(texto || '');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
+/**
  * Valida os campos do plano de aula.
  * O link de vídeo NÃO é mais obrigatório (campo removido do formulário).
  * @param {{alunoId: string, titulo: string, descricao: string, dataInicio: string, dataFim: string}} campos
@@ -202,16 +225,40 @@ function carregarAlunosNoDropdown() {
   if (selectLoading) selectLoading.classList.remove('spr-hidden');
   if (selectVazio) selectVazio.classList.add('spr-hidden');
 
-  const alunos = carregarAlunos().filter((a) => a.professorId === usuario.uid && a.ativo);
-  selectAluno.innerHTML = '<option value="">Selecione o aluno</option>';
+  // Contrato honesto: distingue roster vazio (legítimo) de dado corrompido.
+  let todos = [];
+  let erroCarga = null;
+  const bruto = localStorage.getItem(ALUNOS_KEY);
+  if (bruto) {
+    try {
+      const parsed = JSON.parse(bruto);
+      if (Array.isArray(parsed)) todos = parsed;
+      else erroCarga = 'Os alunos salvos neste navegador estão em um formato inválido. Informe o suporte ou limpe os dados do site.';
+    } catch (_) {
+      erroCarga = 'Os alunos salvos neste navegador estão corrompidos. Informe o suporte ou limpe os dados do site.';
+    }
+  }
+  const alunos = todos.filter((a) => a && a.professorId === usuario.uid && a.ativo);
 
   if (selectLoading) selectLoading.classList.add('spr-hidden');
 
-  if (alunos.length === 0) {
-    if (selectVazio) selectVazio.classList.remove('spr-hidden');
+  if (erroCarga) {
+    if (selectVazio) {
+      selectVazio.textContent = erroCarga;
+      selectVazio.classList.remove('spr-hidden');
+    }
     return;
   }
 
+  if (alunos.length === 0) {
+    if (selectVazio) {
+      selectVazio.textContent = 'Você ainda não tem alunos ativos. Cadastre um no Dashboard para vincular planos de aula.';
+      selectVazio.classList.remove('spr-hidden');
+    }
+    return;
+  }
+
+  selectAluno.innerHTML = '<option value="">Selecione o aluno</option>';
   alunos.forEach((aluno) => {
     const nomeExibicao = aluno.nomeSocial || aluno.nome;
     const option = document.createElement('option');
@@ -383,7 +430,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Atalhos de teclado (F13) ---
   if (formPlano) {
     formPlano.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'TEXTAREA') return;
+      // Não intercepta Enter em textarea, botão, select ou link (F4):
+      // Enter em botão focado deve acionar o próprio botão, não submeter.
+      const alvo = e.target.tagName;
+      if (alvo === 'TEXTAREA' || alvo === 'BUTTON' || alvo === 'SELECT' || alvo === 'A') return;
       if (e.key === 'Enter') {
         e.preventDefault();
         formPlano.requestSubmit();
@@ -528,6 +578,22 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.href = 'auth.html';
     return;
   }
+
+  // --- Sidebar com identidade real do professor logado (F2) ---
+  const nomeProf = usuario.nome || 'Docente';
+  const genero = String(usuario.genero || usuario.sexo || '').toLowerCase();
+  const feminino = genero === 'feminino' || genero === 'f';
+  const masculino = genero === 'masculino' || genero === 'm';
+  const cargo = feminino ? 'Prof.ª' : masculino ? 'Prof.' : 'Docente';
+  const modalidade = capitalizar(usuario.modalidade || 'Inglês');
+  const perfilProf = `${cargo} de ${modalidade}`;
+
+  const avatarProf = document.getElementById('avatar-professor-planos');
+  const sidebarNome = document.getElementById('sidebar-nome-planos');
+  const sidebarRole = document.getElementById('sidebar-role-planos');
+  if (avatarProf) avatarProf.textContent = obterIniciais(nomeProf);
+  if (sidebarNome) sidebarNome.textContent = nomeProf;
+  if (sidebarRole) sidebarRole.textContent = perfilProf;
 
   carregarAlunosNoDropdown();
   renderPlanos();
