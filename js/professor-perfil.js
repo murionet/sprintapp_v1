@@ -31,6 +31,11 @@ const inputFoto = document.getElementById('perfil-foto-input');
 const imgFoto = document.getElementById('perfil-foto-preview');
 const btnPerfilSalvar = document.getElementById('btn-perfil-salvar');
 
+// Feedback de salvamento (F1)
+const feedbackPerfilSucesso = document.getElementById('feedback-perfil-sucesso');
+const feedbackPerfilErro = document.getElementById('feedback-perfil-erro');
+const feedbackPerfilErroTexto = document.getElementById('feedback-perfil-erro-texto');
+
 // -------------------------------------------------------------------------
 // localStorage
 // -------------------------------------------------------------------------
@@ -112,16 +117,65 @@ document.addEventListener('DOMContentLoaded', () => {
   if (inputVisivel) inputVisivel.checked = usuario.visivelParaAlunos !== false;
   if (imgFoto && usuario.foto) imgFoto.src = usuario.foto;
 
-  // --- Formulário salvar ---
+  // --- Atalhos de teclado (F13) ---
+  if (formPerfil) {
+    formPerfil.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        formPerfil.requestSubmit();
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const btnCancelar = document.getElementById('btn-perfil-cancelar');
+        if (btnCancelar) btnCancelar.focus();
+      }
+    });
+  }
+
+  // --- Estado sujo e confirmação de cancelar (F15) ---
+  let formularioPerfilSujo = false;
+  if (formPerfil) {
+    formPerfil.addEventListener('input', () => { formularioPerfilSujo = true; });
+    formPerfil.addEventListener('reset', () => { formularioPerfilSujo = false; });
+  }
+  const btnCancelarPerfil = document.getElementById('btn-perfil-cancelar');
+  if (btnCancelarPerfil) {
+    btnCancelarPerfil.addEventListener('click', () => {
+      if (!formularioPerfilSujo) return;
+      const msg = btnCancelarPerfil.getAttribute('data-confirmar-cancelar') ||
+        'As alterações não salvas serão perdidas. Deseja mesmo cancelar?';
+      if (!confirm(msg)) return;
+      formularioPerfilSujo = false;
+      formPerfil.reset();
+    });
+  }
+
+  // --- Formulário salvar (F1: feedback visual) ---
   if (formPerfil) {
     formPerfil.addEventListener('submit', (e) => {
       e.preventDefault();
 
+      if (feedbackPerfilSucesso) feedbackPerfilSucesso.classList.add('spr-hidden');
+      if (feedbackPerfilErro) feedbackPerfilErro.classList.add('spr-hidden');
+
       const usuarios = carregarUsuarios();
       const idx = usuarios.findIndex((u) => u.uid === usuario.uid);
       if (idx === -1) {
-        alert('Usuário não encontrado.');
+        if (feedbackPerfilErro) {
+          feedbackPerfilErroTexto.textContent = 'Usuário não encontrado.';
+          feedbackPerfilErro.classList.remove('spr-hidden');
+        } else {
+          alert('Usuário não encontrado.');
+        }
         return;
+      }
+
+      // Estado de carregamento no botão (F1)
+      if (btnPerfilSalvar) {
+        btnPerfilSalvar.disabled = true;
+        btnPerfilSalvar.textContent = 'Salvando…';
+        btnPerfilSalvar.classList.add('spr-btn--carregando');
       }
 
       // Atualiza dados (nome é imutável - não altera do storage)
@@ -140,7 +194,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const usuarioAtualizado = { ...usuarios[idx] };
       localStorage.setItem('sprint_usuario_dev', JSON.stringify(usuarioAtualizado));
 
-      alert('Perfil atualizado com sucesso!');
+      formularioPerfilSujo = false;
+      if (feedbackPerfilSucesso) {
+        feedbackPerfilSucesso.classList.remove('spr-hidden');
+        setTimeout(() => feedbackPerfilSucesso.classList.add('spr-hidden'), 4000);
+      } else {
+        alert('Perfil atualizado com sucesso!');
+      }
+      if (btnPerfilSalvar) {
+        btnPerfilSalvar.disabled = false;
+        btnPerfilSalvar.textContent = 'Salvar Alterações';
+        btnPerfilSalvar.classList.remove('spr-btn--carregando');
+      }
     });
   }
 

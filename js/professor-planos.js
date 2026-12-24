@@ -24,6 +24,22 @@ const overlayMenu = document.getElementById('overlay-menu-planos');
 const formPlano = document.getElementById('form-plano-aula');
 const selectAluno = document.getElementById('plano-aluno');
 const cardsPlanos = document.getElementById('cards-planos');
+const estadoVazioPlanos = document.getElementById('estado-vazio-planos');
+
+// Feedback de salvamento (F1)
+const btnSalvarPlano = document.getElementById('btn-plano-salvar');
+const feedbackSucesso = document.getElementById('feedback-plano-sucesso');
+const feedbackErro = document.getElementById('feedback-plano-erro');
+const feedbackErroTexto = document.getElementById('feedback-plano-erro-texto');
+
+// Select de aluno: loading e vazio (F11)
+const selectLoading = document.getElementById('select-plano-loading');
+const selectVazio = document.getElementById('select-plano-vazio');
+
+// Validação de intervalo de datas (F10)
+const erroIntervalo = document.getElementById('erro-intervalo-datas');
+const inputDataInicio = document.getElementById('plano-data-inicio');
+const inputDataFim = document.getElementById('plano-data-fim');
 
 // -------------------------------------------------------------------------
 // localStorage
@@ -42,17 +58,136 @@ function carregarAlunos() {
 function salvarAlunos(alunos) {
   try { localStorage.setItem(ALUNOS_KEY, JSON.stringify(alunos)); } catch (_) { }
 }
+/**
+ * Carrega os planos do localStorage com contrato honesto.
+ * Nunca devolve lista vazia silenciosa quando o dado está corrompido:
+ * isso informaria ao usuário que "não há planos" quando na verdade há um problema.
+ * @returns {{ok: boolean, dados: Array, erro?: string}}
+ */
 function carregarPlanos() {
-  try { return JSON.parse(localStorage.getItem(PLANOS_KEY) || '[]'); } catch (_) { return []; }
+  const bruto = localStorage.getItem(PLANOS_KEY);
+  if (!bruto) return { ok: true, dados: [] };
+  try {
+    const dados = JSON.parse(bruto);
+    if (!Array.isArray(dados)) {
+      return { ok: false, dados: [], erro: 'Os planos salvos neste navegador estão em um formato inválido (não é uma lista). avise o suporte ou limpe os dados do site.' };
+    }
+    return { ok: true, dados };
+  } catch (_) {
+    return { ok: false, dados: [], erro: 'Os planos salvos neste navegador estão corrompidos (JSON inválido).' };
+  }
 }
+
+/**
+ * Salva os planos no localStorage sem falhar em silêncio.
+ * Sempre faz leitura de volta para confirmar que os dados persistiram
+ * (proteção contra storage "mudo", quota cheia e modo privado).
+ * @param {Array} planos
+ * @returns {{ok: boolean, erro?: string}}
+ */
 function salvarPlanos(planos) {
-  try { localStorage.setItem(PLANOS_KEY, JSON.stringify(planos)); } catch (_) { }
+  try {
+    localStorage.setItem(PLANOS_KEY, JSON.stringify(planos));
+  } catch (erro) {
+    const quota = erro && (erro.name === 'QuotaExceededError' || erro.name === 'NS_ERROR_DOM_QUOTA_REACHED' || erro.code === 22);
+    const motivo = quota
+      ? 'o armazenamento do navegador está cheio'
+      : (erro && erro.message) || 'motivo desconhecido';
+    return { ok: false, erro: `Não foi possível salvar os planos: ${motivo}.` };
+  }
+
+  // Leitura de volta (defesa em profundidade): confirma que o dado persistiu
+  try {
+    const confirmacao = JSON.parse(localStorage.getItem(PLANOS_KEY) || 'null');
+    if (!Array.isArray(confirmacao) || confirmacao.length !== planos.length) {
+      return { ok: false, erro: 'Não foi possível salvar os planos: o navegador não confirmou a gravação (armazenamento bloqueado ou modo privado?).' };
+    }
+  } catch (_) {
+    return { ok: false, erro: 'Não foi possível salvar os planos: a gravação não pôde ser verificada neste navegador.' };
+  }
+
+  return { ok: true };
 }
+
 function obterUsuarioLogado() {
   try {
     if (localStorage.getItem('sprint_auth_dev') !== 'true') return null;
     return JSON.parse(localStorage.getItem('sprint_usuario_dev') || 'null');
   } catch (_) { return null; }
+}
+
+// -------------------------------------------------------------------------
+// Helpers puros (validação e formatação)
+// -------------------------------------------------------------------------
+
+/**
+ * Escapa caracteres especiais para uso seguro em templates HTML.
+ * @param {*} valor
+ * @returns {string}
+ */
+function escaparHtml(valor) {
+  return String(valor == null ? '' : valor).replace(/[&<>"']/g, (caractere) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[caractere]));
+}
+
+const REGEX_DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Valida os campos do plano de aula.
+ * O link de vídeo NÃO é mais obrigatório (campo removido do formulário).
+ * @param {{alunoId: string, titulo: string, descricao: string, dataInicio: string, dataFim: string}} campos
+ * @returns {{ok: boolean, erros: string[]}}
+ */
+function validarPlano(campos) {
+  const erros = [];
+  const { alunoId, titulo, descricao, dataInicio, dataFim } = campos || {};
+
+  if (!alunoId) erros.push('Selecione o aluno.');
+  if (!titulo) erros.push('Informe o título da aula.');
+  if (!descricao) erros.push('Informe a descrição / objetivo.');
+
+  const inicioValido = REGEX_DATA_ISO.test(String(dataInicio || ''));
+  const fimValido = REGEX_DATA_ISO.test(String(dataFim || ''));
+
+  if (!inicioValido) erros.push('Informe a data inicial do período.');
+  if (!fimValido) erros.push('Informe a data final do período.');
+
+  // Datas ISO (AAAA-MM-DD) podem ser comparadas lexicograficamente
+  if (inicioValido && fimValido && dataFim < dataInicio) {
+    erros.push('A data final do período não pode ser anterior à data inicial.');
+  }
+
+  return { ok: erros.length === 0, erros };
+}
+
+/**
+ * Formata o período do plano para exibição (dd/mm/aaaa).
+ * Aceita o formato novo (periodoInicio/periodoFim) e o legado (data).
+ * @param {object|null} plano
+ * @returns {string}
+ */
+function formatarPeriodo(plano) {
+  if (!plano) return 'Período não informado';
+
+  const paraBr = (iso) => {
+    const partes = REGEX_DATA_ISO.test(String(iso || '')) ? String(iso).split('-') : null;
+    return partes ? `${partes[2]}/${partes[1]}/${partes[0]}` : null;
+  };
+
+  const inicio = paraBr(plano.periodoInicio);
+  const fim = paraBr(plano.periodoFim);
+  if (inicio && fim) return inicio === fim ? inicio : `${inicio} a ${fim}`;
+
+  // Plano legado: campo único "data"
+  const unica = paraBr(plano.data);
+  if (unica) return unica;
+
+  return 'Período não informado';
 }
 
 // -------------------------------------------------------------------------
@@ -64,8 +199,18 @@ function carregarAlunosNoDropdown() {
   const usuario = obterUsuarioLogado();
   if (!usuario) return;
 
+  if (selectLoading) selectLoading.classList.remove('spr-hidden');
+  if (selectVazio) selectVazio.classList.add('spr-hidden');
+
   const alunos = carregarAlunos().filter((a) => a.professorId === usuario.uid && a.ativo);
   selectAluno.innerHTML = '<option value="">Selecione o aluno</option>';
+
+  if (selectLoading) selectLoading.classList.add('spr-hidden');
+
+  if (alunos.length === 0) {
+    if (selectVazio) selectVazio.classList.remove('spr-hidden');
+    return;
+  }
 
   alunos.forEach((aluno) => {
     const nomeExibicao = aluno.nomeSocial || aluno.nome;
@@ -83,55 +228,86 @@ function renderPlanos() {
   const usuario = obterUsuarioLogado();
   if (!usuario) return;
 
-  const planos = carregarPlanos().filter((p) => p.professorId === usuario.uid && p.ativo);
-  const alunos = carregarAlunos();
-  const alunosMap = {};
-  alunos.forEach((a) => { alunosMap[a.id] = a; });
-
-  if (planos.length === 0) {
+  const carregados = carregarPlanos();
+  if (!carregados.ok) {
+    // Dados corrompidos: mostra o problema em vez de fingir que está vazio
     cardsPlanos.innerHTML = `
       <div class="spr-prof-dashboard__card-aluno">
-        <div class="spr-prof-dashboard__card-aluno-conteudo" style="text-align: center; padding: var(--spr-space-6);">
-          <span style="font-size: 3rem; opacity: 0.5; display: block; margin-bottom: var(--spr-space-3);">📝</span>
-          <p style="color: var(--spr-color-text-tertiary); margin: 0;">Nenhum plano de aula criado ainda.</p>
+        <div class="spr-prof-dashboard__card-aluno-conteudo spr-card-erro">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spr-icone-erro" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <p class="spr-texto-erro">${escaparHtml(carregados.erro)}</p>
         </div>
       </div>
     `;
     return;
   }
 
+  const planos = carregados.dados.filter((p) => p && p.professorId === usuario.uid && p.ativo);
+  const alunos = carregarAlunos();
+  const alunosMap = {};
+  alunos.forEach((a) => { if (a && a.id) alunosMap[a.id] = a; });
+
+  if (planos.length === 0) {
+    cardsPlanos.innerHTML = '';
+    if (estadoVazioPlanos) estadoVazioPlanos.classList.remove('spr-hidden');
+    return;
+  }
+  if (estadoVazioPlanos) estadoVazioPlanos.classList.add('spr-hidden');
+
   planos.forEach((plano) => {
     const aluno = alunosMap[plano.alunoId];
     const nomeAluno = aluno ? (aluno.nomeSocial || aluno.nome) : 'Aluno desconhecido';
+    const titulo = String(plano.titulo || 'Plano sem título');
+    const periodo = formatarPeriodo(plano);
 
     const card = document.createElement('div');
     card.className = 'spr-prof-dashboard__card-aluno';
     card.innerHTML = `
       <div class="spr-prof-dashboard__card-aluno-topo">
-        <h3 class="spr-prof-dashboard__card-aluno-nome">${plano.titulo}</h3>
-        <span style="font-size: var(--spr-text-xs); color: var(--spr-color-info); font-weight: var(--spr-font-weight-body-semibold);">📅</span>
+        <h3 class="spr-prof-dashboard__card-aluno-nome">${escaparHtml(titulo)}</h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="spr-icone-data" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span class="spr-sr-only">Data</span>
       </div>
-      <p class="spr-prof-dashboard__card-aluno-meta">Aluno: ${nomeAluno}</p>
-      <p class="spr-prof-dashboard__card-aluno-meta">${plano.data} • ${plano.descricao || 'Sem descrição'}</p>
+      <p class="spr-prof-dashboard__card-aluno-meta">Aluno: ${escaparHtml(nomeAluno)}</p>
+      <p class="spr-prof-dashboard__card-aluno-meta">${escaparHtml(periodo)} • ${escaparHtml(plano.descricao || 'Sem descrição')}</p>
       <div class="spr-prof-dashboard__card-aluno-acoes">
-        <button class="spr-prof-dashboard__card-aluno-btn" aria-label="Ver detalhes de ${plano.titulo}">Ver</button>
-        <button class="spr-prof-dashboard__card-aluno-btn" aria-label="Excluir ${plano.titulo}">Excluir</button>
+        <button type="button" class="spr-prof-dashboard__card-aluno-btn" data-acao="ver" aria-label="Ver detalhes de ${escaparHtml(titulo)}">Ver</button>
+        <button type="button" class="spr-prof-dashboard__card-aluno-btn" data-acao="excluir" aria-label="Excluir ${escaparHtml(titulo)}">Excluir</button>
       </div>
     `;
 
-    card.querySelector('[aria-label="Ver"]').addEventListener('click', (e) => {
-      e.stopPropagation();
-      alert(`Plano: ${plano.titulo}\nAluno: ${nomeAluno}\nData: ${plano.data}\nVídeo: ${plano.video || 'Não informado'}\n\n${plano.descricao}`);
-    });
+    // CORREÇÃO: o seletor antigo ([aria-label="Ver"]) buscava correspondência
+    // EXATA e nunca encontrava o botão ("Ver detalhes de X"), lançando TypeError
+    // e impedindo que a lista de planos fosse renderizada (causa do
+    // "plano não fica salvo"). Agora usa data-acao, como nos módulos
+    // professor-financeiro.js e professor-playlists.js.
+    const btnVer = card.querySelector('[data-acao="ver"]');
+    if (btnVer) {
+      btnVer.addEventListener('click', (e) => {
+        e.stopPropagation();
+        alert(`Plano: ${titulo}\nAluno: ${nomeAluno}\nPeríodo: ${periodo}\n\n${plano.descricao || 'Sem descrição'}`);
+      });
+    }
 
-    card.querySelector('[aria-label="Excluir"]').addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (confirm('Deseja realmente excluir este plano de aula?')) {
-        const planos = carregarPlanos().filter((p) => p.id !== plano.id);
-        salvarPlanos(planos);
-        renderPlanos();
-      }
-    });
+    const btnExcluir = card.querySelector('[data-acao="excluir"]');
+    if (btnExcluir) {
+      btnExcluir.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm('Deseja realmente excluir este plano de aula?')) {
+          const atuais = carregarPlanos();
+          if (!atuais.ok) {
+            alert(atuais.erro);
+            return;
+          }
+          const resultado = salvarPlanos(atuais.dados.filter((p) => p && p.id !== plano.id));
+          if (!resultado.ok) {
+            alert(resultado.erro);
+            return;
+          }
+          renderPlanos();
+        }
+      });
+    }
 
     cardsPlanos.appendChild(card);
   });
@@ -184,45 +360,165 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // --- Formulário plano de aula ---
+  // --- Validação de intervalo de datas em tempo real (F10) ---
+  if (inputDataInicio && inputDataFim && erroIntervalo) {
+    const atualizarIntervalo = () => {
+      const inicio = inputDataInicio.value;
+      const fim = inputDataFim.value;
+      if (inicio) inputDataFim.min = inicio;
+      if (fim) inputDataInicio.max = fim;
+      if (inicio && fim && fim < inicio) {
+        erroIntervalo.classList.remove('spr-hidden');
+        inputDataFim.classList.add('spr-erro');
+      } else {
+        erroIntervalo.classList.add('spr-hidden');
+        inputDataFim.classList.remove('spr-erro');
+      }
+    };
+    inputDataInicio.addEventListener('change', atualizarIntervalo);
+    inputDataFim.addEventListener('change', atualizarIntervalo);
+    atualizarIntervalo();
+  }
+
+  // --- Atalhos de teclado (F13) ---
+  if (formPlano) {
+    formPlano.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        formPlano.requestSubmit();
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const btnCancelar = document.getElementById('btn-plano-cancelar');
+        if (btnCancelar) btnCancelar.focus();
+      }
+    });
+  }
+
+  // --- Estado sujo e confirmação de cancelar (F15) ---
+  let formularioSujo = false;
+  if (formPlano) {
+    formPlano.addEventListener('input', () => { formularioSujo = true; });
+    formPlano.addEventListener('reset', () => { formularioSujo = false; });
+  }
+  const btnCancelarPlano = document.getElementById('btn-plano-cancelar');
+  if (btnCancelarPlano) {
+    btnCancelarPlano.addEventListener('click', () => {
+      if (!formularioSujo) return;
+      const msg = btnCancelarPlano.getAttribute('data-confirmar-cancelar') ||
+        'As alterações não salvas serão perdidas. Deseja mesmo cancelar?';
+      if (!confirm(msg)) return;
+      formularioSujo = false;
+      formPlano.reset();
+    });
+  }
+
+  // --- Formulário plano de aula (F1: feedback visual) ---
   if (formPlano) {
     formPlano.addEventListener('submit', (e) => {
       e.preventDefault();
 
+      // Esconde feedbacks anteriores
+      if (feedbackSucesso) feedbackSucesso.classList.add('spr-hidden');
+      if (feedbackErro) feedbackErro.classList.add('spr-hidden');
+
       const usuario = obterUsuarioLogado();
       if (!usuario) {
-        alert('Usuário não autenticado.');
+        if (feedbackErro) {
+          feedbackErroTexto.textContent = 'Usuário não autenticado.';
+          feedbackErro.classList.remove('spr-hidden');
+        } else {
+          alert('Usuário não autenticado.');
+        }
         return;
       }
 
-      const alunoId = selectAluno.value;
-      const titulo = document.getElementById('plano-titulo').value.trim();
-      const descricao = document.getElementById('plano-descricao').value.trim();
-      const video = document.getElementById('plano-video').value.trim();
-      const data = document.getElementById('plano-data').value;
+      const campos = {
+        alunoId: selectAluno ? selectAluno.value : '',
+        titulo: document.getElementById('plano-titulo').value.trim(),
+        descricao: document.getElementById('plano-descricao').value.trim(),
+        dataInicio: document.getElementById('plano-data-inicio').value,
+        dataFim: document.getElementById('plano-data-fim').value,
+      };
 
-      if (!alunoId || !titulo || !descricao || !video || !data) {
-        alert('Preencha todos os campos.');
+      const validacao = validarPlano(campos);
+      if (!validacao.ok) {
+        if (feedbackErro) {
+          feedbackErroTexto.textContent = validacao.erros.join(' ');
+          feedbackErro.classList.remove('spr-hidden');
+        } else {
+          alert(validacao.erros.join('\n'));
+        }
         return;
       }
 
-      const planos = carregarPlanos();
+      // Estado de carregamento no botão (F1)
+      if (btnSalvarPlano) {
+        btnSalvarPlano.disabled = true;
+        btnSalvarPlano.textContent = 'Salvando…';
+        btnSalvarPlano.classList.add('spr-btn--carregando');
+      }
+
+      const carregados = carregarPlanos();
+      if (!carregados.ok) {
+        if (feedbackErro) {
+          feedbackErroTexto.textContent = carregados.erro;
+          feedbackErro.classList.remove('spr-hidden');
+        } else {
+          alert(carregados.erro);
+        }
+        if (btnSalvarPlano) {
+          btnSalvarPlano.disabled = false;
+          btnSalvarPlano.textContent = 'Salvar Plano de Aula';
+          btnSalvarPlano.classList.remove('spr-btn--carregando');
+        }
+        return;
+      }
+
+      const planos = carregados.dados;
       planos.push({
         id: `plano_${Date.now()}`,
         professorId: usuario.uid,
-        alunoId,
-        titulo,
-        descricao,
-        video,
-        data,
+        alunoId: campos.alunoId,
+        titulo: campos.titulo,
+        descricao: campos.descricao,
+        periodoInicio: campos.dataInicio,
+        periodoFim: campos.dataFim,
         criadoEm: new Date().toISOString(),
         ativo: true,
       });
-      salvarPlanos(planos);
 
+      const resultado = salvarPlanos(planos);
+      if (!resultado.ok) {
+        if (feedbackErro) {
+          feedbackErroTexto.textContent = resultado.erro;
+          feedbackErro.classList.remove('spr-hidden');
+        } else {
+          alert(resultado.erro);
+        }
+        if (btnSalvarPlano) {
+          btnSalvarPlano.disabled = false;
+          btnSalvarPlano.textContent = 'Salvar Plano de Aula';
+          btnSalvarPlano.classList.remove('spr-btn--carregando');
+        }
+        return;
+      }
+
+      formularioSujo = false;
       formPlano.reset();
       renderPlanos();
-      alert('Plano de aula salvo com sucesso!');
+      if (feedbackSucesso) {
+        feedbackSucesso.classList.remove('spr-hidden');
+        setTimeout(() => feedbackSucesso.classList.add('spr-hidden'), 4000);
+      } else {
+        alert('Plano de aula salvo com sucesso!');
+      }
+      if (btnSalvarPlano) {
+        btnSalvarPlano.disabled = false;
+        btnSalvarPlano.textContent = 'Salvar Plano de Aula';
+        btnSalvarPlano.classList.remove('spr-btn--carregando');
+      }
     });
   }
 

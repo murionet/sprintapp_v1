@@ -30,10 +30,10 @@
       </div>
 
       <div class="spr-prof-dashboard__menu-header">
-        <div class="spr-prof-dashboard__menu-avatar" id="avatar-professor-planos" aria-hidden="true">P</div>
+        <div class="spr-prof-dashboard__menu-avatar" id="avatar-professor-planos" aria-hidden="true" data-iniciais="JE">JE</div>
         <div class="spr-prof-dashboard__menu-info">
-          <h3 class="spr-prof-dashboard__menu-nome" id="sidebar-nome-planos">Professor</h3>
-          <p class="spr-prof-dashboard__menu-role" id="sidebar-role-planos">Professor</p>
+          <h3 class="spr-prof-dashboard__menu-nome" id="sidebar-nome-planos" data-nome="Julia Eduarda">Julia Eduarda</h3>
+          <p class="spr-prof-dashboard__menu-role" id="sidebar-role-planos" data-role="Docente • Inglês">Docente • Inglês</p>
         </div>
       </div>
 
@@ -41,7 +41,7 @@
         <button
           type="button"
           class="spr-prof-dashboard__menu-item"
-          id="menu-dashboard-planos"
+          id="menu-dashboard"
           data-tela="dashboard"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
@@ -50,7 +50,7 @@
         <button
           type="button"
           class="spr-prof-dashboard__menu-item"
-          id="menu-playlists-planos"
+          id="menu-playlists"
           data-tela="playlists"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="8" y2="14"></line><line x1="16" y1="21" x2="16" y2="14"></line><line x1="12" y1="17" x2="12" y2="17"></line></svg>
@@ -59,7 +59,7 @@
         <button
           type="button"
           class="spr-prof-dashboard__menu-item spr-prof-dashboard__menu-item--ativo"
-          id="menu-planos-planos"
+          id="menu-planos"
           data-tela="planos"
           aria-current="page"
         >
@@ -69,7 +69,7 @@
         <button
           type="button"
           class="spr-prof-dashboard__menu-item"
-          id="menu-financeiro-planos"
+          id="menu-financeiro"
           data-tela="financeiro"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>
@@ -78,7 +78,7 @@
         <button
           type="button"
           class="spr-prof-dashboard__menu-item"
-          id="menu-perfil-planos"
+          id="menu-perfil"
           data-tela="perfil"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -87,7 +87,7 @@
       </nav>
 
       <div class="spr-prof-dashboard__menu-footer">
-        <button class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-menu-sair-planos" style="width: 100%;">
+        <button class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario spr-btn--bloco" id="btn-menu-sair-planos">
           Sair da conta
         </button>
       </div>
@@ -136,35 +136,30 @@
       <main class="spr-prof-dashboard__conteudo" id="conteudo-prof-planos">
         <div class="spr-prof-dashboard__container">
 
-          <header style="margin-bottom: var(--spr-space-6);">
-            <h1 class="spr-prof-dashboard__secao-titulo" style="font-size: var(--spr-text-2xl); margin: 0;">
-              <span class="spr-prof-dashboard__secao-icone">📝</span>
-              Planos de Aula
-            </h1>
-            <p style="color: var(--spr-color-text-secondary); font-size: var(--spr-text-sm); margin: 0;">
-              Crie planos de aula vinculados a um aluno cadastrado.
-            </p>
-          </header>
-
           <!-- Botão voltar -->
-          <div style="margin-bottom: var(--spr-space-6);">
-            <a href="professor-dashboard.html" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" style="padding: var(--spr-space-3) var(--spr-space-6);">
-              ← Voltar ao Dashboard
+          <div class="spr-margem-bottom-6">
+            <a href="professor-dashboard.html" class="spr-prof-dashboard__link-voltar spr-link-voltar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              Voltar ao Dashboard
             </a>
           </div>
 
           <!-- Formulário de plano de aula -->
           <section class="spr-prof-dashboard__secao" aria-label="Criar plano de aula">
-            <div class="spr-prof-dashboard__modal-conteudo" style="max-width: 48rem; margin: 0 auto;">
-              <h2 class="spr-prof-dashboard__modal-titulo" style="margin-bottom: var(--spr-space-6);">Novo Plano de Aula</h2>
+            <div class="spr-prof-dashboard__modal-conteudo spr-form-conteudo">
+              <h2 class="spr-prof-dashboard__modal-titulo spr-titulo-form">Novo Plano de Aula</h2>
 
-              <form id="form-plano-aula" novalidate>
-                <div class="spr-prof-dashboard__modal-grupo">
+              <form id="form-plano-aula" novalidate data-atalho-submit="Enter" data-atalho-cancelar="Esc">
+                <div class="spr-prof-dashboard__modal-grupo spr-grupo-aluno">
                   <label class="spr-prof-dashboard__modal-label" for="plano-aluno">Aluno</label>
                   <select id="plano-aluno" class="spr-prof-dashboard__modal-select" required>
                     <option value="">Selecione o aluno</option>
                     <!-- Opções preenchidas por JS -->
                   </select>
+                  <span class="spr-select-loading spr-hidden" id="select-plano-loading" role="status" aria-label="Carregando alunos">Carregando alunos…</span>
+                  <span class="spr-select-vazio spr-hidden" id="select-plano-vazio" role="alert">
+                    Não foi possível carregar os alunos. Verifique sua conexão.
+                  </span>
                 </div>
 
                 <div class="spr-prof-dashboard__modal-grupo">
@@ -177,25 +172,38 @@
                   <textarea id="plano-descricao" class="spr-prof-dashboard__modal-textarea" placeholder="O que o aluno vai aprender nesta aula..." required></textarea>
                 </div>
 
-                <div class="spr-prof-dashboard__modal-grupo">
-                  <span class="spr-prof-dashboard__modal-label" style="display: block;">Período do Plano</span>
-                  <div style="display: flex; gap: var(--spr-space-3); flex-wrap: wrap;">
-                    <div style="flex: 1; min-width: 9rem;">
-                      <label class="spr-prof-dashboard__modal-label" for="plano-data-inicio" style="margin-bottom: 4px; font-weight: 500;">De</label>
-                      <input type="date" id="plano-data-inicio" class="spr-prof-dashboard__modal-input" required />
+                <div class="spr-prof-dashboard__modal-grupo spr-grupo-periodo">
+                  <span class="spr-prof-dashboard__modal-label spr-label-bloco">Período do Plano</span>
+                  <div class="spr-grupo-datas">
+                    <div class="spr-campo-data">
+                      <label class="spr-prof-dashboard__modal-label spr-label-data" for="plano-data-inicio">De</label>
+                      <input type="date" id="plano-data-inicio" class="spr-prof-dashboard__modal-input" required data-maximo-dependente="plano-data-fim" />
                     </div>
-                    <div style="flex: 1; min-width: 9rem;">
-                      <label class="spr-prof-dashboard__modal-label" for="plano-data-fim" style="margin-bottom: 4px; font-weight: 500;">Até</label>
-                      <input type="date" id="plano-data-fim" class="spr-prof-dashboard__modal-input" required />
+                    <div class="spr-campo-data">
+                      <label class="spr-prof-dashboard__modal-label spr-label-data" for="plano-data-fim">Até</label>
+                      <input type="date" id="plano-data-fim" class="spr-prof-dashboard__modal-input" required data-minimo-dependente="plano-data-inicio" />
                     </div>
+                    <span class="spr-erro-inline spr-hidden" id="erro-intervalo-datas" role="alert">
+                      A data "Até" não pode ser anterior à data "De".
+                    </span>
                   </div>
-                  <span style="font-size: var(--spr-text-xs); color: var(--spr-color-text-tertiary); margin-top: var(--spr-space-2); display: block;">
+                  <span class="spr-ajuda-periodo">
                     Escolha o intervalo da semana (ex.: segunda a domingo). O calendário do Dashboard marcará todos os dias do período.
                   </span>
                 </div>
 
-                <div class="spr-prof-dashboard__modal-acoes" style="margin-top: var(--spr-space-8);">
-                  <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-plano-cancelar">Cancelar</button>
+                <div class="spr-form-feedback">
+                  <div role="status" class="spr-feedback spr-feedback--sucesso spr-hidden" id="feedback-plano-sucesso" aria-live="polite">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Plano salvo com sucesso</span>
+                  </div>
+                  <div role="alert" class="spr-feedback spr-feedback--erro spr-hidden" id="feedback-plano-erro" aria-live="assertive">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span id="feedback-plano-erro-texto">Não foi possível salvar. Tente novamente.</span>
+                  </div>
+                </div>
+                <div class="spr-prof-dashboard__modal-acoes spr-acoes-form">
+                  <button type="button" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--secundario" id="btn-plano-cancelar" data-confirmar-cancelar="As alterações não salvas serão perdidas. Deseja mesmo cancelar?">Cancelar</button>
                   <button type="submit" class="spr-prof-dashboard__modal-btn spr-prof-dashboard__modal-btn--primario" id="btn-plano-salvar">Salvar Plano de Aula</button>
                 </div>
               </form>
@@ -203,15 +211,32 @@
           </section>
 
           <!-- Lista de planos existentes -->
-          <section class="spr-prof-dashboard__secao" style="margin-top: var(--spr-space-8);" aria-label="Planos existentes">
+          <section class="spr-prof-dashboard__secao spr-secao-lista" aria-label="Planos existentes">
             <div class="spr-prof-dashboard__secao-titulo">
-              <span class="spr-prof-dashboard__secao-icone">📋</span>
+              <svg class="spr-prof-dashboard__secao-icone" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="8" y2="14"></line><line x1="16" y1="21" x2="16" y2="14"></line><line x1="12" y1="17" x2="12" y2="17"></line></svg>
+              <span class="spr-sr-only">Planos Criados</span>
               Planos Criados
             </div>
             <div class="spr-prof-dashboard__cards" id="cards-planos">
               <!-- Cards preenchidos por JS -->
             </div>
           </section>
+
+          <div class="spr-prof-dashboard__estado-vazio spr-hidden" id="estado-vazio-planos">
+            <span class="spr-prof-dashboard__estado-vazio-icone" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </span>
+            <h3 class="spr-prof-dashboard__estado-vazio-titulo">Nenhum plano de aula ainda</h3>
+            <p class="spr-prof-dashboard__estado-vazio-descricao">
+              Preencha o formulário acima para criar seu primeiro plano de aula vinculado a um aluno.
+            </p>
+          </div>
 
         </div>
       </main>
