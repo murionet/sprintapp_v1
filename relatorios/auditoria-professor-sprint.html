@@ -71,8 +71,24 @@
   .tela h3 { margin-top: 0; }
   .tela h3 code { font-size: 13px; }
   .ok { color: #4ADE80; font-weight: 600; }
+  nav.sumario { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 24px; }
+  nav.sumario h2 { margin: 0 0 10px; border: none; padding: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); }
+  nav.sumario ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.sumario li { margin-bottom: 4px; break-inside: avoid; }
+  nav.sumario a { color: var(--text); text-decoration: none; }
+  nav.sumario a:hover { color: var(--orange); }
+  .nota { background: rgba(255,128,0,.08); border: 1px solid rgba(255,128,0,.28); border-radius: 10px; padding: 12px 14px; margin: 12px 0; color: var(--text-2); font-size: 13.5px; }
+  .nota strong { color: var(--text); }
+  ol.fluxo { counter-reset: passo; list-style: none; padding-left: 0; }
+  ol.fluxo li { counter-increment: passo; position: relative; padding-left: 36px; margin-bottom: 10px; }
+  ol.fluxo li::before { content: counter(passo); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 999px; background: rgba(255,128,0,.14); color: #FDBA74; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .tabela-wrap { overflow-x: auto; }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 12px; }
+  @media (max-width: 720px) { nav.sumario ol { columns: 1; } }
   @media print {
+    nav.sumario { display: none; }
+    .nota { background: #F5F5F5; border-color: #DDD; }
+    ol.fluxo li::before { background: #FEF3C7; color: #92400E; }
     body { background: #FFFFFF; color: #111; }
     .wrap { padding: 0; max-width: none; }
     .btn-print { display: none; }
@@ -95,13 +111,28 @@
   <header class="topo">
     <div>
       <h1>Auditoria e Refinamento <span>— Telas do Professor</span></h1>
-      <p class="meta">Projeto <strong>Sprint</strong> · 25/12/2026 (UTC-03:00) · execução 100% autônoma · inclui rodada 2 (E2E real via Edge headless/CDP), publicação no GitHub Pages e rodada 3 (exclusão de matrícula em todas as telas)</p>
+      <p class="meta">Projeto <strong>Sprint</strong> · 25/12/2026 (UTC-03:00) · execução 100% autônoma · inclui rodada 2 (E2E real via Edge headless/CDP), publicação no GitHub Pages, rodada 3 (exclusão de matrícula em todas as telas), anexo técnico, guia de reprodução e backlog priorizado</p>
       <p class="meta">Escopo: <strong>5 telas</strong> do módulo Professor + todos os CSS/JS vinculados · camada de dados: <strong>localStorage + IndexedDB</strong></p>
     </div>
     <button class="btn-print" onclick="window.print()">🖨 Imprimir / Salvar como PDF</button>
   </header>
 
-  <section>
+  <nav class="sumario" aria-label="Sumário">
+    <h2>Sumário</h2>
+    <ol>
+      <li><a href="#s1">Resumo executivo</a></li>
+      <li><a href="#s2">Checklist das alterações (Antes x Depois)</a></li>
+      <li><a href="#s3">Mapeamento por tela</a></li>
+      <li><a href="#s4">Registro de decisões autônomas</a></li>
+      <li><a href="#s5">Refinamentos de UI/UX aplicados</a></li>
+      <li><a href="#s6">Validação, riscos e commits</a></li>
+      <li><a href="#s7">Anexo técnico — Rodada 3 (exclusão de matrícula)</a></li>
+      <li><a href="#s8">Guia de reprodução, testes e deploy</a></li>
+      <li><a href="#s9">Backlog priorizado e próximos passos</a></li>
+    </ol>
+  </nav>
+
+  <section id="s1">
     <h2>1. Resumo executivo</h2>
     <div class="kpis">
       <div class="kpi"><b>6</b><span>HTML lidos integralmente</span></div>
@@ -110,6 +141,8 @@
       <div class="kpi"><b>9</b><span>arquivos modificados (escopo)</span></div>
       <div class="kpi"><b>4</b><span>arquivos criados</span></div>
       <div class="kpi"><b>0</b><span>falhas no E2E (Edge/CDP)</span></div>
+      <div class="kpi"><b>142</b><span>verificações E2E (59 + 83)</span></div>
+      <div class="kpi"><b>8</b><span>commits publicados na main</span></div>
       <div class="kpi"><b>0</b><span>P0 / P1 restantes</span></div>
     </div>
     <p>A auditoria confirmou base sólida: layout v2 unificado nas 5 telas, IDs únicos, escape de HTML consistente, <strong>zero handlers mortos</strong>, <strong>zero links internos quebrados</strong> e <strong>zero <code>new Date("AAAA-MM-DD")</code></strong> cru em todo o projeto. As lacunas funcionais — inexistência de <strong>edição/exclusão de matrícula</strong>, ausência de <strong>seletor visual de data</strong> na "Data do pagamento" e ausência de <strong>toast</strong> — foram implementadas. O modal de aula do calendário, já funcional, foi refinado (contagem, ação real de navegação, hierarquia). Uma varredura cruzada de <code>getElementById</code> eliminou <strong>2 referências DOM mortas</strong>. Persistência <code>localStorage</code> (<code>sprint_*</code>) + <code>IndexedDB</code> (comprovantes) preservada integralmente.</p>
@@ -117,7 +150,7 @@
     <p><strong>Rodada 3 (exclusão de matrícula em todas as telas):</strong> exclusão no Dashboard passou a desativar <strong>todos</strong> os vínculos ativos do professor com o aluno, os planos e as playlists (soft delete: <code>ativo=false</code>); o vínculo ativo virou a fonte única de visibilidade em Dashboard (cards, métricas, calendário/modal), Planos (dropdown, cards e validação de submit), Playlists (alunos, dropdown, cards, modal e edição) e Financeiro (alunos, dropdown, histórico e contadores — pagamentos preservados no armazenamento, porém ocultos sem vínculo ativo). Seleções obsoletas em abas abertas são bloqueadas e as telas ressincronizam via <code>storage</code>/<code>pageshow</code>; alunos legados sem registro de vínculo continuam visíveis.</p>
   </section>
 
-  <section>
+  <section id="s2">
     <h2>2. Checklist das alterações solicitadas (Antes x Depois)</h2>
     <table>
       <thead><tr><th>#</th><th>Item</th><th>Status inicial</th><th>Evidência encontrada</th><th>O que foi alterado</th><th>Status final</th></tr></thead>
@@ -199,7 +232,7 @@
     </table>
   </section>
 
-  <section>
+  <section id="s3">
     <h2>3. Mapeamento por tela</h2>
 
     <div class="tela">
@@ -244,7 +277,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="s4">
     <h2>4. Registro de decisões autônomas</h2>
     <table>
       <thead><tr><th>#</th><th>Decisão</th><th>Justificativa</th><th>Impacto</th></tr></thead>
@@ -273,7 +306,7 @@
     </table>
   </section>
 
-  <section>
+  <section id="s5">
     <h2>5. Refinamentos de UI/UX aplicados (impeccable)</h2>
     <div class="card">
       <p><strong>Diagnóstico inicial:</strong> as telas partiam do layout v2 padronizado (sidebar/topbar/main, tokens <code>--pd-*</code>, <code>:focus-visible</code>, transições 150ms, <code>minmax(0,1fr)</code> sem overflow). Lacunas concentradas nos componentes de interação recentes (toast, modais de confirmação, date picker) e em contrastes de bordas decorativas.</p>
@@ -291,7 +324,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="s6">
     <h2>6. Validação, riscos remanescentes e próximos passos</h2>
     <div class="card">
       <h3>Testes executados (estáticos — rodada 1)</h3>
@@ -370,8 +403,285 @@ regressão completa, 0 falhas e 0 erros de console.</pre>
     </div>
   </section>
 
+  <section id="s7">
+    <h2>7. Anexo técnico — Rodada 3 (exclusão de matrícula em todas as telas)</h2>
+    <div class="card">
+      <p>Este anexo detalha a regra de visibilidade, o modelo de dados afetado, o fluxo de exclusão, as validações defensivas, a sincronização entre abas e os casos de borda da rodada 3. Reflete o código publicado no commit <code>0ab0560</code> (documentação complementada em <code>d927e82</code>).</p>
+
+      <h3>7.1 Chaves de armazenamento e campos relevantes</h3>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Chave / origem</th><th>Estrutura e campos relevantes</th><th>Papel na rodada 3</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>sprint_vinculos</code></td>
+            <td>Array de <code>{ id, alunoId, professorId, modalidade, ativo }</code></td>
+            <td><strong>Fonte única de visibilidade.</strong> A exclusão marca <code>ativo=false</code> em todos os vínculos ativos do professor com o aluno; as leituras filtram por <code>professorId === usuario.uid</code> + <code>ativo</code>.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_alunos</code></td>
+            <td><code>{ id, nome, nomeSocial, email, telefone, sexo, aulasSemana, vencimento, valorMensalidade, professorId, ativo, pagoMesAtual }</code></td>
+            <td>Cadastro base (nome, telefone, vencimento, valores). <strong>Não é alterado</strong> pela exclusão de matrícula; o aluno some das telas pelo vínculo inativo.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_planos_aula</code></td>
+            <td><code>{ id, professorId, alunoId, titulo, descricao, periodoInicio, periodoFim, criadoEm, ativo }</code></td>
+            <td>A exclusão marca <code>ativo=false</code> nos planos do professor/aluno; Dashboard e Planos filtram <code>ativo !== false</code> + aluno visível.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_playlists</code></td>
+            <td><code>{ id, professorId, alunoId, nome, ativo, videos: [{ id, titulo, link, youtubeId, pergunta, criadoEm }], criadoEm, atualizadoEm }</code></td>
+            <td>A exclusão marca <code>ativo=false</code> nas playlists do professor/aluno; Playlists filtra <code>ativo !== false</code> + aluno disponível.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_pagamentos</code></td>
+            <td><code>{ id, professorId, alunoId, competencia, valor, dataPagamento, formaPagamento, comprovante, criadoEm, atualizadoEm }</code></td>
+            <td><strong>Não é alterado.</strong> O Financeiro filtra o histórico pelos alunos com vínculo ativo; o registro permanece íntegro no armazenamento.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_progresso</code></td>
+            <td>Array de registros com <code>alunoId</code>, <code>concluida</code>, <code>concluidoEm</code></td>
+            <td>Não é alterado; no Dashboard, métricas e progresso consideram apenas alunos com vínculo ativo.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_usuarios</code>, <code>sprint_usuario_dev</code>, <code>sprint_auth_dev</code></td>
+            <td>Sessão local: <code>{ uid, role, nome, email, ... }</code> e flag <code>'true'</code></td>
+            <td>Identificam o professor logado (<code>usuario.uid</code>) usado em todos os filtros por <code>professorId</code>.</td>
+          </tr>
+          <tr>
+            <td><code>sprint_financeiro_db</code> (IndexedDB, store <code>comprovantes</code>)</td>
+            <td>Blobs de PDF/PNG/JPG por <code>comprovante.id</code></td>
+            <td>Preservado; nenhum comprovante é removido na exclusão de matrícula.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>7.2 Regra única de visibilidade (precedência)</h3>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Estado do vínculo do professor logado com o aluno</th><th>Resultado</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Existe vínculo com <code>professorId === uid</code> e <code>ativo === true</code></td><td><span class="badge b-ok">VISÍVEL</span></td><td>Regra principal em todas as telas.</td></tr>
+          <tr><td>2</td><td>Existe vínculo com <code>professorId === uid</code>, mas nenhum ativo</td><td><span class="badge b-aus">OCULTO</span></td><td>Aluno excluído/desativado neste professor; prevalece sobre qualquer dado legado.</td></tr>
+          <tr><td>3</td><td>Não há vínculo com o professor; <code>aluno.professorId === uid</code></td><td><span class="badge b-parc">LEGADO</span></td><td>Visível em Planos e Playlists; Dashboard e Financeiro já operavam por vínculo ativo.</td></tr>
+          <tr><td>4</td><td>Sem vínculo do professor, <code>aluno.professorId</code> vazio e sem qualquer vínculo de outro docente</td><td><span class="badge b-parc">LEGADO</span></td><td>Visível em Playlists; preserva bases antigas sem <code>sprint_vinculos</code>.</td></tr>
+          <tr><td>5</td><td>Sem vínculo com o professor e vinculado apenas a outro(s) docente(s), ou <code>aluno.professorId</code> de outro professor</td><td><span class="badge b-aus">OCULTO</span></td><td>Evita expor aluno de outro professor.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Quadro por tela:</p>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Tela</th><th>Função(ões) que decidem visibilidade</th><th>Escopo filtrado</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard do professor</td><td><code>obterIdsAlunosVinculados</code> (vínculo ativo estrito)</td><td>Cards, badge, métricas (alunos e mensalidades atrasadas), calendário (dias com aula) e modal de aula (planos do dia).</td></tr>
+          <tr><td>Planos de Aula</td><td><code>filtrarAlunosVisiveis</code> (regras 1–4) + <code>ativo !== false</code> nos planos</td><td>Dropdown de alunos, cards de planos criados e validação do submit.</td></tr>
+          <tr><td>Playlists</td><td><code>obterAlunosDisponiveis</code> (regras 1–5) + <code>obterPlaylistsDoProfessor</code> (<code>professorId</code>, <code>ativo !== false</code>, aluno permitido)</td><td>Lista de alunos, dropdown, cards/contadores de playlists, modal de player e edição.</td></tr>
+          <tr><td>Financeiro</td><td><code>obterAlunosVinculados</code> (vínculo ativo) + <code>obterPagamentosDoProfessor</code> (aluno na lista)</td><td>Alunos e vencimentos, dropdown, histórico, contadores e cards de pagamento. Pagamentos preservados no storage.</td></tr>
+          <tr><td>Dashboard do aluno (<code>dashboard.html</code>)</td><td><code>renderTrilhas</code> (já filtrava vínculo ativo do aluno)</td><td>Sem vínculo ativo, a visão do aluno fica sem trilhas (estado vazio) — validado no E2E.</td></tr>
+          <tr><td>Dashboard legado (<code>js/dashboard.js</code>)</td><td><code>renderIndicadores</code> (vínculo ativo para professor)</td><td>Indicador de mensalidades atrasadas do professor passa a contar apenas alunos com vínculo ativo.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>7.3 Fluxo passo a passo da exclusão</h3>
+      <ol class="fluxo">
+        <li><strong>Abertura:</strong> o botão <strong>Excluir</strong> do card (<code>data-acao="excluir"</code>) chama <code>abrirModalExclusaoMatricula(alunoId)</code>, que guarda o id em <code>matriculaParaExcluir</code>, exibe <code>#modal-confirmar-exclusao</code> com o nome do aluno (<code>#exclusao-aluno-nome</code>) e mantém o foco preso no modal.</li>
+        <li><strong>Confirmação:</strong> <code>confirmarExclusaoMatricula()</code> valida <code>matriculaParaExcluir</code> e o usuário logado (<code>sprint_auth_dev === 'true'</code> + <code>sprint_usuario_dev</code>). Sem usuário ou sem alvo, retorna sem alterar nada.</li>
+        <li><strong>Vínculos:</strong> lê <code>sprint_vinculos</code> e marca <code>ativo=false</code> em <strong>todos</strong> os vínculos com <code>professorId === usuario.uid &amp;&amp; alunoId === matriculaParaExcluir &amp;&amp; ativo</code>; grava de volta se houve alteração.</li>
+        <li><strong>Planos:</strong> lê <code>sprint_planos_aula</code> e marca <code>ativo=false</code> nos planos do professor/aluno com <code>ativo !== false</code>; grava de volta (falha de escrita exibe toast de erro).</li>
+        <li><strong>Playlists:</strong> lê <code>sprint_playlists</code> e marca <code>ativo=false</code> nas playlists do professor/aluno com <code>ativo !== false</code>; grava de volta (falha de escrita exibe toast de erro).</li>
+        <li><strong>Atualização da tela:</strong> fecha o modal, executa <code>renderMetricas(usuario)</code>, <code>renderAlunos(usuario)</code> e <code>renderCalendario()</code> e exibe o toast <code>Matrícula de &lt;Nome&gt; excluída.</code>.</li>
+        <li><strong>Dados preservados:</strong> <code>sprint_pagamentos</code>, comprovantes no IndexedDB, <code>sprint_progresso</code> e o cadastro em <code>sprint_alunos</code> não são tocados; pagamentos e progresso ficam ocultos pelos filtros de vínculo ativo (e voltam a aparecer se o vínculo for reativado manualmente).</li>
+        <li><strong>Outras abas / bfcache:</strong> as gravações disparam <code>storage</code> nas outras abas; ao receber a chave relevante (ou <code>key === null</code> em <code>localStorage.clear()</code>) a tela ressincroniza. Ao voltar do cache do navegador, <code>pageshow</code> com <code>event.persisted</code> também ressincroniza.</li>
+      </ol>
+      <div class="nota"><strong>Idempotência:</strong> uma segunda exclusão do mesmo aluno não altera vínculos/planos/playlists já inativos (<code>ativo=false</code>) e apenas repete o feedback visual; nenhum registro é duplicado ou apagado fisicamente.</div>
+
+      <h3>7.4 Mapa de alterações por arquivo e função</h3>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Arquivo</th><th>Função / área</th><th>Alteração</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3"><code>js/professor-dashboard.js</code></td><td><code>PLAYLISTS_KEY</code>, <code>carregarPlaylists()</code>, <code>obterIdsAlunosVinculados()</code></td><td>Leitura das playlists e helper único de IDs com vínculo ativo do professor.</td></tr>
+          <tr><td><code>obterDiasComAula()</code>, <code>obterPlanosDoDia()</code>, <code>calcularMetricas()</code>, <code>renderAlunos()</code></td><td>Calendário, modal de aula, métricas e cards passam a considerar somente planos/alunos com vínculo ativo e <code>ativo !== false</code>.</td></tr>
+          <tr><td><code>confirmarExclusaoMatricula()</code> + listeners <code>storage</code>/<code>pageshow</code></td><td>Soft delete em cascata (vínculos, planos, playlists) e ressincronização de métricas/calendário/cards.</td></tr>
+          <tr><td rowspan="3"><code>js/professor-planos.js</code></td><td><code>VINCULOS_KEY</code>, <code>carregarVinculos()</code></td><td>Leitura defensiva de <code>sprint_vinculos</code> (array ou <code>[]</code>).</td></tr>
+          <tr><td><code>filtrarAlunosVisiveis(usuario, todos)</code></td><td>Regra de visibilidade com precedência (vínculo ativo → legado sem vínculo → oculto por vínculo inativo/de outro professor).</td></tr>
+          <tr><td><code>carregarAlunosNoDropdown()</code>, <code>renderPlanos()</code>, submit + listeners</td><td>Dropdown e cards filtrados; submit bloqueia aluno sem matrícula ativa e recarrega dropdown/cards; ressincronização por <code>storage</code>/<code>pageshow</code>.</td></tr>
+          <tr><td rowspan="3"><code>js/professor-playlists.js</code></td><td><code>obterAlunosDisponiveis(usuario)</code></td><td>Prioriza vínculo ativo; oculta quem tem vínculo inativo com o professor; mantém compatibilidade com legados.</td></tr>
+          <tr><td><code>obterPlaylistsDoProfessor(usuario)</code></td><td>Filtra por <code>professorId</code>, <code>ativo !== false</code> e aluno permitido por <code>obterAlunosDisponiveis</code>.</td></tr>
+          <tr><td><code>salvarPlaylist()</code> + listeners <code>storage</code>/<code>pageshow</code></td><td>Valida o aluno contra <code>alunosDisponiveis</code> (não apenas contra o select); listeners resetam edição órfã e fecham modal de playlist removida.</td></tr>
+          <tr><td rowspan="2"><code>js/professor-financeiro.js</code></td><td><code>obterPagamentosDoProfessor(usuario)</code></td><td>Histórico e contadores filtrados pelos IDs de <code>obterAlunosVinculados(usuario)</code>; pagamentos continuam no storage.</td></tr>
+          <tr><td>Listeners <code>storage</code>/<code>pageshow</code></td><td>Ressincroniza selects, listas e histórico; encerra edição cujo pagamento deixou de ser visível.</td></tr>
+          <tr><td><code>js/dashboard.js</code></td><td><code>renderIndicadores()</code></td><td>Para professor, mensalidades atrasadas consideram apenas alunos com vínculo ativo (<code>idsVinculados</code>).</td></tr>
+          <tr><td><code>professor-dashboard.html</code></td><td><code>#spr-exclusao-aviso</code> (modal)</td><td>Texto do modal passa a citar lista, planos, playlists, financeiro e calendário entre as áreas afetadas.</td></tr>
+          <tr><td><code>README.md</code></td><td>Seção Funcionalidades › Professor › Matrículas</td><td>Documenta o soft delete de vínculo, planos e playlists e a remoção do aluno de todas as telas.</td></tr>
+          <tr><td><code>relatorios/*.md</code>, <code>*.html</code></td><td>Rodada 3 + anexos</td><td>Registro das decisões, testes, riscos e guia de reprodução.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>7.5 Validações defensivas e mensagens exatas</h3>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Tela</th><th>Situação (ex.: aba aberta antes da exclusão)</th><th>Comportamento</th></tr></thead>
+        <tbody>
+          <tr><td>Planos</td><td>Submit com <code>alunoId</code> fora dos alunos visíveis (opção obsoleta/injetada)</td><td>Exibe <code>Selecione um aluno com matrícula ativa.</code> no feedback de erro, não cria plano, recarrega o dropdown e re-renderiza os cards.</td></tr>
+          <tr><td>Playlists</td><td>Submit com aluno fora de <code>alunosDisponiveis</code></td><td>Marca o select como inválido, exibe <code>Selecione um aluno válido.</code>, foca o campo e não persiste.</td></tr>
+          <tr><td>Playlists</td><td>Playlist em edição ou aberta no modal deixou de pertencer aos alunos visíveis</td><td><code>resetarFormulario(true)</code> encerra a edição; <code>fecharModalPlaylist()</code> fecha o player.</td></tr>
+          <tr><td>Financeiro</td><td>Submit com aluno fora de <code>alunosVinculados</code></td><td>Exibe <code>Selecione um aluno.</code> no select, foca o campo e não persiste.</td></tr>
+          <tr><td>Financeiro</td><td>Pagamento em edição deixou de estar visível</td><td><code>resetarFormulario(true)</code> encerra a edição e limpa os campos.</td></tr>
+          <tr><td>Dashboard</td><td>Renderização após exclusão/reload/outra aba</td><td>Não há seleção persistida: cards, métricas, calendário e modal sempre derivam de <code>obterIdsAlunosVinculados</code>.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Outras guardas:</strong> leituras de <code>sprint_planos_aula</code>/<code>sprint_playlists</code> ignoram registros com <code>ativo === false</code>; itens sem o campo <code>ativo</code> são tratados como ativos (compatibilidade com dados legados) e a exclusão só grava <code>ativo=false</code> quando <code>ativo !== false</code>; todos os filtros exigem <code>professorId === usuario.uid</code>.</p>
+
+      <h3>7.6 Sincronização entre abas e bfcache</h3>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Tela</th><th>Chaves observadas no evento <code>storage</code></th><th>Ação ao ressincronizar</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard</td><td><code>sprint_vinculos</code>, <code>sprint_progresso</code>, <code>sprint_alunos</code>, <code>sprint_planos_aula</code>, <code>sprint_pagamentos</code>, <code>sprint_playlists</code></td><td><code>renderMetricas</code> + <code>renderCalendario</code> + <code>renderAlunos</code>.</td></tr>
+          <tr><td>Planos</td><td><code>sprint_alunos</code>, <code>sprint_vinculos</code>, <code>sprint_planos_aula</code></td><td><code>carregarAlunosNoDropdown</code> + <code>renderPlanos</code>.</td></tr>
+          <tr><td>Playlists</td><td><code>sprint_alunos</code>, <code>sprint_vinculos</code>, <code>sprint_playlists</code></td><td><code>renderizarTudo</code> + reset de edição órfã + fechamento de modal órfão.</td></tr>
+          <tr><td>Financeiro</td><td><code>sprint_alunos</code>, <code>sprint_vinculos</code>, <code>sprint_pagamentos</code></td><td><code>renderizarTudo</code> + reset de edição órfã.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Em todas as telas, o evento <code>storage</code> é aceito quando <code>evento.key</code> está na lista ou é <code>null</code> (limpeza total do storage); <code>pageshow</code> só dispara a atualização quando <code>evento.persisted === true</code> (restauração do bfcache). O <code>storage</code> não dispara na aba que escreveu — nela a atualização é imediata pelas chamadas de render de <code>confirmarExclusaoMatricula</code>.</p>
+
+      <h3>7.7 Casos de borda e compatibilidade</h3>
+      <ul>
+        <li><strong>Vários vínculos do mesmo aluno com o professor:</strong> a exclusão desativa todos os ativos; <code>obterAlunosVinculados</code> deduplica por <code>alunoId</code> e o Dashboard badge/métrica contam cadastros de vínculo conforme a regra existente.</li>
+        <li><strong>Vínculo com outro professor:</strong> nunca é tocado — todos os filtros e escritas são limitados a <code>professorId === usuario.uid</code>.</li>
+        <li><strong>Aluno legado sem registro de vínculo:</strong> continua visível em Planos (quando <code>aluno.professorId === uid</code>) e Playlists (também quando sem <code>professorId</code> e sem nenhum vínculo), sem reintroduzir o excluído (que possui vínculo inativo do professor e cai na regra 2).</li>
+        <li><strong>Pagamentos históricos:</strong> permanecem no storage e no IndexedDB; ficam ocultos enquanto não houver vínculo ativo. Reativar o vínculo (manualmente ou em fluxo futuro de rematrícula) faz o histórico reaparecer, pois o filtro é dinâmico.</li>
+        <li><strong>Campos <code>ativo</code> ausentes:</strong> tratados como ativos em planos/playlists (legado); a exclusão grava <code>ativo=false</code>.</li>
+        <li><strong>Falha de escrita no <code>localStorage</code>:</strong> Dashboard envolve as gravações de planos/playlists em <code>try/catch</code> com toast de erro; vínculos seguem o helper <code>salvarVinculos</code> tolerante a exceção (padrão existente).</li>
+        <li><strong>Idempotência:</strong> repetir a exclusão não cria novos efeitos nem apaga registros.</li>
+        <li><strong>Telas não afetadas:</strong> <code>professor-perfil.html</code> não lista alunos; <code>professor-home.html</code> é apenas redirecionamento; <code>js/professor-perfil.js</code> não foi alterado.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="s8">
+    <h2>8. Guia de reprodução, testes e deploy</h2>
+    <div class="card">
+      <h3>8.1 Reprodução manual (navegador)</h3>
+      <p>A aplicação roda em modo local: a sessão fica em <code>localStorage</code> (<code>sprint_auth_dev='true'</code> + <code>sprint_usuario_dev</code>) e os dados em chaves <code>sprint_*</code>. Sirva a pasta do projeto (ex.: Live Server) ou abra via servidor estático local.</p>
+      <p><strong>Seed mínimo</strong> (colar no console do navegador na origem do app e recarregar):</p>
+      <pre>localStorage.setItem('sprint_auth_dev', 'true');
+localStorage.setItem('sprint_usuario_dev', JSON.stringify({ uid: 'prof_1', role: 'professor', nome: 'Julia Eduarda' }));
+localStorage.setItem('sprint_usuarios', JSON.stringify([{ uid: 'prof_1', role: 'professor', nome: 'Julia Eduarda', email: 'julia@teste.com' }]));
+localStorage.setItem('sprint_alunos', JSON.stringify([
+  { id: 'aluno_1', nome: 'Ana Paula', vencimento: 1, professorId: 'prof_1', ativo: true, pagoMesAtual: false },
+  { id: 'aluno_2', nome: 'Bruno Costa', vencimento: 1, professorId: 'prof_1', ativo: true, pagoMesAtual: false }
+]));
+localStorage.setItem('sprint_vinculos', JSON.stringify([
+  { id: 'vinc_1', alunoId: 'aluno_1', professorId: 'prof_1', modalidade: 'ingles', ativo: true },
+  { id: 'vinc_2', alunoId: 'aluno_2', professorId: 'prof_1', modalidade: 'ingles', ativo: true }
+]));
+// Para o roteiro completo, criar também:
+// sprint_planos_aula: 1 plano ativo para cada aluno em dias distintos do mês atual;
+// sprint_playlists: 1 playlist ativa para cada aluno (videos com link YouTube);
+// sprint_pagamentos: 1 pagamento para cada aluno na competência anterior.</pre>
+      <ol class="fluxo">
+        <li>Abrir <code>professor-dashboard.html</code> e conferir o baseline: 2 cards (Ana e Bruno), métricas 2/2, calendário com os dois dias de plano.</li>
+        <li>Conferir também <code>professor-planos.html</code> (dropdown e 2 planos), <code>professor-playlists.html</code> (2 alunos, 2 playlists) e <code>professor-financeiro.html</code> (2 alunos, 2 pagamentos no histórico).</li>
+        <li>No Dashboard, clicar em <strong>Excluir</strong> no card da Ana e confirmar. Conferir o toast <code>Matrícula de Ana Paula excluída.</code>, o card/badge/métrica (1 aluno / 1 atrasada) e o calendário com apenas o dia do Bruno.</li>
+        <li>Inspecionar o storage: vínculos ativos da Ana ficam <code>ativo=false</code>; plano e playlist da Ana ficam <code>ativo=false</code>; registros do Bruno permanecem ativos; <code>sprint_pagamentos</code> mantém os 2 pagamentos.</li>
+        <li>Recarregar o Dashboard e abrir Planos, Playlists e Financeiro: a Ana não aparece em dropdowns, cards, histórico, contadores nem modais.</li>
+        <li>Testar aba aberta: duplicar uma aba de Planos/Playlists/Financeiro antes de excluir, excluir na outra aba e conferir que a aba antiga se atualiza ao receber <code>storage</code> (e que um submit com a opção antiga é bloqueado com as mensagens da seção 7.5).</li>
+        <li>Trocar a sessão para a Ana (<code>sprint_usuario_dev</code> com <code>{ uid: 'aluno_1', role: 'aluno', nome: 'Ana Paula' }</code>) e abrir <code>dashboard.html</code>: sem trilhas ativas (estado vazio).</li>
+      </ol>
+
+      <h3>8.2 Testes automatizados executados (Edge headless + CDP)</h3>
+      <p>Sem adicionar dependências ao projeto, os roteiros usaram Node 26 (WebSocket nativo) + Edge headless com <code>--remote-debugging-port=9222</code> e servidor estático Node para o modo local. Os scripts ficam fora do repositório versionado (em <code>D:\OpenCode\Temp\opencode\</code>):</p>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Roteiro</th><th>Verificações</th><th>Cobertura</th><th>Local</th><th>Produção (Pages)</th></tr></thead>
+        <tbody>
+          <tr><td><code>e2e-exclusao-matricula.mjs</code></td><td><strong>59</strong></td><td>Baseline das 4 telas; exclusão de Ana pelo Dashboard; storage (vínculos/planos/playlists/pagamentos); Dashboard imediato e após reload; Planos; Playlists + CRUD; Financeiro + edição; Perfil; visão do aluno; guards de seleção obsoleta; 0 erros de console.</td><td><span class="badge b-ok">0 FALHAS</span></td><td><span class="badge b-ok">0 FALHAS</span></td></tr>
+          <tr><td><code>e2e-professor.mjs</code> (regressão)</td><td><strong>83</strong></td><td>Planos (seletor de período, regex, reset), Dashboard (calendário, modal de aula, CRUD de matrícula), Financeiro (date picker, competência, CRUD), Perfil e Playlists (smoke).</td><td><span class="badge b-ok">0 FALHAS</span></td><td><span class="badge b-ok">0 FALHAS</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <pre># Local (servidor estático + Edge headless + cleanup)
+node D:/OpenCode/Temp/opencode/run-local-e2e.mjs D:/OpenCode/Temp/opencode/e2e-exclusao-matricula.mjs
+node D:/OpenCode/Temp/opencode/run-local-e2e.mjs D:/OpenCode/Temp/opencode/e2e-professor.mjs
+
+# Produção (Edge headless contra https://murionet.github.io/sprintapp_v1)
+node D:/OpenCode/Temp/opencode/run-live-e2e.mjs D:/OpenCode/Temp/opencode/e2e-exclusao-matricula-live.mjs
+node D:/OpenCode/Temp/opencode/run-live-e2e.mjs D:/OpenCode/Temp/opencode/e2e-professor-live.mjs</pre>
+      <p>Resultado consolidado: <span class="ok"><strong>142 verificações, 0 falhas, 0 erros de console</strong></span> em local e produção. Os hashes SHA-256 dos arquivos publicados no GitHub Pages coincidiram com os arquivos do commit <code>0ab0560</code>.</p>
+
+      <h3>8.3 Pipeline, CI e deploy</h3>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Detalhe</th><th>Situação</th></tr></thead>
+        <tbody>
+          <tr><td><code>.github/workflows/ci.yml</code> — job <em>Sintaxe JavaScript</em></td><td>Node 22; executa <code>node --input-type=module --check</code> em <code>js/*.js</code>, <code>js/config/*.js</code> e <code>js/services/*.js</code> a cada push/PR na <code>main</code>.</td><td><span class="badge b-ok">SUCCESS</span> em <code>0ab0560</code> e <code>d927e82</code></td></tr>
+          <tr><td>GitHub Pages — <em>pages build and deployment</em></td><td>Publicação estática em <strong>https://murionet.github.io/sprintapp_v1/</strong> (subcaminho), com <code>.nojekyll</code> e finais de linha LF via <code>.gitattributes</code>.</td><td><span class="badge b-ok">SUCCESS</span> em <code>0ab0560</code> e <code>d927e82</code></td></tr>
+          <tr><td><code>.gitignore</code></td><td>Ignora estado interno de ferramentas (<code>.gitnexus/</code>, <code>.superpowers/</code>) e artefatos locais.</td><td><span class="badge b-ok">APLICADO</span></td></tr>
+          <tr><td>Documentação do repositório</td><td><code>README.md</code> profissional, <code>docs/reviews/ASSESSMENT-A.md</code>, plano em <code>docs/superpowers/plans/</code>, relatórios atualizados; sem licença open-source.</td><td><span class="badge b-ok">APLICADO</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Linha do tempo de commits na <code>main</code> (todos enviados ao <code>origin</code>):</strong></p>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Commit</th><th>Mensagem</th><th>Conteúdo</th></tr></thead>
+        <tbody>
+          <tr><td><code>f3abf3c</code></td><td><code>feat(professor): gestão de matrícula, modal de aula e correções de datas</code></td><td>Rodadas 1 e 2: matrícula (editar/excluir), seletor de data compartilhado, modal de aula, acessibilidade, relatórios iniciais.</td></tr>
+          <tr><td><code>c13f74b</code></td><td><code>chore(pages): adiciona .nojekyll para deploy estático no GitHub Pages</code></td><td>Habilita publicação estática no Pages.</td></tr>
+          <tr><td><code>03225b0</code></td><td><code>chore(repo): blinda gitignore contra ferramentas locais e artefatos</code></td><td><code>.gitignore</code> para estado interno de ferramentas.</td></tr>
+          <tr><td><code>4fd209b</code></td><td><code>docs: adiciona README profissional e organiza documentacao do projeto</code></td><td>README, assessment, plano versionado, relatórios.</td></tr>
+          <tr><td><code>cd06da8</code></td><td><code>ci: valida sintaxe dos modulos JavaScript no GitHub Actions</code></td><td>Workflow de validação estática.</td></tr>
+          <tr><td><code>dc73c0b</code></td><td><code>chore(repo): padroniza finais de linha em LF com .gitattributes</code></td><td>Normalização LF (fim das diferenças local × GitHub).</td></tr>
+          <tr><td><code>0ab0560</code></td><td><code>fix(professor): remove aluno excluído de todas as telas</code></td><td>Rodada 3: soft delete em cascata + filtros por vínculo ativo + guards + ressincronização.</td></tr>
+          <tr><td><code>d927e82</code></td><td><code>docs(relatorio): registra validação E2E da rodada 3 também em produção</code></td><td>Atualização dos relatórios com a validação em produção.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>8.4 Limitações do ambiente de teste</h3>
+      <ul>
+        <li>Os roteiros E2E são externos ao repositório (não há <code>package.json</code>/Playwright no projeto); a reprodução manual da seção 8.1 cobre o mesmo fluxo sem ferramentas extras.</li>
+        <li>O índice GitNexus está com FTS indisponível no ambiente e pode ficar defasado em relação ao working tree; <code>detect-changes</code> aponta mapeamento amplo de hunks (ver seção 6).</li>
+        <li>Cobertura de navegador restrita ao Edge headless (Chromium); não houve teste visual pixel-a-pixel nem em dispositivos móveis reais.</li>
+        <li>Autenticação é local (<code>localStorage</code>, Firebase com placeholders); os testes usam seed de storage, não login real.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="s9">
+    <h2>9. Backlog priorizado e próximos passos</h2>
+    <div class="card">
+      <p>Nenhum item <strong>P0/P1</strong> permanece aberto. Itens abaixo são melhorias registradas (P2 = relevante para consistência/UX; P3 = higiene/evolução).</p>
+      <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Prioridade</th><th>Item</th><th>Motivação</th><th>Próximo passo sugerido</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-p2">P2</span></td><td>Substituir <code>window.confirm</code> nas exclusões de playlist e pagamento</td><td>O Dashboard já usa modal próprio + toast; as demais exclusões ainda usam diálogo nativo.</td><td>Reutilizar o padrão do modal de exclusão de matrícula (foco, Esc, backdrop, toast).</td></tr>
+          <tr><td><span class="badge b-p2">P2</span></td><td>Focus trap + retorno de foco nos modais restantes</td><td>Já aplicado no Dashboard, seletor de período (Planos) e date picker; faltam comprovante/mês do Financeiro e player de Playlists.</td><td>Aplicar o mesmo helper <code>ativarFocusTrap</code> e devolver o foco ao gatilho ao fechar.</td></tr>
+          <tr><td><span class="badge b-p2">P2</span></td><td>Centralizar a regra de visibilidade em módulo compartilhado (ex.: <code>js/vinculos.js</code>)</td><td>Hoje Dashboard (estrito), Planos e Playlists (com legado) e Financeiro implementam filtros semelhantes em arquivos distintos — risco de divergência futura.</td><td>Extrair helpers puros (ex.: <code>obterAlunosVisiveis(usuario, { permitirLegado })</code>) mantendo os mesmos contratos e cobrir com testes.</td></tr>
+          <tr><td><span class="badge b-p2">P2</span></td><td>Fluxo de rematrícula/reativação de aluno</td><td>O soft delete preserva vínculos, planos, playlists e pagamentos; não há UI para reativar.</td><td>Criar ação "Reativar matrícula" que recria/reativa vínculo e restaura planos/playlists (histórico financeiro já reaparece pelo filtro dinâmico).</td></tr>
+          <tr><td><span class="badge b-p3">P3</span></td><td>Comprovante "fantasma" sem blob no IndexedDB</td><td>Registros antigos podem não ter o blob correspondente e o botão "Ver comprovante" falha ao clicar.</td><td>Consultar a existência do blob ao renderizar o histórico e ocultar/desabilitar a ação quando ausente.</td></tr>
+          <tr><td><span class="badge b-p3">P3</span></td><td>Contraste das bordas <em>dashed</em> dos estados vazios</td><td>Opacidade atual (0.12) tem contraste baixo em telas escuras.</td><td>Elevar para ~0.22 nos tokens/estilos correspondentes.</td></tr>
+          <tr><td><span class="badge b-p3">P3</span></td><td>Duplicata CSS <code>.spr-prof-dashboard__modal-textarea</code></td><td>Regra repetida no CSS do Dashboard.</td><td>Consolidar em uma única definição.</td></tr>
+          <tr><td><span class="badge b-p3">P3</span></td><td>Versionar roteiros E2E no repositório</td><td>Os testes existem apenas no ambiente local temporário; não há suíte executável no CI.</td><td>Adicionar <code>tests/e2e/</code> com runner Node sem dependências (ou Playwright) e agendar no workflow.</td></tr>
+          <tr><td><span class="badge b-p3">P3</span></td><td>Testes visuais/mobile reais</td><td>Cobertura atual é funcional e de teclado em Edge headless.</td><td>Checklist manual em mobile/tablet e, se desejado, screenshots de regressão visual.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="nota"><strong>Resumo de saúde da entrega:</strong> 142 verificações automatizadas aprovadas (local + produção), CI e Pages verdes, working tree sincronizado com <code>origin/main</code> e nenhum P0/P1 conhecido.</div>
+    </div>
+  </section>
+
   <footer>
-    Relatório gerado autonomamente para o projeto Sprint · módulo Professor · não contém dependências externas · use o botão "Imprimir / Salvar como PDF" para exportar.
+    Relatório gerado autonomamente para o projeto Sprint · módulo Professor · inclui anexo técnico, guia de reprodução e backlog (25/12/2026) · não contém dependências externas · use o botão "Imprimir / Salvar como PDF" para exportar.
   </footer>
 
 </div>

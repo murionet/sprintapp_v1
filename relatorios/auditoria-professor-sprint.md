@@ -231,3 +231,13 @@ Validado em Edge headless via CDP (E2E real, local e em produção): Planos,
 Dashboard e Financeiro com roteiro completo + smoke Perfil/Playlists,
 0 falhas e 0 erros de console; node --check OK, 0 refs DOM quebradas,
 0 IDs duplicados, CSS balanceado.
+
+---
+
+## Anexo complementar (versão HTML)
+
+A versão HTML deste relatório (`relatorios/auditoria-professor-sprint.html`) inclui o **sumário navegável** e mais três seções complementares:
+
+- **Seção 7 — Anexo técnico da Rodada 3:** chaves de armazenamento e campos, regra única de visibilidade com precedência por tela, fluxo passo a passo da exclusão, mapa de alterações por arquivo/função, validações defensivas com mensagens exatas, sincronização entre abas/bfcache e casos de borda.
+- **Seção 8 — Guia de reprodução, testes e deploy:** seed mínimo de `localStorage`, roteiro manual de verificação, roteiros E2E executados (59 + 83 verificações, 0 falhas em local e produção), pipeline CI/Pages e linha do tempo completa de commits.
+- **Seção 9 — Backlog priorizado e próximos passos:** itens P2/P3 registrados (modal próprio em exclusões de playlist/pagamento, focus trap restante, centralização da regra de visibilidade, rematrícula, entre outros).
