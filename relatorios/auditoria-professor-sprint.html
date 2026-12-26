@@ -314,7 +314,7 @@
         <li><strong>Smoke:</strong> <code>professor-perfil.html</code> (avatar "JE", form) e <code>professor-playlists.html</code> (select com alunos, form) carregam sem erros de console.</li>
         <li><strong>Produção (GitHub Pages):</strong> roteiro E2E completo executado contra <code>https://murionet.github.io/sprintapp_v1/</code> no Edge headless — <span class="ok"><strong>0 falhas e 0 erros de console</strong></span>; arquivos publicados com hash idêntico ao commit.</li>
       </ul>
-      <h3>Testes executados (rodada 3 — exclusão de matrícula em todas as telas, Edge headless via CDP)</h3>
+      <h3>Testes executados (rodada 3 — exclusão de matrícula em todas as telas, Edge headless via CDP, local e produção)</h3>
       <p><span class="ok"><strong>0 falhas · 0 erros de console</strong></span> no E2E dedicado (<code>e2e-exclusao-matricula.mjs</code>) e na regressão completa da rodada 2.</p>
       <ul>
         <li><strong>Baseline:</strong> com Ana e Bruno ativos, Dashboard (2 cards, métricas 2/2, calendário dias 5 e 22), Planos (dropdown e 2 planos), Playlists (2 alunos, 2 playlists) e Financeiro (2 alunos, 2 pagamentos no histórico) exibem ambos.</li>
@@ -325,6 +325,7 @@
         <li><strong>Financeiro:</strong> alunos/dropdown/histórico/contadores só com Bruno; edição de pagamento do Bruno funciona; tentativa de registrar pagamento para Ana bloqueada ("Selecione um aluno."); total de pagamentos no storage permanece 2.</li>
         <li><strong>Perfil e aluno excluído:</strong> <code>professor-perfil.html</code> sem erros e sem o nome da Ana; login como Ana (<code>aluno</code>) abre <code>dashboard.html</code> sem trilhas ativas (estado vazio).</li>
         <li><strong>Regressão:</strong> roteiro completo da rodada 2 reexecutado no código atual — <span class="ok"><strong>0 falhas</strong></span>.</li>
+        <li><strong>Produção (GitHub Pages):</strong> após o deploy do commit, os hashes dos arquivos publicados coincidem com o commit e os dois roteiros E2E (exclusão de matrícula e regressão completa) foram executados contra <code>https://murionet.github.io/sprintapp_v1/</code> — <span class="ok"><strong>0 falhas e 0 erros de console</strong></span>.</li>
       </ul>
       <p><strong>Limitação restante:</strong> o roteiro E2E cobre os fluxos funcionais e de teclado; não foram feitos testes visuais pixel-a-pixel nem em dispositivos móveis reais. <code>window.confirm</code> de playlists/pagamentos e demais modais fora do Dashboard/Planos/date picker permanecem como pendências registradas.</p>
       <h3>Riscos remanescentes</h3>
