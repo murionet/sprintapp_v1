@@ -13,7 +13,7 @@ Aplicação web para gestão de aulas particulares, conectando professores e alu
 
 ### Professor
 - **Dashboard:** visão geral com KPIs, próximas aulas, lista de alunos e calendário mensal com marcação de planos de aula.
-- **Matrículas:** cadastro, edição e exclusão de alunos vinculados ao professor (exclusão com confirmação e soft delete de vínculo e planos).
+- **Matrículas:** cadastro, edição e exclusão de alunos vinculados ao professor (exclusão com confirmação e soft delete de vínculo, planos e playlists, removendo o aluno de todas as telas — Dashboard, Planos, Playlists e Financeiro).
 - **Detalhe da aula:** clique em um dia do calendário para ver os planos daquele dia em um modal acessível.
 - **Planos de aula:** criação de planos por aluno com período em dia único ou intervalo, selecionados em calendário visual próprio.
 - **Financeiro:** registro de pagamentos com seletor visual de data, competência mensal, histórico e comprovantes em IndexedDB.

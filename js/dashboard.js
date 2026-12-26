@@ -262,11 +262,26 @@ function renderIndicadores() {
   // Mensalidades atrasadas: alunos com vencimento já passado e não pago neste mês
   const hoje = new Date();
   const hojeDia = hoje.getDate();
-  const mensalidadesAtrasadas = alunos.filter((a) => {
-    if (usuario.role === 'professor' && a.professorId !== usuario.uid) return false;
-    const vencimento = a.vencimento || 1;
-    return vencimento < hojeDia && !(a.pagoMesAtual === true);
-  }).length;
+  let mensalidadesAtrasadas = 0;
+  if (usuario.role === 'professor') {
+    // Considera somente alunos com matrícula ativa (vínculo ativo), para que
+    // um aluno excluído não continue contando nos indicadores.
+    const idsVinculados = new Set(
+      vinculos
+        .filter((v) => v && v.professorId === usuario.uid && v.ativo && v.alunoId)
+        .map((v) => v.alunoId)
+    );
+    mensalidadesAtrasadas = alunos.filter((a) => {
+      if (!a || !idsVinculados.has(a.id)) return false;
+      const vencimento = a.vencimento || 1;
+      return vencimento < hojeDia && !(a.pagoMesAtual === true);
+    }).length;
+  } else {
+    mensalidadesAtrasadas = alunos.filter((a) => {
+      const vencimento = a.vencimento || 1;
+      return vencimento < hojeDia && !(a.pagoMesAtual === true);
+    }).length;
+  }
 
   const indicadores = [
     {

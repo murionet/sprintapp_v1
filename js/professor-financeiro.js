@@ -397,8 +397,16 @@ function tipoComprovantePermitido(arquivo) {
 // Dados derivados
 // -------------------------------------------------------------------------
 
+/**
+ * Pagamentos visíveis no Financeiro: somente de alunos com matrícula ativa
+ * (vínculo ativo com o professor). Assim, ao excluir a matrícula, o aluno
+ * também some do histórico e dos contadores sem apagar o registro histórico.
+ */
 function obterPagamentosDoProfessor(usuario) {
-  return carregarPagamentos().filter((p) => p && p.professorId === usuario.uid);
+  const idsVinculados = new Set(obterAlunosVinculados(usuario).map((a) => a.id));
+  return carregarPagamentos().filter((p) =>
+    p && p.professorId === usuario.uid && idsVinculados.has(p.alunoId)
+  );
 }
 
 function obterAlunosVinculados(usuario) {
@@ -1216,4 +1224,21 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCabecalho(usuario);
   renderizarTudo();
   resetarFormulario(true);
+
+  // Mantém selects, listas e histórico coerentes se outra aba alterar
+  // matrículas/alunos/pagamentos ou ao voltar do cache do navegador (bfcache).
+  const atualizarEmSegundoPlano = () => {
+    if (!usuarioAtual) return;
+    renderizarTudo();
+    if (editandoId && !obterPagamentosDoProfessor(usuarioAtual).some((p) => p && p.id === editandoId)) {
+      resetarFormulario(true);
+    }
+  };
+  const chaves = [ALUNOS_KEY, VINCULOS_KEY, PAGAMENTOS_KEY];
+  window.addEventListener('storage', (evento) => {
+    if (!evento.key || chaves.includes(evento.key)) atualizarEmSegundoPlano();
+  });
+  window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) atualizarEmSegundoPlano();
+  });
 });

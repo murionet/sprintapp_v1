@@ -87,6 +87,7 @@ const PROGRESSO_KEY = 'sprint_progresso';
 const ALUNOS_KEY = 'sprint_alunos';
 const PLANOS_KEY = 'sprint_planos_aula';
 const PAGAMENTOS_KEY = 'sprint_pagamentos';
+const PLAYLISTS_KEY = 'sprint_playlists';
 
 function carregarUsuarios() {
   try {
@@ -118,6 +119,23 @@ function salvarVinculos(vinculos) {
   } catch (_) { }
 }
 
+/**
+ * IDs dos alunos com matrícula ativa (vínculo ativo) para o professor.
+ * Fonte única de verdade usada por cards, métricas, calendário e demais telas.
+ * @param {object|null} usuario
+ * @returns {Set<string>}
+ */
+function obterIdsAlunosVinculados(usuario) {
+  const ids = new Set();
+  if (!usuario || !usuario.uid) return ids;
+  carregarVinculos().forEach((vinculo) => {
+    if (vinculo && vinculo.professorId === usuario.uid && vinculo.alunoId && vinculo.ativo) {
+      ids.add(vinculo.alunoId);
+    }
+  });
+  return ids;
+}
+
 function carregarProgresso() {
   try {
     const bruto = localStorage.getItem(PROGRESSO_KEY);
@@ -145,6 +163,16 @@ function salvarAlunos(alunos) {
 function carregarPlanos() {
   try {
     const bruto = localStorage.getItem(PLANOS_KEY);
+    const dados = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(dados) ? dados : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function carregarPlaylists() {
+  try {
+    const bruto = localStorage.getItem(PLAYLISTS_KEY);
     const dados = bruto ? JSON.parse(bruto) : [];
     return Array.isArray(dados) ? dados : [];
   } catch (_) {
@@ -312,9 +340,11 @@ function obterDiasComAula(mes, ano) {
   const dias = new Set();
   const usuario = obterUsuarioLogado();
   if (!usuario) return dias;
+  const idsVinculados = obterIdsAlunosVinculados(usuario);
 
   carregarPlanos().forEach((plano) => {
     if (!plano || plano.professorId !== usuario.uid || plano.ativo === false) return;
+    if (!idsVinculados.has(plano.alunoId)) return;
     diasDoPlanoNoMes(plano, mes, ano).forEach((dia) => dias.add(dia));
   });
 
@@ -332,10 +362,12 @@ function obterDiasComAula(mes, ano) {
 function obterPlanosDoDia(dia, mes, ano) {
   const usuario = obterUsuarioLogado();
   if (!usuario) return [];
+  const idsVinculados = obterIdsAlunosVinculados(usuario);
   return carregarPlanos().filter((plano) =>
     plano &&
     plano.professorId === usuario.uid &&
     plano.ativo !== false &&
+    idsVinculados.has(plano.alunoId) &&
     diasDoPlanoNoMes(plano, mes, ano).includes(dia)
   );
 }
@@ -872,9 +904,10 @@ function fecharModalExclusao() {
 }
 
 /**
- * Desativa o vínculo (matrícula) professor-aluno e os planos do aluno
- * (soft delete: os registros permanecem com ativo=false), sincroniza
- * lista, contadores e calendário a partir da fonte única de estado.
+ * Desativa todos os vínculos (matrículas) professor-aluno, planos e playlists
+ * do aluno (soft delete: os registros permanecem com ativo=false), para que o
+ * aluno deixe de aparecer em todas as telas. Sincroniza lista, contadores e
+ * calendário a partir da fonte única de estado.
  */
 function confirmarExclusaoMatricula() {
   if (!matriculaParaExcluir) return;
@@ -882,15 +915,16 @@ function confirmarExclusaoMatricula() {
   if (!usuario) return;
   const nomeAluno = exclusaoAlunoNome ? exclusaoAlunoNome.textContent : 'aluno';
 
-  // 1. Desativa o vínculo professor-aluno (a "matrícula")
+  // 1. Desativa todos os vínculos ativos professor-aluno (a "matrícula")
   const vinculos = carregarVinculos();
-  const vinculo = vinculos.find(
-    (v) => v && v.professorId === usuario.uid && v.alunoId === matriculaParaExcluir && v.ativo
-  );
-  if (vinculo) {
-    vinculo.ativo = false;
-    salvarVinculos(vinculos);
-  }
+  let vinculosAlterados = false;
+  vinculos.forEach((vinculo) => {
+    if (vinculo && vinculo.professorId === usuario.uid && vinculo.alunoId === matriculaParaExcluir && vinculo.ativo) {
+      vinculo.ativo = false;
+      vinculosAlterados = true;
+    }
+  });
+  if (vinculosAlterados) salvarVinculos(vinculos);
 
   // 2. Desativa os planos do aluno para calendário/listas deixarem de exibi-los
   const planos = carregarPlanos();
@@ -906,6 +940,23 @@ function confirmarExclusaoMatricula() {
       localStorage.setItem(PLANOS_KEY, JSON.stringify(planos));
     } catch (_) {
       mostrarToast('Não foi possível atualizar os planos do aluno.', 'erro');
+    }
+  }
+
+  // 3. Desativa as playlists do aluno para que sumam da tela de Playlists
+  const playlists = carregarPlaylists();
+  let playlistsAlteradas = false;
+  playlists.forEach((playlist) => {
+    if (playlist && playlist.professorId === usuario.uid && playlist.alunoId === matriculaParaExcluir && playlist.ativo !== false) {
+      playlist.ativo = false;
+      playlistsAlteradas = true;
+    }
+  });
+  if (playlistsAlteradas) {
+    try {
+      localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists));
+    } catch (_) {
+      mostrarToast('Não foi possível atualizar as playlists do aluno.', 'erro');
     }
   }
 
@@ -1178,4 +1229,21 @@ document.addEventListener('DOMContentLoaded', () => {
   renderMetricas(usuario);
   renderCalendario();
   renderAlunos(usuario);
+
+  // Mantém a tela coerente se outra aba alterar matrículas/planos/playlists
+  // ou se a página voltar do cache do navegador (bfcache).
+  const atualizarEmSegundoPlano = () => {
+    const atual = obterUsuarioLogado();
+    if (!atual) return;
+    renderMetricas(atual);
+    renderCalendario();
+    renderAlunos(atual);
+  };
+  const chavesRelevantes = [VINCULOS_KEY, PROGRESSO_KEY, ALUNOS_KEY, PLANOS_KEY, PAGAMENTOS_KEY, PLAYLISTS_KEY];
+  window.addEventListener('storage', (evento) => {
+    if (!evento.key || chavesRelevantes.includes(evento.key)) atualizarEmSegundoPlano();
+  });
+  window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) atualizarEmSegundoPlano();
+  });
 });

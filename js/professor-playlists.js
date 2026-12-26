@@ -245,25 +245,32 @@ function obterYoutubeIdVideo(video) {
 }
 
 /**
- * Todos os alunos cadastrados do professor: inclui alunos sem vínculo
- * ativo (ou com vínculo inativo) e alunos legados sem professorId que
- * ainda não possuem vínculo com outro docente.
+ * Alunos visíveis no módulo de playlists: somente matrículas ativas
+ * (vínculo ativo com o professor). Mantém compatibilidade com alunos
+ * legados sem registro de vínculo, mas exclui quem teve o vínculo
+ * desativado/excluído e alunos vinculados apenas a outro docente.
  */
 function obterAlunosDisponiveis(usuario) {
+  if (!usuario || !usuario.uid) return [];
   const alunos = carregarAlunos().filter((a) => a && a.id && a.ativo !== false);
   const vinculos = carregarVinculos();
 
+  const idsVinculoAtivoProfessor = new Set();
   const idsVinculoProfessor = new Set();
   const idsComAlgumVinculo = new Set();
   vinculos.forEach((v) => {
     if (!v || !v.alunoId) return;
     idsComAlgumVinculo.add(v.alunoId);
-    if (v.professorId === usuario.uid) idsVinculoProfessor.add(v.alunoId);
+    if (v.professorId === usuario.uid) {
+      idsVinculoProfessor.add(v.alunoId);
+      if (v.ativo) idsVinculoAtivoProfessor.add(v.alunoId);
+    }
   });
 
   return alunos.filter((aluno) => {
+    if (idsVinculoAtivoProfessor.has(aluno.id)) return true;
+    if (idsVinculoProfessor.has(aluno.id)) return false;
     if (aluno.professorId === usuario.uid) return true;
-    if (idsVinculoProfessor.has(aluno.id)) return true;
     if (!aluno.professorId && !idsComAlgumVinculo.has(aluno.id)) return true;
     return false;
   });
@@ -276,8 +283,12 @@ function obterNomeAluno(alunoId) {
 }
 
 function obterPlaylistsDoProfessor(usuario) {
+  const alunosPermitidos = new Set(obterAlunosDisponiveis(usuario).map((a) => a.id));
   return carregarPlaylists().filter((p) =>
-    p && p.professorId === usuario.uid && p.ativo !== false
+    p &&
+    p.professorId === usuario.uid &&
+    p.ativo !== false &&
+    alunosPermitidos.has(p.alunoId)
   );
 }
 
@@ -840,8 +851,7 @@ function salvarPlaylist(event) {
     mostrarErro('Selecione o aluno.', selectAluno);
     return;
   }
-  const alunoPermitido = alunosDisponiveis.some((a) => a.id === alunoId) ||
-    Boolean(playlistEditando && playlistEditando.alunoId === alunoId);
+  const alunoPermitido = alunosDisponiveis.some((a) => a.id === alunoId);
   if (!alunoPermitido) {
     marcarInvalido(selectAluno);
     mostrarErro('Selecione um aluno válido.', selectAluno);
@@ -1196,4 +1206,24 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCabecalho(usuario);
   renderizarTudo();
   resetarFormulario(true);
+
+  // Mantém lista, contadores, modal e edição coerentes se outra aba alterar
+  // matrículas/alunos/playlists ou ao voltar do cache do navegador (bfcache).
+  const atualizarEmSegundoPlano = () => {
+    if (!usuarioAtual) return;
+    renderizarTudo();
+    if (editandoId && !obterPlaylistsDoProfessor(usuarioAtual).some((p) => p && p.id === editandoId)) {
+      resetarFormulario(true);
+    }
+    if (playlistModal && !obterPlaylistsDoProfessor(usuarioAtual).some((p) => p && p.id === playlistModal.id)) {
+      fecharModalPlaylist();
+    }
+  };
+  const chaves = [ALUNOS_KEY, VINCULOS_KEY, PLAYLISTS_KEY];
+  window.addEventListener('storage', (evento) => {
+    if (!evento.key || chaves.includes(evento.key)) atualizarEmSegundoPlano();
+  });
+  window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) atualizarEmSegundoPlano();
+  });
 });

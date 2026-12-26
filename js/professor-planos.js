@@ -60,6 +60,7 @@ const btnPeriodoSemana = document.getElementById('btn-periodo-semana');
 const USERS_KEY = 'sprint_usuarios';
 const ALUNOS_KEY = 'sprint_alunos';
 const PLANOS_KEY = 'sprint_planos_aula';
+const VINCULOS_KEY = 'sprint_vinculos';
 
 function carregarUsuarios() {
   try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch (_) { return []; }
@@ -69,6 +70,41 @@ function carregarAlunos() {
 }
 function salvarAlunos(alunos) {
   try { localStorage.setItem(ALUNOS_KEY, JSON.stringify(alunos)); } catch (_) { }
+}
+function carregarVinculos() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(VINCULOS_KEY) || '[]');
+    return Array.isArray(dados) ? dados : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+/**
+ * Alunos visíveis no módulo de Planos: somente matrículas ativas (vínculo
+ * ativo com o professor). Mantém compatibilidade com alunos legados sem
+ * registro de vínculo, mas exclui quem teve o vínculo desativado/excluído.
+ * @param {object} usuario
+ * @param {Array} todos
+ * @returns {Array}
+ */
+function filtrarAlunosVisiveis(usuario, todos) {
+  if (!usuario || !usuario.uid) return [];
+  const vinculos = carregarVinculos();
+  const idsAtivos = new Set();
+  const idsComVinculoProfessor = new Set();
+  vinculos.forEach((v) => {
+    if (!v || !v.alunoId || v.professorId !== usuario.uid) return;
+    idsComVinculoProfessor.add(v.alunoId);
+    if (v.ativo) idsAtivos.add(v.alunoId);
+  });
+
+  return (Array.isArray(todos) ? todos : []).filter((aluno) => {
+    if (!aluno || !aluno.id || aluno.ativo === false) return false;
+    if (idsAtivos.has(aluno.id)) return true;
+    if (idsComVinculoProfessor.has(aluno.id)) return false;
+    return aluno.professorId === usuario.uid;
+  });
 }
 /**
  * Carrega os planos do localStorage com contrato honesto.
@@ -412,7 +448,7 @@ function carregarAlunosNoDropdown() {
       erroCarga = 'Os alunos salvos neste navegador estão corrompidos. Informe o suporte ou limpe os dados do site.';
     }
   }
-  const alunos = todos.filter((a) => a && a.professorId === usuario.uid && a.ativo);
+  const alunos = filtrarAlunosVisiveis(usuario, todos);
 
   if (selectLoading) selectLoading.classList.add('spr-hidden');
 
@@ -463,8 +499,14 @@ function renderPlanos() {
     return;
   }
 
-  const planos = carregados.dados.filter((p) => p && p.professorId === usuario.uid && p.ativo);
-  const alunos = carregarAlunos();
+  const alunos = filtrarAlunosVisiveis(usuario, carregarAlunos());
+  const idsAlunosVisiveis = new Set(alunos.map((a) => a.id));
+  const planos = carregados.dados.filter((p) =>
+    p &&
+    p.professorId === usuario.uid &&
+    p.ativo !== false &&
+    idsAlunosVisiveis.has(p.alunoId)
+  );
   const alunosMap = {};
   alunos.forEach((a) => { if (a && a.id) alunosMap[a.id] = a; });
 
@@ -725,6 +767,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      // Bloqueia plano para aluno sem matrícula ativa (ex.: seleção obsoleta
+      // em uma aba que ficou aberta enquanto a matrícula foi excluída).
+      const idsVisiveis = new Set(filtrarAlunosVisiveis(usuario, carregarAlunos()).map((a) => a.id));
+      if (!idsVisiveis.has(campos.alunoId)) {
+        const mensagem = 'Selecione um aluno com matrícula ativa.';
+        if (feedbackErro) {
+          feedbackErroTexto.textContent = mensagem;
+          feedbackErro.classList.remove('spr-hidden');
+        } else {
+          alert(mensagem);
+        }
+        carregarAlunosNoDropdown();
+        renderPlanos();
+        return;
+      }
+
       // Estado de carregamento no botão (F1)
       if (btnSalvarPlano) {
         btnSalvarPlano.disabled = true;
@@ -819,4 +877,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   carregarAlunosNoDropdown();
   renderPlanos();
+
+  // Mantém dropdown e cards coerentes se outra aba alterar matrículas,
+  // alunos ou planos, ou ao voltar do cache do navegador (bfcache).
+  const atualizarEmSegundoPlano = () => {
+    carregarAlunosNoDropdown();
+    renderPlanos();
+  };
+  window.addEventListener('storage', (evento) => {
+    const chaves = [ALUNOS_KEY, VINCULOS_KEY, PLANOS_KEY];
+    if (!evento.key || chaves.includes(evento.key)) atualizarEmSegundoPlano();
+  });
+  window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) atualizarEmSegundoPlano();
+  });
 });
